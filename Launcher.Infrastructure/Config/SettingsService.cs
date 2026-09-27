@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using Launcher.Core.Config.Abstractions;
@@ -11,15 +10,17 @@ namespace Launcher.Infrastructure.Config;
 public class SettingsService : ISettingsService
 {
     private readonly string _settingsFilePath;
-    
-    // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
     private readonly ILauncherPathsService _pathsService;
-    
-    private readonly HashSet<INotifyPropertyChanged> _registeredStores = new ();
-    
-    private Dictionary<string, Dictionary<string, JsonElement>>? _cachedJsonData;
-    
+
+    private readonly object _storeLock = new();
+    private readonly HashSet<INotifyPropertyChanged> _registeredStores = new();
+
+    private readonly object _saveLock = new();
+    private readonly SemaphoreSlim _fileSemaphore = new(1, 1);
     private CancellationTokenSource? _debounceCts;
+
+    private readonly object _jsonCacheLock = new();
+    private Dictionary<string, Dictionary<string, JsonElement>>? _cachedJsonData;
 
     public SettingsService(ILauncherPathsService pathsService)
     {
@@ -31,32 +32,39 @@ public class SettingsService : ISettingsService
 
     private void LoadRawJson()
     {
-        if (!File.Exists(_settingsFilePath))
+        lock (_jsonCacheLock)
         {
-            _cachedJsonData = new Dictionary<string, Dictionary<string, JsonElement>>();
-            return;
-        }
-        
-        try
-        {
-            string json = File.ReadAllText(_settingsFilePath);
-            _cachedJsonData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, JsonElement>>>(json) 
-                              ?? new Dictionary<string, Dictionary<string, JsonElement>>();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[SettingsService] Error reading global json : {ex.Message}");
-            _cachedJsonData = new Dictionary<string, Dictionary<string, JsonElement>>();
+            if (!File.Exists(_settingsFilePath))
+            {
+                _cachedJsonData = new Dictionary<string, Dictionary<string, JsonElement>>();
+                return;
+            }
+
+            try
+            {
+                string json = File.ReadAllText(_settingsFilePath);
+                _cachedJsonData = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, JsonElement>>>(json)
+                                  ?? new Dictionary<string, Dictionary<string, JsonElement>>();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[SettingsService] Error reading global json: {ex.Message}");
+                _cachedJsonData = new Dictionary<string, Dictionary<string, JsonElement>>();
+            }
         }
     }
 
     public void Initialize(INotifyPropertyChanged store)
     {
-        _registeredStores.Add(store);
+        lock (_storeLock)
+        {
+            _registeredStores.Add(store);
+        }
+
         InjectStoreData(store);
         store.PropertyChanged += OnStorePropertyChanged;
     }
-    
+
     public T? GetPropertyValue<TStore, T>(string propertyName, T? defaultValue = default)
     {
         return GetPropertyValue<T>(typeof(TStore), propertyName, defaultValue);
@@ -74,7 +82,12 @@ public class SettingsService : ISettingsService
 
     public T? GetPropertyValue<T>(string storeName, string propertyName, T? defaultValue = default)
     {
-        var registeredStore = _registeredStores.FirstOrDefault(s => s.GetType().Name == storeName);
+        INotifyPropertyChanged? registeredStore;
+        lock (_storeLock)
+        {
+            registeredStore = _registeredStores.FirstOrDefault(s => s.GetType().Name == storeName);
+        }
+
         if (registeredStore != null)
         {
             var prop = registeredStore.GetType().GetProperty(propertyName);
@@ -82,22 +95,33 @@ public class SettingsService : ISettingsService
             {
                 var val = prop.GetValue(registeredStore);
                 if (val is T typedVal)
+                {
                     return typedVal;
+                }
             }
         }
 
-        if (_cachedJsonData == null)
-            LoadRawJson();
+        Dictionary<string, Dictionary<string, JsonElement>>? cachedData;
+        lock (_jsonCacheLock)
+        {
+            if (_cachedJsonData == null)
+            {
+                LoadRawJson();
+            }
+            cachedData = _cachedJsonData;
+        }
 
-        if (_cachedJsonData != null &&
-            _cachedJsonData.TryGetValue(storeName, out var storeData) &&
+        if (cachedData != null &&
+            cachedData.TryGetValue(storeName, out var storeData) &&
             storeData.TryGetValue(propertyName, out var jsonElement))
         {
             try
             {
                 var deserialized = JsonSerializer.Deserialize(jsonElement.GetRawText(), typeof(T));
                 if (deserialized is T typedDeserialized)
+                {
                     return typedDeserialized;
+                }
             }
             catch (Exception ex)
             {
@@ -110,11 +134,16 @@ public class SettingsService : ISettingsService
 
     private void InjectStoreData(INotifyPropertyChanged store)
     {
-        if (_cachedJsonData == null) return;
-        
+        Dictionary<string, Dictionary<string, JsonElement>>? cachedData;
+        lock (_jsonCacheLock)
+        {
+            if (_cachedJsonData == null) return;
+            cachedData = _cachedJsonData;
+        }
+
         string storeName = store.GetType().Name;
-    
-        if (!_cachedJsonData.TryGetValue(storeName, out var storeData)) return;
+
+        if (!cachedData.TryGetValue(storeName, out var storeData)) return;
 
         try
         {
@@ -125,7 +154,9 @@ public class SettingsService : ISettingsService
                 {
                     object? value = JsonSerializer.Deserialize(jsonElement.GetRawText(), prop.PropertyType);
                     if (value != null)
+                    {
                         prop.SetValue(store, value);
+                    }
                 }
             }
         }
@@ -143,39 +174,52 @@ public class SettingsService : ISettingsService
         {
             var prop = store.GetType().GetProperty(e.PropertyName);
             if (prop != null && Attribute.IsDefined(prop, typeof(SettingPropertyAttribute)))
+            {
                 _ = TriggerSavesAsync();
+            }
         }
     }
 
     private async Task TriggerSavesAsync()
     {
-        if (_debounceCts != null)
+        CancellationToken token;
+        lock (_saveLock)
         {
-            await _debounceCts.CancelAsync();
-            _debounceCts.Dispose();
+            _debounceCts?.Cancel();
+            _debounceCts?.Dispose();
+            _debounceCts = new CancellationTokenSource();
+            token = _debounceCts.Token;
         }
-    
-        _debounceCts = new CancellationTokenSource();
-        var token = _debounceCts.Token;
 
         try
         {
-            await Task.Delay(500, token); 
-        
+            await Task.Delay(500, token);
+
             if (!token.IsCancellationRequested)
             {
-                PerformSave();
+                await PerformSaveAsync();
             }
         }
-        catch (TaskCanceledException) { }
+        catch (OperationCanceledException)
+        {
+            // Debounce cancellation is expected when subsequent changes supersede this save request
+        }
     }
 
-    private void PerformSave()
+    private async Task PerformSaveAsync()
     {
+        await _fileSemaphore.WaitAsync();
+        string? tempFile = null;
         try
         {
+            List<INotifyPropertyChanged> storesSnapshot;
+            lock (_storeLock)
+            {
+                storesSnapshot = _registeredStores.ToList();
+            }
+
             var masterDict = new Dictionary<string, Dictionary<string, object?>>();
-            foreach (var store in _registeredStores)
+            foreach (var store in storesSnapshot)
             {
                 string storeName = store.GetType().Name;
                 var storeSettings = new Dictionary<string, object?>();
@@ -188,7 +232,7 @@ public class SettingsService : ISettingsService
                         storeSettings[prop.Name] = prop.GetValue(store);
                     }
                 }
-                
+
                 if (storeSettings.Count > 0)
                 {
                     masterDict[storeName] = storeSettings;
@@ -197,12 +241,36 @@ public class SettingsService : ISettingsService
 
             var options = new JsonSerializerOptions { WriteIndented = true };
             string json = JsonSerializer.Serialize(masterDict, options);
-            File.WriteAllText(_settingsFilePath, json);
+
+            string directory = Path.GetDirectoryName(_settingsFilePath) ?? AppContext.BaseDirectory;
+            Directory.CreateDirectory(directory);
+
+            tempFile = Path.Combine(directory, "settings.json.tmp");
+            await File.WriteAllTextAsync(tempFile, json);
+            File.Move(tempFile, _settingsFilePath, overwrite: true);
+            tempFile = null;
+
             Console.WriteLine("[SettingsService] Global settings successfully saved!");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"[SettingsService] Saving error: {ex.Message}");
+        }
+        finally
+        {
+            if (tempFile != null && File.Exists(tempFile))
+            {
+                try
+                {
+                    File.Delete(tempFile);
+                }
+                catch
+                {
+                    // Ignore cleanup failure of temporary file
+                }
+            }
+
+            _fileSemaphore.Release();
         }
     }
 }
