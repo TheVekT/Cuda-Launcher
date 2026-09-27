@@ -8,6 +8,11 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <AssemblyName>Cuda Launcher</AssemblyName>
+
+    <!-- Pin the target working directory for the distribution -->
+    <SolutionDir Condition="'$(SolutionDir)' == '' or '$(SolutionDir)' == '*Undefined*'">$(MSBuildThisFileDirectory)..\</SolutionDir>
+    <OutputPath>$(SolutionDir)Build\$(Configuration)\</OutputPath>
+    <PublishDir>$(SolutionDir)Build\$(Configuration)\</PublishDir>
   </PropertyGroup>
   <PropertyGroup>
     <SelfContained>true</SelfContained>
@@ -323,6 +328,14 @@
   <ItemGroup>
     <ProjectReference Include="..\Launcher.Core\Launcher.Core.csproj" />
     <ProjectReference Include="..\Launcher.Infrastructure\Launcher.Infrastructure.csproj" />
+
+    <!-- Project dependencies without linking type graph -->
+    <ProjectReference Include="..\Launcher.Updater\Launcher.Updater.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\Launcher.UAC\Launcher.UAC.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
@@ -356,5 +369,27 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3908-prerelease" />
     <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
   </ItemGroup>
+
+  <!-- Automatically copy satellite tools to launcher target directory -->
+  <Target Name="CopySatelliteToolsOnBuild" AfterTargets="Build">
+    <ItemGroup>
+      <_UpdaterFiles Include="..\Launcher.Updater\bin\$(Configuration)\$(TargetFramework)\**\*.*"
+                     Exclude="**\WindowsBase.dll" />
+      <_UpdaterFiles Condition="'@(_UpdaterFiles)' == ''"
+                     Include="..\Launcher.Updater\bin\$(Configuration)\**\*.*"
+                     Exclude="**\WindowsBase.dll" />
+      <_UacFiles Include="..\Launcher.UAC\bin\$(Configuration)\$(TargetFramework)\Launcher Helper.*" />
+      <_UacFiles Condition="'@(_UacFiles)' == ''"
+                 Include="..\Launcher.UAC\bin\$(Configuration)\Launcher Helper.*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_UpdaterFiles)"
+          DestinationFiles="@(_UpdaterFiles->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+    <Copy SourceFiles="@(_UacFiles)"
+          DestinationFiles="@(_UacFiles->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>
