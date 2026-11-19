@@ -8,7 +8,7 @@ using Launcher.UI.WPF.Stores;
 
 namespace Launcher.UI.WPF.ViewModels.Game;
 
-public partial class PlayViewModel: ObservableObject
+public partial class PlayViewModel : ObservableObject, IDisposable
 {
     //Services
     private readonly IDiscordService _discordService;
@@ -28,8 +28,27 @@ public partial class PlayViewModel: ObservableObject
         _instancesStore = instancesStore;
         _appStore = appStore;
         
-        _settingsStore.PropertyChanged += OnSettingsStorePropertyChanged;
-        _appStore.PropertyChanged += OnAppStorePropertyChanged;
+        PropertyChangedEventManager.AddHandler(
+            _settingsStore,
+            OnSettingsStorePropertyChanged,
+            nameof(SettingsStore.IsEnableDiscordRichPresence));
+        PropertyChangedEventManager.AddHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
+    }
+
+    public void Dispose()
+    {
+        PropertyChangedEventManager.RemoveHandler(
+            _settingsStore,
+            OnSettingsStorePropertyChanged,
+            nameof(SettingsStore.IsEnableDiscordRichPresence));
+        PropertyChangedEventManager.RemoveHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
+        GC.SuppressFinalize(this);
     }
     
     private void OnSettingsStorePropertyChanged(object? sender, PropertyChangedEventArgs e)

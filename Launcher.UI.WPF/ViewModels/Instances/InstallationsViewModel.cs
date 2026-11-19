@@ -22,7 +22,8 @@ namespace Launcher.UI.WPF.ViewModels.Instances;
 
 public partial class InstallationsViewModel : ObservableObject,
     IRecipient<InstanceCreatedMessage>,
-    IRecipient<InstanceUpdatedMessage>
+    IRecipient<InstanceUpdatedMessage>,
+    IDisposable
 {
     //Services
     private readonly IGameVersionService _versionService;
@@ -78,8 +79,21 @@ public partial class InstallationsViewModel : ObservableObject,
             Filter = FilterInstallations
         };
         
-        _appStore.PropertyChanged += OnAppStorePropertyChanged;
+        PropertyChangedEventManager.AddHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
         WeakReferenceMessenger.Default.RegisterAll(this);
+    }
+
+    public void Dispose()
+    {
+        PropertyChangedEventManager.RemoveHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
+        WeakReferenceMessenger.Default.UnregisterAll(this);
+        GC.SuppressFinalize(this);
     }
     
     public async Task InitializeAsync()

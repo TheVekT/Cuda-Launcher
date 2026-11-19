@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,7 +14,7 @@ using Launcher.UI.WPF.Services.Windows.Abstractions;
 using Launcher.UI.WPF.Stores;
 
 namespace Launcher.UI.WPF.ViewModels.Identity;
-public partial class LoginViewModel: ObservableObject
+public partial class LoginViewModel : ObservableObject, IDisposable
 { 
     //Services
     private readonly IAuthService _authService;
@@ -48,12 +49,19 @@ public partial class LoginViewModel: ObservableObject
         _browserService = browserService;
             
         AccountCount = _identityStore.Accounts.Count;
-        
-            
-        _identityStore.Accounts.CollectionChanged += (_, _) => 
-        {
-            AccountCount = _identityStore.Accounts.Count;
-        };
+
+        CollectionChangedEventManager.AddHandler(_identityStore.Accounts, OnAccountsCollectionChanged);
+    }
+
+    public void Dispose()
+    {
+        CollectionChangedEventManager.RemoveHandler(_identityStore.Accounts, OnAccountsCollectionChanged);
+        GC.SuppressFinalize(this);
+    }
+
+    private void OnAccountsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        AccountCount = _identityStore.Accounts.Count;
     }
         
     private void HandleRenameAccount(UserAccount account)
