@@ -38,6 +38,7 @@ public partial class MainWindowViewModel : ObservableObject,
     //Services
     private readonly IGameVersionService _versionService;
     private readonly ILaunchService _launchService;
+    private readonly IGameSessionManager _gameSessionManager;
     private readonly IInstanceBackupService _backupService;
     private readonly IImportOrchestratorService _importOrchestratorService;
     private readonly IOverlayService _overlayService;
@@ -74,7 +75,6 @@ public partial class MainWindowViewModel : ObservableObject,
     public IdentityStore IdentityStore => _identityStore;
     
     //Atributes
-    private Process? _currentGameProcess;
     [ObservableProperty]
     private bool _isEnabledInstancesComboBox = true;
     
@@ -103,6 +103,7 @@ public partial class MainWindowViewModel : ObservableObject,
     public MainWindowViewModel(
         IGameVersionService versionService,
         ILaunchService launchService,
+        IGameSessionManager gameSessionManager,
         IInstanceBackupService backupService,
         IDiscordService discordService,
         IImportOrchestratorService importOrchestratorService,
@@ -125,6 +126,7 @@ public partial class MainWindowViewModel : ObservableObject,
     {
         _versionService = versionService;
         _launchService = launchService;
+        _gameSessionManager = gameSessionManager;
         _backupService = backupService;
         _importOrchestratorService = importOrchestratorService;
         _overlayService = overlayService;
@@ -167,10 +169,10 @@ public partial class MainWindowViewModel : ObservableObject,
     
     private async Task HandlePlayButtonPress()
     {
-        if (_appStore.IsGameRunning)
+        if (_gameSessionManager.IsRunning || _appStore.IsGameRunning)
         {
             _launchService.GameCrashed -= OnGameCrashed;
-            await CloseGameProcess();
+            await _gameSessionManager.StopGameAsync();
             _launchService.GameCrashed += OnGameCrashed;
         }
         else if (_appStore.IsLoading)
@@ -180,22 +182,6 @@ public partial class MainWindowViewModel : ObservableObject,
         else
         {
             await LaunchGameAsync(); 
-        }
-    }
-    
-    private async Task CloseGameProcess()
-    {
-        if (_currentGameProcess is { HasExited: false })
-        {
-            try
-            {
-                _currentGameProcess.Kill(); 
-                await _currentGameProcess.WaitForExitAsync();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Error closing game process: {ex}");
-            }
         }
     }
     
@@ -276,7 +262,6 @@ public partial class MainWindowViewModel : ObservableObject,
 
             if (result.IsSuccess)
             {
-                _currentGameProcess = result.Value.Process;
                 _appStore.IsGameRunning = true;
                 _appStore.IsLoading = false;
                 
@@ -298,7 +283,7 @@ public partial class MainWindowViewModel : ObservableObject,
                 if (!_settingsStore.IsKeepLauncherOpen)
                     WeakReferenceMessenger.Default.Send(new LauncherVisibilityMessage(false));
 
-                await _currentGameProcess.WaitForExitAsync();
+                await _gameSessionManager.WaitForExitAsync();
             }
             else if (result.IsFailed)
             {
@@ -349,7 +334,6 @@ public partial class MainWindowViewModel : ObservableObject,
             {
                 _appStore.IsLoading = false;
                 _appStore.IsGameRunning = false;
-                _currentGameProcess = null;
                 IsEnabledInstancesComboBox = true;
                 WeakReferenceMessenger.Default.Send(new LauncherVisibilityMessage(true));
             });

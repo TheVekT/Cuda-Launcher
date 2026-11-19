@@ -12,6 +12,7 @@ public static class GameDependencyInjection
         services.AddSingleton<JvmArgumentsValidator>();
         services.AddSingleton<IJvmValidationService, JvmValidationService>();
         services.AddSingleton<IGameVersionService, GameVersionService>();
+        services.AddSingleton<IGameSessionManager, GameSessionManager>();
         services.AddSingleton<ILaunchService, LaunchService>();
         
         return services;

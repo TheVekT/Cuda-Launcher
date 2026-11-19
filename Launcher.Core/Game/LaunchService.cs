@@ -31,7 +31,8 @@ public class LaunchService(
     IModrinthService modrinthService,
     IConnectivityService connectivityService,
     IJavaPathResolver javaPathResolver,
-    JvmArgumentsValidator jvmValidator)
+    JvmArgumentsValidator jvmValidator,
+    IGameSessionManager gameSessionManager)
     : ILaunchService
 {
     private const int MaxLogBufferLines = 60;
@@ -139,11 +140,12 @@ public class LaunchService(
             process.Start();
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
+            gameSessionManager.TrackProcess(process);
             
             instance.LastPlayedDate = DateTime.Now;
             progress.Report(new GameLaunchProgressMessage(100, "Game started!"));
             
-            return Result.Ok(new GameLaunchResult(process, isPerformanceModsInstalled, isEssentialApisInstalled, skippedGlobalArgsWarning));
+            return Result.Ok(new GameLaunchResult(isPerformanceModsInstalled, isEssentialApisInstalled, skippedGlobalArgsWarning));
         }
         catch (Exception ex)
         {
@@ -375,7 +377,6 @@ public class LaunchService(
             {
                 Debug.WriteLine("[GAME] Process finished normally (exit code: 0).");
             }
-            process.Dispose();
         };
     }
 
