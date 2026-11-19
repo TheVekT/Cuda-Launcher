@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Core.Common.Enums;
 using Launcher.Core.Instances.Abstractions;
 using Launcher.Core.Instances.Models;
+using Launcher.Infrastructure.Files.Detection;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Services.Customization;
 using Launcher.UI.WPF.Services.Customization.Abstractions;

@@ -16,6 +16,7 @@ using Launcher.Infrastructure.Assets.Abstractions;
 using Launcher.Infrastructure.Config;
 using Launcher.Infrastructure.Config.Abstractions;
 using Launcher.Infrastructure.Customization;
+using Launcher.Infrastructure.Files;
 using Launcher.Infrastructure.Integrations;
 using Launcher.Infrastructure.Localization;
 using Launcher.Infrastructure.Updates;
@@ -114,6 +115,7 @@ public partial class App
         // Infrastructure Services
         services.AddInfrastructureConfigServices();
         services.AddCustomizationServices();
+        services.AddFilesServices();
         services.AddIntegrationsServices();
         services.AddLocalizationServices();
         services.AddAssetsServices();
