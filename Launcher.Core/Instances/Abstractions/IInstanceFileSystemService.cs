@@ -11,11 +11,11 @@ public interface IInstanceFileSystemService
     string GetSharedGameDataPath();
     string GetExternalMinecraftPath();
     void DeleteInstance(MinecraftInstance instance);
-    
-    void OpenInstanceFolder(MinecraftInstance? instance);
-    void OpenInstanceModsFolder(MinecraftInstance? instance);
-    void OpenRootMinecraftFolder();
-    
+
+    string GetRootMinecraftFolderPath();
+    string GetInstanceFolderPath(MinecraftInstance instance);
+    string GetInstanceModsFolderPath(MinecraftInstance instance);
+
     Task ImportModAsync(MinecraftInstance? instance, string sourceFilePath);
     Task ImportResourcePackAsync(MinecraftInstance? instance, string sourceFilePath);
     Task ImportShaderPackAsync(MinecraftInstance? instance, string sourceFilePath);

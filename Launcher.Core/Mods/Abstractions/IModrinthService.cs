@@ -5,6 +5,15 @@ namespace Launcher.Core.Mods.Abstractions;
 
 public interface IModrinthService
 {
-    Task<bool> InstallEssentialApisAsync(MinecraftInstance instance, string modsFolder, IProgress<LaunchState> progress);
-    Task<bool> InstallPerformanceModsAsync(MinecraftInstance instance, string modsFolder, IProgress<LaunchState> progress);
+    Task<bool> InstallEssentialApisAsync(
+        MinecraftInstance instance,
+        string modsFolder,
+        IProgress<LaunchState> progress,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> InstallPerformanceModsAsync(
+        MinecraftInstance instance,
+        string modsFolder,
+        IProgress<LaunchState> progress,
+        CancellationToken cancellationToken = default);
 }

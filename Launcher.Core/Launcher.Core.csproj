@@ -13,8 +13,6 @@
       <PackageReference Include="CmlLib.Core.Installer.NeoForge" Version="4.0.0" />
       <PackageReference Include="FluentResults" Version="4.0.0" />
       <PackageReference Include="Microsoft.Identity.Client" Version="4.79.2" />
-      <PackageReference Include="System.CodeDom" Version="8.0.0" />
-      <PackageReference Include="System.Management" Version="8.0.0" />
       <PackageReference Include="XboxAuthNet.Game.Msal" Version="0.1.3" />
     </ItemGroup>
     <ItemGroup>

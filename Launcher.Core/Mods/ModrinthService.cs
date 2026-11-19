@@ -11,105 +11,144 @@ public class ModrinthService : IModrinthService
 {
     private readonly HttpClient _httpClient;
 
-    public ModrinthService()
+    public ModrinthService(HttpClient httpClient)
     {
-        _httpClient = new HttpClient();
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("CudaLauncher/dev (vviktor2007@gmail.com)");
+        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        if (_httpClient.DefaultRequestHeaders.UserAgent.Count == 0)
+        {
+            _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("CudaLauncher/dev (vviktor2007@gmail.com)");
+        }
     }
-    
-    public async Task<bool> InstallEssentialApisAsync(MinecraftInstance instance, string modsFolder, IProgress<LaunchState> progress)
+
+    public async Task<bool> InstallEssentialApisAsync(
+        MinecraftInstance instance,
+        string modsFolder,
+        IProgress<LaunchState> progress,
+        CancellationToken cancellationToken = default)
     {
         if (instance.IsolationType == IsolationType.Global) return false;
-        
-        string? slug = null;
-        if (instance.LoaderType == GameLoaderType.Fabric) slug = "fabric-api";
-        else if (instance.LoaderType == GameLoaderType.Quilt) slug = "qsl";
+
+        string? slug = instance.LoaderType switch
+        {
+            GameLoaderType.Fabric => "fabric-api",
+            GameLoaderType.Quilt => "qsl",
+            _ => null
+        };
         if (slug == null) return false;
 
         try
         {
-            progress.Report(new LaunchState { Progress = 5, StatusText = $"Downloading {slug}..." });
-            var downloadUrl = await GetLatestModDownloadUrlAsync(slug, instance.GameVersion, instance.LoaderType.ToString().ToLower());
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report(new LaunchState { Progress = 5, StatusText = $"Downloading {slug}..." });
+
+            var downloadUrl = await GetLatestModDownloadUrlAsync(
+                slug,
+                instance.GameVersion,
+                instance.LoaderType.ToString().ToLowerInvariant(),
+                cancellationToken);
+
             if (downloadUrl != null)
-                await DownloadModAsync(downloadUrl, modsFolder, $"{slug}-{instance.GameVersion}.jar");
+            {
+                await DownloadModAsync(downloadUrl, modsFolder, $"{slug}-{instance.GameVersion}.jar", cancellationToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Modrinth] Failed to install {slug}: {ex.Message}");
             return false;
         }
+
         return true;
     }
-    
-    public async Task<bool> InstallPerformanceModsAsync(MinecraftInstance instance, string modsFolder, IProgress<LaunchState> progress)
+
+    public async Task<bool> InstallPerformanceModsAsync(
+        MinecraftInstance instance,
+        string modsFolder,
+        IProgress<LaunchState> progress,
+        CancellationToken cancellationToken = default)
     {
         if (instance.IsolationType == IsolationType.Global) return false;
         if (!instance.RequestPerformanceMods) return false;
 
         string[] targets = ["sodium", "iris"];
-        var loaderStr = instance.LoaderType.ToString().ToLower();
+        var loaderStr = instance.LoaderType.ToString().ToLowerInvariant();
 
-        progress.Report(new LaunchState { Progress = 10, StatusText = "Downloading performance mods..." });
-        
+        progress?.Report(new LaunchState { Progress = 10, StatusText = "Downloading performance mods..." });
+
         try
         {
             foreach (var slug in targets)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report(new LaunchState { Progress = 10, StatusText = $"Downloading {slug}..." });
-                var downloadUrl = await GetLatestModDownloadUrlAsync(slug, instance.GameVersion, loaderStr);
-            
-                if (downloadUrl == null)
-                    throw new InvalidOperationException($"Мод {slug} недоступен для Minecraft {instance.GameVersion} на лоадере {instance.LoaderType}.");
 
-                await DownloadModAsync(downloadUrl, modsFolder, $"{slug}-{instance.GameVersion}.jar");
+                var downloadUrl = await GetLatestModDownloadUrlAsync(slug, instance.GameVersion, loaderStr, cancellationToken);
+                if (downloadUrl == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Mod '{slug}' is unavailable for Minecraft {instance.GameVersion} on loader {instance.LoaderType}.");
+                }
+
+                await DownloadModAsync(downloadUrl, modsFolder, $"{slug}-{instance.GameVersion}.jar", cancellationToken);
             }
         }
-        catch (Exception e)
+        catch (OperationCanceledException)
         {
-            Debug.WriteLine(e);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[Modrinth] Failed to install performance mods: {ex.Message}");
             return false;
         }
-        
+
         return true;
     }
 
-    private async Task<string?> GetLatestModDownloadUrlAsync(string slug, string gameVersion, string loader)
+    private async Task<string?> GetLatestModDownloadUrlAsync(
+        string slug,
+        string gameVersion,
+        string loader,
+        CancellationToken cancellationToken)
     {
-        // Form the Modrinth API URL to fetch the latest version of the mod for the specified game version and loader.
-        // Modrinth API expects arrays in the format of a JSON string, e.g., ["1.21.1"]
         string url = $"https://api.modrinth.com/v2/project/{slug}/version" +
                      $"?game_versions=[\"{gameVersion}\"]" +
                      $"&loaders=[\"{loader}\"]";
 
-        var response = await _httpClient.GetAsync(url);
+        using var response = await _httpClient.GetAsync(url, cancellationToken);
         if (!response.IsSuccessStatusCode) return null;
 
-        var json = await response.Content.ReadAsStringAsync();
+        var json = await response.Content.ReadAsStringAsync(cancellationToken);
         using var document = JsonDocument.Parse(json);
-        
+
         var rootArray = document.RootElement;
-        
-        if (rootArray.GetArrayLength() == 0) return null; // No versions found for the specified criteria
+        if (rootArray.GetArrayLength() == 0) return null;
 
         var latestVersion = rootArray[0];
         var filesArray = latestVersion.GetProperty("files");
-        
-        // Assuming the first file is the main mod file. You might want to add additional checks here.
         return filesArray[0].GetProperty("url").GetString();
     }
 
-    private async Task DownloadModAsync(string url, string folder, string fileName)
+    private async Task DownloadModAsync(
+        string url,
+        string folder,
+        string fileName,
+        CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(folder);
         var filePath = Path.Combine(folder, fileName);
-        
+
         if (File.Exists(filePath)) return;
 
-        var response = await _httpClient.GetAsync(url);
+        using var response = await _httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
 
-        await using var fs = new FileStream(filePath, FileMode.Create);
-        await response.Content.CopyToAsync(fs);
-        Console.WriteLine($"[Modrinth] Downloaded {fileName} to {folder}");
+        await using var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+        await response.Content.CopyToAsync(fs, cancellationToken);
+        Debug.WriteLine($"[Modrinth] Downloaded {fileName} to {folder}");
     }
 }

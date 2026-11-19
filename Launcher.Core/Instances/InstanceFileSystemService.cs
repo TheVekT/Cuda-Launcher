@@ -243,62 +243,28 @@ public class InstanceFileSystemService : IInstanceFileSystemService
         if (!Directory.Exists(path)) Directory.CreateDirectory(path);
     }
 
-    public void OpenRootMinecraftFolder()
+    public string GetRootMinecraftFolderPath()
     {
         var path = GetExternalMinecraftPath();
-        CreateDir(path); 
-        OpenFolderInExplorer(path);
+        CreateDir(path);
+        return path;
     }
 
-    public void OpenInstanceFolder(MinecraftInstance? instance)
+    public string GetInstanceFolderPath(MinecraftInstance instance)
     {
-        if (instance == null) return;
+        ArgumentNullException.ThrowIfNull(instance);
 
-        if (instance.IsolationType == IsolationType.Global)
-        {
-            OpenRootMinecraftFolder();
-            return;
-        }
-
-        var instancePath = Path.Combine(_instancesBasePath, instance.Id);
-        CreateDir(instancePath);
-        OpenFolderInExplorer(instancePath);
+        var path = GetInstanceRootPath(instance);
+        CreateDir(path);
+        return path;
     }
 
-    public void OpenInstanceModsFolder(MinecraftInstance? instance)
+    public string GetInstanceModsFolderPath(MinecraftInstance instance)
     {
-        if (instance == null) return;
+        ArgumentNullException.ThrowIfNull(instance);
 
-        string modsPath;
-
-        if (instance.IsolationType == IsolationType.Global)
-        {
-            modsPath = Path.Combine(GetExternalMinecraftPath(), "mods");
-        }
-        else
-        {
-            var instancePath = Path.Combine(_instancesBasePath, instance.Id);
-            modsPath = Path.Combine(instancePath, "mods");
-        }
-
+        var modsPath = Path.Combine(GetInstanceRootPath(instance), "mods");
         CreateDir(modsPath);
-        OpenFolderInExplorer(modsPath);
-    }
-
-    private void OpenFolderInExplorer(string path)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = path,
-                UseShellExecute = true,
-                Verb = "open"
-            });
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Failed to open folder {path}: {ex.Message}");
-        }
+        return modsPath;
     }
 }

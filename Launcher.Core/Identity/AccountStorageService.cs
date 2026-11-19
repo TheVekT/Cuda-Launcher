@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using Launcher.Core.Common.Helpers;
 using Launcher.Core.Config.Abstractions;
@@ -8,74 +10,104 @@ namespace Launcher.Core.Identity;
 
 public class AccountStorageService : IAccountStorageService
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        WriteIndented = true
+    };
+
     private readonly string _userDataPath;
     private readonly string _filePath;
-    // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
-    private readonly ILauncherPathsService _pathsService;
+    private readonly object _fileLock = new();
 
     public AccountStorageService(ILauncherPathsService pathsService)
     {
-        _pathsService = pathsService;
-        
-        _userDataPath = _pathsService.UserDataDirectory;
+        ArgumentNullException.ThrowIfNull(pathsService);
+
+        _userDataPath = pathsService.UserDataDirectory;
         _filePath = Path.Combine(_userDataPath, "accounts.json");
     }
 
     public void SaveAccounts(IEnumerable<UserAccount> accounts)
     {
-        if (!Directory.Exists(_userDataPath)) Directory.CreateDirectory(_userDataPath);
+        ArgumentNullException.ThrowIfNull(accounts);
 
-        try 
+        lock (_fileLock)
         {
+            if (!Directory.Exists(_userDataPath))
+                Directory.CreateDirectory(_userDataPath);
+
             var accountsToSave = accounts.Select(acc => new UserAccount
             {
                 Username = acc.Username,
                 UUID = acc.UUID,
                 IsOffline = acc.IsOffline,
-                
-                AccessToken = !acc.IsOffline 
-                    ? SecurityHelper.Protect(acc.AccessToken) 
+                AccessToken = !acc.IsOffline
+                    ? SecurityHelper.Protect(acc.AccessToken)
                     : acc.AccessToken
             }).ToList();
 
-            var json = JsonSerializer.Serialize(accountsToSave, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(_filePath, json);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error saving accounts: {ex.Message}");
+            var json = JsonSerializer.Serialize(accountsToSave, SerializerOptions);
+            var tempFilePath = $"{_filePath}.tmp";
+
+            try
+            {
+                using (var fs = new FileStream(tempFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+                using (var writer = new StreamWriter(fs, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
+                {
+                    writer.Write(json);
+                    writer.Flush();
+                    fs.Flush(flushToDisk: true);
+                }
+
+                File.Move(tempFilePath, _filePath, overwrite: true);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[AccountStorage] Failed to save accounts to '{_filePath}': {ex.Message}");
+                if (File.Exists(tempFilePath))
+                {
+                    try { File.Delete(tempFilePath); }
+                    catch { /* Best-effort temp file cleanup. */ }
+                }
+                throw;
+            }
         }
     }
 
     public List<UserAccount> LoadAccounts()
     {
-        if (!File.Exists(_filePath)) return new List<UserAccount>();
-
-        try
+        lock (_fileLock)
         {
-            var json = File.ReadAllText(_filePath);
-            var loadedAccounts = JsonSerializer.Deserialize<List<UserAccount>>(json);
+            if (!File.Exists(_filePath))
+                return [];
 
-            if (loadedAccounts == null) return new List<UserAccount>();
-
-            foreach (var acc in loadedAccounts)
+            try
             {
-                if (!acc.IsOffline)
+                using var fs = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var loadedAccounts = JsonSerializer.Deserialize<List<UserAccount>>(fs);
+
+                if (loadedAccounts == null)
+                    return [];
+
+                foreach (var acc in loadedAccounts)
                 {
-                    var decryptedToken = SecurityHelper.Unprotect(acc.AccessToken);
-                    acc.AccessToken = decryptedToken;
+                    if (!acc.IsOffline)
+                    {
+                        acc.AccessToken = SecurityHelper.Unprotect(acc.AccessToken);
+                    }
+                    else if (string.IsNullOrEmpty(acc.AccessToken))
+                    {
+                        acc.AccessToken = "access_token";
+                    }
                 }
-                else if (string.IsNullOrEmpty(acc.AccessToken))
-                {
-                    acc.AccessToken = "access_token";
-                }
+
+                return loadedAccounts;
             }
-            return loadedAccounts;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error loading accounts: {ex.Message}");
-            return new List<UserAccount>();
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[AccountStorage] Failed to load accounts from '{_filePath}': {ex.Message}");
+                throw;
+            }
         }
     }
 }

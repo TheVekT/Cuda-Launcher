@@ -150,11 +150,12 @@ public partial class InstallationsViewModel : ObservableObject,
     private void ExecuteOpenInstanceFolder()
     {
         if (_instancesStore.SelectedInstance == null) return;
-    
-        if (_inputService.IsShiftPressed)
-            _instanceFileSystemService.OpenInstanceModsFolder(_instancesStore.SelectedInstance);
-        else
-            _instanceFileSystemService.OpenInstanceFolder(_instancesStore.SelectedInstance);
+
+        var targetPath = _inputService.IsShiftPressed
+            ? _instanceFileSystemService.GetInstanceModsFolderPath(_instancesStore.SelectedInstance)
+            : _instanceFileSystemService.GetInstanceFolderPath(_instancesStore.SelectedInstance);
+
+        _browserService.OpenFolder(targetPath);
     }
     
     private bool FilterInstallations(object obj)
@@ -276,11 +277,16 @@ public partial class InstallationsViewModel : ObservableObject,
     [RelayCommand]
     private void OpenModsFolder()
     {
-        if (_instancesStore.SelectedInstance != null)
-            _instanceFileSystemService.OpenInstanceModsFolder(_instancesStore.SelectedInstance);
+        if (_instancesStore.SelectedInstance == null) return;
+
+        var modsPath = _instanceFileSystemService.GetInstanceModsFolderPath(_instancesStore.SelectedInstance);
+        _browserService.OpenFolder(modsPath);
     }
 
     [RelayCommand]
-    private void OpenRootFolder() =>
-        _instanceFileSystemService.OpenRootMinecraftFolder();
+    private void OpenRootFolder()
+    {
+        var rootPath = _instanceFileSystemService.GetRootMinecraftFolderPath();
+        _browserService.OpenFolder(rootPath);
+    }
 }
