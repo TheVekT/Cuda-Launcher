@@ -11,7 +11,6 @@
       <PackageReference Include="CmlLib.Core.Auth.Microsoft.MsalClient" Version="2.0.0" />
       <PackageReference Include="CmlLib.Core.Installer.Forge" Version="1.1.0" />
       <PackageReference Include="CmlLib.Core.Installer.NeoForge" Version="4.0.0" />
-      <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
       <PackageReference Include="FluentResults" Version="4.0.0" />
       <PackageReference Include="Microsoft.Identity.Client" Version="4.79.2" />
       <PackageReference Include="System.CodeDom" Version="8.0.0" />
