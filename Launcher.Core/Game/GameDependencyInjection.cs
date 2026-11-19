@@ -10,6 +10,7 @@ public static class GameDependencyInjection
     {
         services.AddSingleton<IJavaPathResolver, JavaPathResolver>();
         services.AddSingleton<JvmArgumentsValidator>();
+        services.AddSingleton<IJvmValidationService, JvmValidationService>();
         services.AddSingleton<IGameVersionService, GameVersionService>();
         services.AddSingleton<ILaunchService, LaunchService>();
         

@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Text.Json;
 using Launcher.Core.Game.Models;
 
 namespace Launcher.Core.Game.Validation;
@@ -24,31 +23,6 @@ public class JvmArgumentsValidator
     ];
 
     private readonly ConcurrentDictionary<string, JvmDryRunResult> _dryRunCache = new();
-
-    public int ResolveJavaMajorVersion(string versionJsonPath)
-    {
-        if (!File.Exists(versionJsonPath))
-            return 8;
-
-        try
-        {
-            using var stream = File.OpenRead(versionJsonPath);
-            using var doc = JsonDocument.Parse(stream);
-            
-            if (doc.RootElement.TryGetProperty("javaVersion", out var javaElement) &&
-                javaElement.TryGetProperty("majorVersion", out var majorElement) &&
-                majorElement.TryGetInt32(out int majorVersion))
-            {
-                return majorVersion;
-            }
-        }
-        catch
-        {
-            return 8;
-        }
-
-        return 8;
-    }
 
     public IReadOnlyList<JvmSanityIssue> CheckSemanticConflicts(string? rawArguments)
     {

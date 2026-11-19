@@ -7,6 +7,7 @@ using Launcher.Core.Game.Abstractions;
 using Launcher.Core.Instances.Models;
 using Launcher.Infrastructure.Assets.Abstractions;
 using Launcher.UI.WPF.Helpers.Collections;
+using Launcher.UI.WPF.Helpers.Validation;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Models.Instances;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
@@ -14,13 +15,14 @@ using Launcher.UI.WPF.Stores;
 
 namespace Launcher.UI.WPF.ViewModels.Instances;
 
-public partial class AddInstanceViewModel: ObservableObject
+public partial class AddInstanceViewModel : ObservableObject, IDisposable
 {
     //Services
     private readonly IGameVersionService _versionService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IBrowserService _browserService;
     private readonly IIconsService _iconsService;
+    private readonly JvmValidationController _jvmValidation;
     
     //Stores
     private readonly InstancesStore _instancesStore;
@@ -82,6 +84,10 @@ public partial class AddInstanceViewModel: ObservableObject
     private int _maxBackupCount;
     [ObservableProperty]
     private string? _jvmArguments;
+    [ObservableProperty]
+    private bool _isJvmArgumentsValid = true;
+    [ObservableProperty]
+    private string? _jvmArgumentsValidationError;
     
     [ObservableProperty]
     private bool _isViewReady;
@@ -98,6 +104,7 @@ public partial class AddInstanceViewModel: ObservableObject
         IDispatcherService dispatcherService,
         IBrowserService browserService,
         IIconsService iconsService,
+        IJvmValidationService jvmValidationService,
         InstancesStore instancesStore, 
         SettingsStore settingsStore)
     {
@@ -108,6 +115,27 @@ public partial class AddInstanceViewModel: ObservableObject
         
         _instancesStore = instancesStore;
         _settingsStore = settingsStore;
+
+        _jvmValidation = new JvmValidationController(
+            jvmValidationService,
+            (isValid, error) =>
+            {
+                IsJvmArgumentsValid = isValid;
+                JvmArgumentsValidationError = error;
+            });
+    }
+
+    partial void OnJvmArgumentsChanged(string? value) =>
+        _jvmValidation.ScheduleValidation(value);
+
+    [RelayCommand]
+    private Task ValidateJvmArgumentsAsync() =>
+        _jvmValidation.ValidateNowAsync(JvmArguments);
+
+    public void Dispose()
+    {
+        _jvmValidation.Dispose();
+        GC.SuppressFinalize(this);
     }
     
     public async Task InitializeAsync()

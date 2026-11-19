@@ -347,7 +347,10 @@
                                             Style="{StaticResource DefaultTextInputStyle}"
                                             Tag="JVM Arguments"
                                             Text="{Binding JvmArguments, UpdateSourceTrigger=PropertyChanged}"
-                                            behaviors:JvmArgumentsValidationBehavior.IsEnabled="True" />
+                                            behaviors:JvmArgumentsValidationBehavior.ErrorMessage="{Binding JvmArgumentsValidationError}"
+                                            behaviors:JvmArgumentsValidationBehavior.IsEnabled="True"
+                                            behaviors:JvmArgumentsValidationBehavior.IsValid="{Binding IsJvmArgumentsValid}"
+                                            behaviors:JvmArgumentsValidationBehavior.ValidateCommand="{Binding ValidateJvmArgumentsCommand}" />
                                     </StackPanel>
                                 </StackPanel>
                                 <StackPanel Orientation="Vertical">

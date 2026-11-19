@@ -2,10 +2,8 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Data;
 using System.Windows;
-using Launcher.Core.Config.Abstractions;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Services.Customization;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Launcher.UI.WPF.Helpers;
 
@@ -328,17 +326,21 @@ public class EqualConverter : IValueConverter
 
 public class ImagePathConverter : IValueConverter
 {
-    private readonly ILauncherPathsService _pathsService = App.Services!.GetRequiredService<ILauncherPathsService>();
+    private static readonly string DefaultIconsDirectory =
+        Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "Icons");
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var iconsDir = Path.Combine(_pathsService.AssetsDirectory, "Icons");
+        var iconsDir = parameter is string customBaseDir && !string.IsNullOrWhiteSpace(customBaseDir)
+            ? customBaseDir
+            : DefaultIconsDirectory;
+
         var defaultIconPath = Path.Combine(iconsDir, "logo.png");
 
         if (value is string fileName && !string.IsNullOrEmpty(fileName))
         {
-            string fullPath = Path.IsPathRooted(fileName) 
-                ? fileName 
+            string fullPath = Path.IsPathRooted(fileName)
+                ? fileName
                 : Path.Combine(iconsDir, fileName);
 
             if (File.Exists(fullPath))
@@ -346,11 +348,11 @@ public class ImagePathConverter : IValueConverter
                 return fullPath;
             }
         }
-        
+
         return File.Exists(defaultIconPath) ? defaultIconPath : null;
     }
 
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => 
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotImplementedException();
 }
 

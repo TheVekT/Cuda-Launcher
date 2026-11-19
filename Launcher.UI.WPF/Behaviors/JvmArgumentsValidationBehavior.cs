@@ -1,31 +1,14 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
-using CmlLib.Core;
-using Launcher.Core.Game.Abstractions;
-using Launcher.Core.Game.Validation;
-using Launcher.Core.Instances.Abstractions;
-using Microsoft.Extensions.DependencyInjection;
+using System.Windows.Input;
 
 namespace Launcher.UI.WPF.Behaviors;
 
+/// <summary>
+/// Pure UI attached behavior that visualizes JVM argument validation state bound from a ViewModel.
+/// </summary>
 public static class JvmArgumentsValidationBehavior
 {
-    private class ValidationState
-    {
-        public DispatcherTimer Timer { get; set; } = null!;
-        public string? LastValidatedText { get; set; }
-        public int CurrentValidationId { get; set; }
-        public bool? LastValidationResult { get; set; }
-    }
-
-    private static readonly DependencyProperty StateProperty =
-        DependencyProperty.RegisterAttached(
-            "State",
-            typeof(ValidationState),
-            typeof(JvmArgumentsValidationBehavior),
-            new PropertyMetadata(null));
-
     public static readonly DependencyProperty IsEnabledProperty =
         DependencyProperty.RegisterAttached(
             "IsEnabled",
@@ -41,7 +24,7 @@ public static class JvmArgumentsValidationBehavior
             "IsValid",
             typeof(bool),
             typeof(JvmArgumentsValidationBehavior),
-            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+            new FrameworkPropertyMetadata(true, OnValidationStateChanged));
 
     public static bool GetIsValid(DependencyObject obj) => (bool)obj.GetValue(IsValidProperty);
     public static void SetIsValid(DependencyObject obj, bool value) => obj.SetValue(IsValidProperty, value);
@@ -51,30 +34,20 @@ public static class JvmArgumentsValidationBehavior
             "ErrorMessage",
             typeof(string),
             typeof(JvmArgumentsValidationBehavior),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+            new FrameworkPropertyMetadata(null, OnValidationStateChanged));
 
     public static string? GetErrorMessage(DependencyObject obj) => (string?)obj.GetValue(ErrorMessageProperty);
     public static void SetErrorMessage(DependencyObject obj, string? value) => obj.SetValue(ErrorMessageProperty, value);
 
-    public static readonly DependencyProperty JavaPathProperty =
+    public static readonly DependencyProperty ValidateCommandProperty =
         DependencyProperty.RegisterAttached(
-            "JavaPath",
-            typeof(string),
+            "ValidateCommand",
+            typeof(ICommand),
             typeof(JvmArgumentsValidationBehavior),
             new PropertyMetadata(null));
 
-    public static string? GetJavaPath(DependencyObject obj) => (string?)obj.GetValue(JavaPathProperty);
-    public static void SetJavaPath(DependencyObject obj, string? value) => obj.SetValue(JavaPathProperty, value);
-
-    public static readonly DependencyProperty DebounceMillisecondsProperty =
-        DependencyProperty.RegisterAttached(
-            "DebounceMilliseconds",
-            typeof(int),
-            typeof(JvmArgumentsValidationBehavior),
-            new PropertyMetadata(3000));
-
-    public static int GetDebounceMilliseconds(DependencyObject obj) => (int)obj.GetValue(DebounceMillisecondsProperty);
-    public static void SetDebounceMilliseconds(DependencyObject obj, int value) => obj.SetValue(DebounceMillisecondsProperty, value);
+    public static ICommand? GetValidateCommand(DependencyObject obj) => (ICommand?)obj.GetValue(ValidateCommandProperty);
+    public static void SetValidateCommand(DependencyObject obj, ICommand? value) => obj.SetValue(ValidateCommandProperty, value);
 
     public static readonly DependencyProperty DangerBrushKeyProperty =
         DependencyProperty.RegisterAttached(
@@ -103,147 +76,81 @@ public static class JvmArgumentsValidationBehavior
 
         if ((bool)e.NewValue)
         {
-            var state = new ValidationState();
-            state.Timer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMilliseconds(GetDebounceMilliseconds(textBox))
-            };
-            state.Timer.Tick += async (_, _) =>
-            {
-                state.Timer.Stop();
-                await ValidateAsync(textBox, state);
-            };
-
-            textBox.SetValue(StateProperty, state);
             textBox.TextChanged += OnTextChanged;
             textBox.GotFocus += OnGotFocus;
             textBox.LostFocus += OnLostFocus;
-            textBox.Unloaded += OnUnloaded;
+            UpdateVisualState(textBox);
         }
         else
         {
-            if (textBox.GetValue(StateProperty) is ValidationState state)
-            {
-                state.Timer.Stop();
-                textBox.ClearValue(StateProperty);
-            }
-
             textBox.TextChanged -= OnTextChanged;
             textBox.GotFocus -= OnGotFocus;
             textBox.LostFocus -= OnLostFocus;
-            textBox.Unloaded -= OnUnloaded;
+            ClearVisualState(textBox);
+        }
+    }
 
-            ResetValidation(textBox);
+    private static void OnValidationStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is TextBox textBox && GetIsEnabled(textBox))
+        {
+            UpdateVisualState(textBox);
         }
     }
 
     private static void OnTextChanged(object sender, TextChangedEventArgs e)
     {
-        if (sender is not TextBox textBox || textBox.GetValue(StateProperty) is not ValidationState state)
+        if (sender is not TextBox textBox)
             return;
 
-        string currentText = textBox.Text;
-
-        if (string.IsNullOrWhiteSpace(currentText))
+        if (string.IsNullOrWhiteSpace(textBox.Text))
         {
-            state.Timer.Stop();
-            state.LastValidatedText = currentText;
-            state.LastValidationResult = null;
-            ResetValidation(textBox);
-            return;
+            ClearVisualState(textBox);
         }
-
-        if (currentText == state.LastValidatedText)
-            return;
-
-        // Reset status while typing
-        state.LastValidationResult = null;
-        textBox.ClearValue(Control.BorderBrushProperty);
-        textBox.ClearValue(FrameworkElement.ToolTipProperty);
-
-        // Restart debounce timer (default 3 seconds)
-        state.Timer.Stop();
-        state.Timer.Interval = TimeSpan.FromMilliseconds(GetDebounceMilliseconds(textBox));
-        state.Timer.Start();
+        else if (!GetIsValid(textBox))
+        {
+            // Clear stale error visual while user is actively editing.
+            ClearVisualState(textBox);
+        }
     }
 
     private static void OnGotFocus(object sender, RoutedEventArgs e)
     {
-        if (sender is not TextBox textBox || textBox.GetValue(StateProperty) is not ValidationState state)
-            return;
-
-        // If it was already validated and is valid while has text, show success border on focus
-        if (state.LastValidationResult == true && !string.IsNullOrWhiteSpace(textBox.Text))
+        if (sender is TextBox textBox && GetIsEnabled(textBox))
         {
-            string successBrushKey = GetSuccessBrushKey(textBox);
-            textBox.SetResourceReference(Control.BorderBrushProperty, successBrushKey);
+            UpdateVisualState(textBox);
         }
     }
 
-    private static async void OnLostFocus(object sender, RoutedEventArgs e)
+    private static void OnLostFocus(object sender, RoutedEventArgs e)
     {
-        if (sender is not TextBox textBox || textBox.GetValue(StateProperty) is not ValidationState state)
+        if (sender is not TextBox textBox || !GetIsEnabled(textBox))
             return;
 
-        // If timer is running or text is not validated yet, validate immediately
-        if (state.Timer.IsEnabled || textBox.Text != state.LastValidatedText)
+        var command = GetValidateCommand(textBox);
+        if (command != null && command.CanExecute(textBox.Text))
         {
-            state.Timer.Stop();
-            await ValidateAsync(textBox, state);
+            command.Execute(textBox.Text);
         }
-        else if (state.LastValidationResult == true)
-        {
-            // On lost focus, if validation was successful, revert border to standard style
-            textBox.ClearValue(Control.BorderBrushProperty);
-        }
+
+        UpdateVisualState(textBox);
     }
 
-    private static void OnUnloaded(object sender, RoutedEventArgs e)
+    private static void UpdateVisualState(TextBox textBox)
     {
-        if (sender is not TextBox textBox || textBox.GetValue(StateProperty) is not ValidationState state)
-            return;
-
-        state.Timer.Stop();
-    }
-
-    private static async Task ValidateAsync(TextBox textBox, ValidationState state)
-    {
-        string textToValidate = textBox.Text;
-
-        if (string.IsNullOrWhiteSpace(textToValidate))
+        if (string.IsNullOrWhiteSpace(textBox.Text))
         {
-            state.LastValidatedText = textToValidate;
-            state.LastValidationResult = null;
-            ResetValidation(textBox);
+            ClearVisualState(textBox);
             return;
         }
 
-        var validator = App.Services?.GetService<JvmArgumentsValidator>();
-        if (validator == null)
-            return;
-
-        string javaExecutable = ResolveJavaBinary(textBox);
-        int validationId = ++state.CurrentValidationId;
-
-        var result = await validator.ValidateAsync(javaExecutable, textToValidate);
-
-        // Discard result if newer validation has started or text changed in the meantime
-        if (validationId != state.CurrentValidationId || textBox.Text != textToValidate)
-            return;
-
-        state.LastValidatedText = textToValidate;
-        state.LastValidationResult = result.IsValid;
-
-        if (result.IsValid)
+        if (GetIsValid(textBox))
         {
-            SetIsValid(textBox, true);
-            SetErrorMessage(textBox, null);
             textBox.ClearValue(FrameworkElement.ToolTipProperty);
 
             if (textBox.IsKeyboardFocused || textBox.IsFocused)
             {
-                string successBrushKey = GetSuccessBrushKey(textBox);
-                textBox.SetResourceReference(Control.BorderBrushProperty, successBrushKey);
+                textBox.SetResourceReference(Control.BorderBrushProperty, GetSuccessBrushKey(textBox));
             }
             else
             {
@@ -252,44 +159,15 @@ public static class JvmArgumentsValidationBehavior
         }
         else
         {
-            string errorMessage = !string.IsNullOrWhiteSpace(result.RejectedArgument)
-                ? $"Invalid argument: {result.RejectedArgument}"
-                : (result.ErrorMessage ?? "Invalid JVM arguments");
-
-            SetIsValid(textBox, false);
-            SetErrorMessage(textBox, errorMessage);
-
-            string dangerBrushKey = GetDangerBrushKey(textBox);
-            textBox.SetResourceReference(Control.BorderBrushProperty, dangerBrushKey);
+            var errorMessage = GetErrorMessage(textBox) ?? "Invalid JVM arguments";
+            textBox.SetResourceReference(Control.BorderBrushProperty, GetDangerBrushKey(textBox));
             textBox.ToolTip = errorMessage;
         }
     }
 
-    private static void ResetValidation(TextBox textBox)
+    private static void ClearVisualState(TextBox textBox)
     {
-        SetIsValid(textBox, true);
-        SetErrorMessage(textBox, null);
         textBox.ClearValue(Control.BorderBrushProperty);
         textBox.ClearValue(FrameworkElement.ToolTipProperty);
-    }
-
-    private static string ResolveJavaBinary(TextBox textBox)
-    {
-        string? explicitJava = GetJavaPath(textBox);
-        if (!string.IsNullOrWhiteSpace(explicitJava))
-            return explicitJava;
-
-        var fileService = App.Services?.GetService<IInstanceFileSystemService>();
-        var javaResolver = App.Services?.GetService<IJavaPathResolver>();
-
-        if (fileService != null && javaResolver != null)
-        {
-            var globalMcPath = new MinecraftPath(fileService.GetSharedGameDataPath());
-            string? resolved = javaResolver.ResolveJavaPath(globalMcPath, "1.20.1");
-            if (!string.IsNullOrWhiteSpace(resolved))
-                return resolved;
-        }
-
-        return "javaw.exe";
     }
 }

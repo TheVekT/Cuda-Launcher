@@ -34,6 +34,7 @@ public partial class InstallationsViewModel : ObservableObject,
     private readonly IInputService _inputService;
     private readonly IIconsService _iconsService;
     private readonly IBrowserService _browserService;
+    private readonly IJvmValidationService _jvmValidationService;
 
     //Stores
     private readonly InstancesStore _instancesStore;
@@ -58,6 +59,7 @@ public partial class InstallationsViewModel : ObservableObject,
         IInputService inputService,
         IIconsService iconsService,
         IBrowserService browserService,
+        IJvmValidationService jvmValidationService,
         InstancesStore instancesStore,
         SettingsStore settingsStore,
         AppStore appStore)
@@ -70,6 +72,7 @@ public partial class InstallationsViewModel : ObservableObject,
         _inputService = inputService;
         _iconsService = iconsService;
         _browserService = browserService;
+        _jvmValidationService = jvmValidationService;
         
         _instancesStore = instancesStore;
         _settingsStore = settingsStore;
@@ -271,7 +274,7 @@ public partial class InstallationsViewModel : ObservableObject,
         var instance = parameter as MinecraftInstance;
         if (instance == _instancesStore.SelectedInstance && _appStore.IsCurrentInstanceProcessing) return;
         if (instance == null) return;
-        var instanceSettingsVm = new EditInstanceViewModel(instance, _versionService, _dispatcherService, _iconsService, _instancesStore, _settingsStore);
+        var instanceSettingsVm = new EditInstanceViewModel(instance, _versionService, _dispatcherService, _iconsService, _jvmValidationService, _instancesStore, _settingsStore);
         _overlayService.Show(instanceSettingsVm);
         await instanceSettingsVm.InitializeAsync();
     }
@@ -279,7 +282,7 @@ public partial class InstallationsViewModel : ObservableObject,
     [RelayCommand]
     private async Task OpenAddVersion()
     {
-        var instanceVm = new AddInstanceViewModel(_versionService, _dispatcherService, _browserService, _iconsService, _instancesStore, _settingsStore);
+        var instanceVm = new AddInstanceViewModel(_versionService, _dispatcherService, _browserService, _iconsService, _jvmValidationService, _instancesStore, _settingsStore);
         _overlayService.Show(instanceVm);
         await instanceVm.InitializeAsync();
     }
