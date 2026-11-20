@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Launcher.Infrastructure.Localization.Models;
+using Launcher.Desktop.Localization.Models;
 using Launcher.UI.WPF.Helpers.Localization;
 
 namespace Launcher.UI.WPF.Services.Customization.Abstractions;

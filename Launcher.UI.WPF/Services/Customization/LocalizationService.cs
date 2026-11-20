@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Infrastructure.Localization.Abstractions;
-using Launcher.Infrastructure.Localization.Models;
+using Launcher.Desktop.Localization.Abstractions;
+using Launcher.Desktop.Localization.Models;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Services.Customization.Abstractions;

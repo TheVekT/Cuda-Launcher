@@ -1,4 +1,4 @@
-using Launcher.Infrastructure.Customization.Models;
+using Launcher.Desktop.Customization.Models;
 
 namespace Launcher.UI.WPF.Services.Customization.Abstractions;
 

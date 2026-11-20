@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Launcher.Core", "Launcher.Core\Launcher.Core.csproj", "{8A854AA9-1F93-4F03-BCF9-D9CA4F23A260}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Launcher.Engine", "Launcher.Engine\Launcher.Engine.csproj", "{8A854AA9-1F93-4F03-BCF9-D9CA4F23A260}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Launcher.UI.WPF", "Launcher.UI.WPF\Launcher.UI.WPF.csproj", "{1DE035E5-3E71-447F-903B-AD59A529ABEA}"
 EndProject
@@ -8,7 +8,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Launcher.Updater", "Launche
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Launcher.UAC", "Launcher.UAC\Launcher.UAC.csproj", "{09C1BFC4-73BE-4BBA-AB98-F75C5E8C2991}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Launcher.Infrastructure", "Launcher.Infrastructure\Launcher.Infrastructure.csproj", "{89224473-E085-4A93-88A1-2413222A088A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Launcher.Desktop", "Launcher.Desktop\Launcher.Desktop.csproj", "{89224473-E085-4A93-88A1-2413222A088A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

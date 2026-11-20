@@ -1,4 +1,4 @@
-using Launcher.Core.Instances.Models;
+using Launcher.Engine.Instances.Models;
 using Launcher.UI.WPF.Helpers.Enums;
 using Launcher.UI.WPF.Services.Shell.Abstractions;
 using Launcher.UI.WPF.ViewModels.Common;

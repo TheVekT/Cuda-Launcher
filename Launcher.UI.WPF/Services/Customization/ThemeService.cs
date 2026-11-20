@@ -3,8 +3,8 @@ using System.Text;
 using System.Windows;
 using System.Windows.Markup;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Infrastructure.Customization.Abstractions;
-using Launcher.Infrastructure.Customization.Models;
+using Launcher.Desktop.Customization.Abstractions;
+using Launcher.Desktop.Customization.Models;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
 

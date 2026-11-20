@@ -1,5 +1,5 @@
-using Launcher.Core.Identity.Models;
+using Launcher.Engine.Identity.Models;
 
 namespace Launcher.UI.WPF.Messages;
 
-public record AccountLoggedMessage(UserAccount User);
+public record AccountLoggedMessage(UserAccount User);

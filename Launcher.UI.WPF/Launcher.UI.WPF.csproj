@@ -326,8 +326,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Launcher.Core\Launcher.Core.csproj" />
-    <ProjectReference Include="..\Launcher.Infrastructure\Launcher.Infrastructure.csproj" />
+    <ProjectReference Include="..\Launcher.Engine\Launcher.Engine.csproj" />
+    <ProjectReference Include="..\Launcher.Desktop\Launcher.Desktop.csproj" />
 
     <!-- Project dependencies without linking type graph -->
     <ProjectReference Include="..\Launcher.Updater\Launcher.Updater.csproj">

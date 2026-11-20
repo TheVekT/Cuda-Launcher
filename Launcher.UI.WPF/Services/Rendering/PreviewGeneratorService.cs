@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using Launcher.Core.Config.Abstractions;
+using Launcher.Engine.Config.Abstractions;
 using Launcher.UI.WPF.Services.Rendering.Abstractions;
 using Microsoft.Web.WebView2.Wpf;
 

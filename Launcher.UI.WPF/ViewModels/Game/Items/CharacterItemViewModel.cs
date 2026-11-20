@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Launcher.Infrastructure.Assets.Models;
+using Launcher.Desktop.Assets.Models;
 
 namespace Launcher.UI.WPF.ViewModels.Game.Items;
 

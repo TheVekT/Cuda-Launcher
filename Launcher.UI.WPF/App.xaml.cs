@@ -4,24 +4,24 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
-using Launcher.Core.Config;
-using Launcher.Core.Game;
-using Launcher.Core.Identity;
-using Launcher.Core.Instances;
-using Launcher.Core.Mods;
-using Launcher.Core.System;
-using Launcher.Core.System.Abstractions;
-using Launcher.Infrastructure.Assets;
-using Launcher.Infrastructure.Assets.Abstractions;
-using Launcher.Infrastructure.Config;
-using Launcher.Infrastructure.Config.Abstractions;
-using Launcher.Infrastructure.Customization;
-using Launcher.Infrastructure.Files;
-using Launcher.Infrastructure.Integrations;
-using Launcher.Infrastructure.Integrations.Abstractions;
-using Launcher.Infrastructure.Localization;
-using Launcher.Infrastructure.Updates;
-using Launcher.Infrastructure.Updates.Abstractions;
+using Launcher.Engine.Config;
+using Launcher.Engine.Game;
+using Launcher.Engine.Identity;
+using Launcher.Engine.Instances;
+using Launcher.Engine.Mods;
+using Launcher.Engine.System;
+using Launcher.Engine.System.Abstractions;
+using Launcher.Desktop.Assets;
+using Launcher.Desktop.Assets.Abstractions;
+using Launcher.Desktop.Config;
+using Launcher.Desktop.Config.Abstractions;
+using Launcher.Desktop.Customization;
+using Launcher.Desktop.Files;
+using Launcher.Desktop.Integrations;
+using Launcher.Desktop.Integrations.Abstractions;
+using Launcher.Desktop.Localization;
+using Launcher.Desktop.Updates;
+using Launcher.Desktop.Updates.Abstractions;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Services;
 using Launcher.UI.WPF.Services.Customization;
@@ -222,7 +222,7 @@ public partial class App
         }
 
         Services.GetRequiredService<IAssetsExtractionService>().EnsureAllBaseAssetsExist();
-        Services.GetRequiredService<IDiscordService>().Initialize(Infrastructure.Common.Constants.DiscordAppId);
+        Services.GetRequiredService<IDiscordService>().Initialize(Desktop.Common.Constants.DiscordAppId);
 
         var localizationService = Services.GetRequiredService<ILocalizationService>();
         if (TryFindResource("LocalizationProxy") is LocalizationProxy localizationProxy)

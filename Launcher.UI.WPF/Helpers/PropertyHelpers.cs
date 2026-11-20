@@ -3,7 +3,7 @@ using System.Windows.Input;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using Launcher.Core.Instances.Models;
+using Launcher.Engine.Instances.Models;
 using Launcher.UI.WPF.Helpers.Enums;
 
 namespace Launcher.UI.WPF.Helpers;

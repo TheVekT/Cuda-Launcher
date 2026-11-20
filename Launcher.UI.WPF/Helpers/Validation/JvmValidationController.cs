@@ -1,4 +1,4 @@
-using Launcher.Core.Game.Abstractions;
+using Launcher.Engine.Game.Abstractions;
 
 namespace Launcher.UI.WPF.Helpers.Validation;
 

@@ -1,4 +1,4 @@
-using Launcher.Core.Instances.Models;
+using Launcher.Engine.Instances.Models;
 
 namespace Launcher.UI.WPF.Messages;
 

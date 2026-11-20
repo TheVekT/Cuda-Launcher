@@ -1,9 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Launcher.Core.Instances.Abstractions;
-using Launcher.Core.Instances.Models;
-using Launcher.Infrastructure.Assets.Abstractions;
-using Launcher.Infrastructure.Config.Abstractions;
-using Launcher.Infrastructure.Config.Models;
+using Launcher.Engine.Instances.Abstractions;
+using Launcher.Engine.Instances.Models;
+using Launcher.Desktop.Assets.Abstractions;
+using Launcher.Desktop.Config.Abstractions;
+using Launcher.Desktop.Config.Models;
 using Launcher.UI.WPF.Helpers.Collections;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 

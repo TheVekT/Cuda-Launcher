@@ -14,7 +14,7 @@
     xmlns:instances="clr-namespace:Launcher.UI.WPF.ViewModels.Instances"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="clr-namespace:Launcher.Core.Instances.Models;assembly=Launcher.Core"
+    xmlns:models="clr-namespace:Launcher.Engine.Instances.Models;assembly=Launcher.Engine"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <helpers:TimeAgoConverter x:Key="TimeAgoConverter" />
