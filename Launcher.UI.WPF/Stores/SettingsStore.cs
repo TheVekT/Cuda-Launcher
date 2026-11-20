@@ -20,6 +20,7 @@ public partial class SettingsStore: ObservableObject,
 {
     //Services
     private readonly IThemeService _themeService;
+    private readonly ILocalizationService _localizationService;
 
 
     //General settings
@@ -81,9 +82,14 @@ public partial class SettingsStore: ObservableObject,
     
     public IEnumerable<BackupFrequency> BackupFrequencyValues => Enum.GetValues(typeof(BackupFrequency)).Cast<BackupFrequency>();
     
-    public SettingsStore(IThemeService themeService, ISysInfoService sysInfoService, ISettingsService settingsService)
+    public SettingsStore(
+        IThemeService themeService,
+        ISysInfoService sysInfoService,
+        ISettingsService settingsService,
+        ILocalizationService localizationService)
     {
         _themeService = themeService;
+        _localizationService = localizationService;
         
         var themes = _themeService.ReloadThemes();
         AvailableThemes.ReplaceRange(themes);
@@ -96,7 +102,7 @@ public partial class SettingsStore: ObservableObject,
             AvailableResolutions.Add(res);
         }
         
-        var langs = LocalizationService.Instance.GetAvailableLanguages();
+        var langs = _localizationService.GetAvailableLanguages();
         AvailableLanguages.ReplaceRange(langs);
         
         SelectedLanguage = AvailableLanguages.FirstOrDefault(l => l.Code == "en-US") ?? AvailableLanguages.FirstOrDefault()!;
@@ -135,7 +141,7 @@ public partial class SettingsStore: ObservableObject,
     public void Receive(LanguageImportedMessage message)
     {
         var lastLangCode = SelectedLanguage?.Code;
-        var langs = LocalizationService.Instance.GetAvailableLanguages();
+        var langs = _localizationService.GetAvailableLanguages();
         AvailableLanguages.ReplaceRange(langs);
 
         var lang = AvailableLanguages.FirstOrDefault(l => l.Code == lastLangCode);
@@ -165,7 +171,7 @@ public partial class SettingsStore: ObservableObject,
                 _selectedLanguage = actualLanguage;
                 OnPropertyChanged();
                 Console.WriteLine($"Selected language: {actualLanguage.Name}, code: {actualLanguage.Code}");
-                LocalizationService.Instance.LoadLanguage(actualLanguage.Code);
+                _localizationService.LoadLanguage(actualLanguage.Code);
             }
         }
     }

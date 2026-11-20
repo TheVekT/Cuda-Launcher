@@ -121,10 +121,17 @@
                                 helpers:VersionElementHelper.GameVersion="{Binding GameVersion}"
                                 helpers:VersionElementHelper.Icon="{Binding IconPath, Converter={StaticResource ImagePathConverter}}"
                                 helpers:VersionElementHelper.Instance="{Binding}"
-                                helpers:VersionElementHelper.LastPlayed="{Binding LastPlayedDate, Converter={StaticResource TimeAgoConverter}}"
                                 helpers:VersionElementHelper.ModLoader="{Binding LoaderType}"
                                 helpers:VersionElementHelper.OpenSettingsCommand="{Binding DataContext.OpenSettingsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                helpers:VersionElementHelper.VersionName="{Binding Name}" />
+                                helpers:VersionElementHelper.VersionName="{Binding Name}">
+                                <helpers:VersionElementHelper.LastPlayed>
+                                    <MultiBinding Converter="{StaticResource TimeAgoConverter}">
+                                        <Binding Path="LastPlayedDate" />
+                                        <Binding Path="CurrentLanguageCode" Source="{StaticResource LocalizationProxy}" />
+                                        <Binding Source="{StaticResource LocalizationProxy}" />
+                                    </MultiBinding>
+                                </helpers:VersionElementHelper.LastPlayed>
+                            </components:VersionElement>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
 

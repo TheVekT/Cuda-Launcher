@@ -6,7 +6,6 @@ using Launcher.Core.Game.Abstractions;
 using Launcher.Infrastructure.Customization.Models;
 using Launcher.UI.WPF.Helpers.Validation;
 using Launcher.UI.WPF.Messages;
-using Launcher.UI.WPF.Services.Customization;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 using Launcher.UI.WPF.Stores;
@@ -17,6 +16,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
 {
     private readonly SettingsStore _settingsStore;
     private readonly IThemeService _themeService;
+    private readonly ILocalizationService _localizationService;
     private readonly AppStore _appStore;
     private readonly IBrowserService _browserService;
     private readonly JvmValidationController _jvmValidation;
@@ -33,12 +33,14 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     public SettingsViewModel(
         SettingsStore settingsStore,
         IThemeService themeService,
+        ILocalizationService localizationService,
         AppStore appStore,
         IBrowserService browserService,
         IJvmValidationService jvmValidationService)
     {
         _settingsStore = settingsStore;
         _themeService = themeService;
+        _localizationService = localizationService;
         _appStore = appStore;
         _browserService = browserService;
 
@@ -98,7 +100,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         if (openFileDialog.ShowDialog() == true)
         {
             var selectedFile = openFileDialog.FileName;
-            await LocalizationService.Instance.ImportLocalization(selectedFile);
+            await _localizationService.ImportLocalization(selectedFile);
         }
     }
 

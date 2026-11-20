@@ -9,7 +9,7 @@ using Launcher.Core.System.Abstractions;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Models.Shell;
-using Launcher.UI.WPF.Services.Customization;
+using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Shell.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 using Launcher.UI.WPF.Stores;
@@ -35,6 +35,7 @@ public partial class MainWindowViewModel : ObservableObject,
     private readonly IDispatcherService _dispatcherService;
     private readonly INotificationService _notificationService;
     private readonly IConnectivityService _connectivityService;
+    private readonly ILocalizationService _localizationService;
 
     private readonly IdentityStore _identityStore;
     private readonly InstancesStore _instancesStore;
@@ -64,6 +65,7 @@ public partial class MainWindowViewModel : ObservableObject,
         IDispatcherService dispatcherService,
         INotificationService notificationService,
         IConnectivityService connectivityService,
+        ILocalizationService localizationService,
         IdentityStore identityStore,
         InstancesStore instancesStore,
         SettingsStore settingsStore,
@@ -78,6 +80,7 @@ public partial class MainWindowViewModel : ObservableObject,
         _dispatcherService = dispatcherService;
         _notificationService = notificationService;
         _connectivityService = connectivityService;
+        _localizationService = localizationService;
 
         _identityStore = identityStore;
         _instancesStore = instancesStore;
@@ -149,8 +152,8 @@ public partial class MainWindowViewModel : ObservableObject,
             onHide: () => _appStore.IsOverlayVisible = false,
             onCancel: () => cts.Cancel());
 
-        progressVm.Title = LocalizationService.Instance[LocKey.ProgressMenu_ImportingFiles_Title];
-        progressVm.Message = string.Format(LocalizationService.Instance[LocKey.ProgressMenu_ImportingFiles_DescriptionPreparing], files.Length);
+        progressVm.Title = _localizationService[LocKey.ProgressMenu_ImportingFiles_Title];
+        progressVm.Message = string.Format(_localizationService[LocKey.ProgressMenu_ImportingFiles_DescriptionPreparing], files.Length);
         progressVm.IsIndeterminate = false;
         progressVm.ProgressValue = 0;
         progressVm.ProgressText = "0%";
@@ -162,7 +165,7 @@ public partial class MainWindowViewModel : ObservableObject,
             var progressHandler = new Progress<(double Percent, string FileName)>(data =>
             {
                 progressVm.Report(data.Percent);
-                progressVm.Message = string.Format(LocalizationService.Instance[LocKey.ProgressMenu_ImportingFiles_Description], data.FileName);
+                progressVm.Message = string.Format(_localizationService[LocKey.ProgressMenu_ImportingFiles_Description], data.FileName);
             });
 
             int successCount = await _importOrchestratorService.ProcessDroppedFilesAsync(

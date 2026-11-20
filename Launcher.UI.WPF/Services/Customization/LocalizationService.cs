@@ -8,17 +8,15 @@ using Launcher.UI.WPF.Services.Customization.Abstractions;
 
 namespace Launcher.UI.WPF.Services.Customization;
 
-public class LocalizationService : ILocalizationService, INotifyPropertyChanged
+public class LocalizationService : ILocalizationService
 {
-    public static LocalizationService Instance { get; internal set; } = null!;
-
     private const string DefaultLanguageCode = "en-US";
 
-    private Dictionary<string, string> _translations = new ();
+    private Dictionary<string, string> _translations = new();
     private readonly Dictionary<string, string> _fallbackTranslations;
     private readonly ILocalizationProvider _localizationProvider;
 
-    public LocalizationService Current => this;
+    public string CurrentLanguageCode { get; private set; } = DefaultLanguageCode;
 
     public LocalizationService(ILocalizationProvider localizationProvider)
     {
@@ -63,7 +61,10 @@ public class LocalizationService : ILocalizationService, INotifyPropertyChanged
     public void LoadLanguage(string langCode)
     {
         _translations = _localizationProvider.LoadTranslations(langCode);
+        CurrentLanguageCode = langCode;
         OnPropertyChanged("Item[]");
+        OnPropertyChanged(nameof(CurrentLanguageCode));
+        WeakReferenceMessenger.Default.Send(new LanguageChangedMessage(langCode));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

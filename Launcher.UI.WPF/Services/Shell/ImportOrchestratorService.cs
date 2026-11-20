@@ -5,7 +5,6 @@ using Launcher.Core.Instances.Abstractions;
 using Launcher.Core.Instances.Models;
 using Launcher.Infrastructure.Files.Detection;
 using Launcher.UI.WPF.Messages;
-using Launcher.UI.WPF.Services.Customization;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Shell.Abstractions;
 
@@ -14,7 +13,8 @@ namespace Launcher.UI.WPF.Services.Shell;
 public class ImportOrchestratorService(
     IFileTypeDetector fileTypeDetector,
     IInstanceFileSystemService instanceFileSystemService,
-    IThemeService themeService)
+    IThemeService themeService,
+    ILocalizationService localizationService)
     : IImportOrchestratorService
 {
     public async Task<int> ProcessDroppedFilesAsync(string[] files, MinecraftInstance? currentInstance, IProgress<(double Percent, string FileName)> progress, CancellationToken token)
@@ -63,7 +63,7 @@ public class ImportOrchestratorService(
                         themesChanged = true;
                         break;
                     case ParsedFileType.LauncherLocalization:
-                        await LocalizationService.Instance.ImportLocalization(file);
+                        await localizationService.ImportLocalization(file);
                         langsChanged = true;
                         break;
                     case ParsedFileType.Unknown:

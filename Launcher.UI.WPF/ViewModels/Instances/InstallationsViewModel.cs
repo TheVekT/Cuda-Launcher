@@ -12,7 +12,7 @@ using Launcher.Infrastructure.Assets.Abstractions;
 using Launcher.UI.WPF.Helpers.Enums;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
-using Launcher.UI.WPF.Services.Customization;
+using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Shell.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 using Launcher.UI.WPF.Stores;
@@ -33,6 +33,7 @@ public partial class InstallationsViewModel : ObservableObject,
     private readonly IDispatcherService _dispatcherService;
     private readonly IInputService _inputService;
     private readonly IBrowserService _browserService;
+    private readonly ILocalizationService _localizationService;
     private readonly IViewModelFactory _viewModelFactory;
 
     //Stores
@@ -56,6 +57,7 @@ public partial class InstallationsViewModel : ObservableObject,
         IDispatcherService dispatcherService,
         IInputService inputService,
         IBrowserService browserService,
+        ILocalizationService localizationService,
         IViewModelFactory viewModelFactory,
         InstancesStore instancesStore,
         AppStore appStore)
@@ -67,6 +69,7 @@ public partial class InstallationsViewModel : ObservableObject,
         _dispatcherService = dispatcherService;
         _inputService = inputService;
         _browserService = browserService;
+        _localizationService = localizationService;
         _viewModelFactory = viewModelFactory;
 
         _instancesStore = instancesStore;
@@ -187,8 +190,8 @@ public partial class InstallationsViewModel : ObservableObject,
     {
         if (instance == _instancesStore.SelectedInstance && _appStore.IsCurrentInstanceProcessing) return;
         var confirmVm = _viewModelFactory.CreateConfirm(
-            string.Format(LocalizationService.Instance[LocKey.Confirmation_DeleteInstanceTitle], instance.Name),
-            string.Format(LocalizationService.Instance[LocKey.Confirmation_DeleteInstanceMessage], instance.Name),
+            string.Format(_localizationService[LocKey.Confirmation_DeleteInstanceTitle], instance.Name),
+            string.Format(_localizationService[LocKey.Confirmation_DeleteInstanceMessage], instance.Name),
             ConfirmButtons.Delete);
 
         _overlayService.Show(confirmVm);

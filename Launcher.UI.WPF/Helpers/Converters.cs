@@ -3,7 +3,6 @@ using System.IO;
 using System.Windows.Data;
 using System.Windows;
 using Launcher.UI.WPF.Helpers.Localization;
-using Launcher.UI.WPF.Services.Customization;
 
 namespace Launcher.UI.WPF.Helpers;
 
@@ -231,59 +230,58 @@ public class EnumToBooleanConverter : IValueConverter
     }
 }
 
-public class TimeAgoConverter : IValueConverter
+public class TimeAgoConverter : IMultiValueConverter
 {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value == null || value is not DateTime date || date == DateTime.MinValue)
-            return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_Never];
+        var loc = values.OfType<LocalizationProxy>().FirstOrDefault()
+                  ?? LocalizationProxy.DesignTimeFallback;
+
+        if (values.Length == 0 || values[0] is not DateTime date || date == DateTime.MinValue)
+            return loc[LocKey.VersionElement_LastPlayed_Never];
 
         var timeSpan = DateTime.Now - date;
         
         // less than a minute
         if (timeSpan.TotalSeconds < 60)
-            return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_JustNow];
+            return loc[LocKey.VersionElement_LastPlayed_JustNow];
 
         // less than an hour (minutes)
         if (timeSpan.TotalMinutes < 60)
-            return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XMinsAgo], timeSpan.Minutes);
+            return string.Format(loc[LocKey.VersionElement_LastPlayed_XMinsAgo], timeSpan.Minutes);
 
         // less than a day (hours)
         if (timeSpan.TotalHours < 24)
-        {
-            return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XHoursAgo], timeSpan.Hours);
-        }
+            return string.Format(loc[LocKey.VersionElement_LastPlayed_XHoursAgo], timeSpan.Hours);
 
         switch (timeSpan.TotalDays)
         {
-            // less than 48 hours (yesterday / 1 day ago)
             case < 2:
-                return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_1DayAgo];
-            // less than a month (days)
+                return loc[LocKey.VersionElement_LastPlayed_1DayAgo];
             case < 30:
-                return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XDaysAgo], timeSpan.Days);
-            // less than a year (months)
+                return string.Format(loc[LocKey.VersionElement_LastPlayed_XDaysAgo], timeSpan.Days);
             case < 365:
             {
                 var months = (int)(timeSpan.TotalDays / 30);
-                return months <= 1 ? LocalizationService.Instance[LocKey.VersionElement_LastPlayed_1MonthAgo] 
-                    : string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XMonthsAgo], months);
+                return months <= 1
+                    ? loc[LocKey.VersionElement_LastPlayed_1MonthAgo]
+                    : string.Format(loc[LocKey.VersionElement_LastPlayed_XMonthsAgo], months);
             }
             // More than a year
             // If just over a year
             // less than 2 years
             case < 730:
-                return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_OverYearAgo];
+                return loc[LocKey.VersionElement_LastPlayed_OverYearAgo];
             default:
             {
                 // if more than 2 years, show the number of years
                 var years = (int)(timeSpan.TotalDays / 365);
-                return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XYearsAgo], years);
+                return string.Format(loc[LocKey.VersionElement_LastPlayed_XYearsAgo], years);
             }
         }
     }
 
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {
         throw new NotImplementedException();
     }
