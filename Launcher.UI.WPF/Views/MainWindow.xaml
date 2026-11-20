@@ -307,11 +307,23 @@
                                             Height="35"
                                             HorizontalAlignment="Center"
                                             Margin="6,0,0,0"
-                                            Style="{StaticResource AccentButtonStyle}"
                                             Visibility="{Binding AppStore.ShowCompactPlayButton, Converter={StaticResource BoolToVis}}"
                                             Width="35"
                                             helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}"
-                                            x:Name="PlayButtonCompact" />
+                                            x:Name="PlayButtonCompact">
+                                            <Button.Style>
+                                                <Style BasedOn="{StaticResource AccentButtonStyle}" TargetType="Button">
+                                                    <Setter Property="Content" Value="{localization:Loc Play_PlayButton}" />
+                                                    <Setter Property="Tag" Value="{StaticResource Icon.Play}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding AppStore.IsGameRunning}" Value="True">
+                                                            <Setter Property="Content" Value="{localization:Loc Play_PlayButton_Close}" />
+                                                            <Setter Property="Tag" Value="{StaticResource Icon.Close}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" />
                                     <StackPanel Grid.Column="2" Orientation="Horizontal">

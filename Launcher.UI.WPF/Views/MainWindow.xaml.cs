@@ -1,14 +1,10 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
-using Launcher.UI.WPF.Services.Customization;
-using Launcher.UI.WPF.Stores;
 using Launcher.UI.WPF.ViewModels;
 
 namespace Launcher.UI.WPF.Views;
@@ -18,14 +14,12 @@ namespace Launcher.UI.WPF.Views;
 /// </summary>
 public partial class MainWindow
 {
-    private AppStore? _appStore;
     private IntPtr _nativeBgBrush = IntPtr.Zero;
     
     public MainWindow()
     {
         InitializeComponent();
         
-        DataContextChanged += MainWindow_DataContextChanged;
         Loaded += MainWindow_Loaded;
         Unloaded += MainWindow_Unloaded;
         StateChanged += MainWindow_StateChanged;
@@ -250,79 +244,20 @@ public partial class MainWindow
         e.Handled = true;
     }
     
-    private void MainWindow_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        if (_appStore != null)
-        {
-            _appStore.PropertyChanged -= OnAppStorePropertyChanged;
-        }
-
-        if (DataContext is MainWindowViewModel vm)
-        {
-            _appStore = vm.AppStore;
-            if (_appStore != null)
-            {
-                _appStore.PropertyChanged += OnAppStorePropertyChanged;
-            }
-        }
-        else
-        {
-            _appStore = null;
-        }
-
-        UpdatePlayButtonState();
-    }
-
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        LocalizationService.Instance.PropertyChanged += OnLocalizationChanged;
-        
-        UpdatePlayButtonState();
         RootGrid.Margin = WindowState == WindowState.Maximized ? GetMaximizedMargin() : new Thickness(0);
         UpdateNativeColors();
     }
 
     private void MainWindow_Unloaded(object sender, RoutedEventArgs e)
     {
-        LocalizationService.Instance.PropertyChanged -= OnLocalizationChanged;
         StateChanged -= MainWindow_StateChanged;
 
         if (_nativeBgBrush != IntPtr.Zero)
         {
             DeleteObject(_nativeBgBrush);
             _nativeBgBrush = IntPtr.Zero;
-        }
-        
-        if (_appStore != null)
-        {
-            _appStore.PropertyChanged -= OnAppStorePropertyChanged;
-        }
-    }
-
-    private void OnAppStorePropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(AppStore.IsGameRunning))
-        {
-            Dispatcher.Invoke(UpdatePlayButtonState);
-        }
-    }
-
-    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == "Item[]")
-        {
-            Dispatcher.Invoke(UpdatePlayButtonState);
-        }
-    }
-
-    private void UpdatePlayButtonState()
-    {
-        bool isRunning = _appStore?.IsGameRunning ?? false;
-
-        if (PlayButtonCompact != null)
-        {
-            PlayButtonCompact.Content = LocalizationService.Instance[isRunning ? LocKey.Play_PlayButton_Close : LocKey.Play_PlayButton];
-            PlayButtonCompact.Tag = Application.Current.TryFindResource(isRunning ? "Icon.Close" : "Icon.Play");
         }
     }
 }

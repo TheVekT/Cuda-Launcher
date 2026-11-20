@@ -11,6 +11,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:game="clr-namespace:Launcher.UI.WPF.ViewModels.Game"
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
+    xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
@@ -89,12 +90,24 @@
                     Foreground="{DynamicResource PlayButtonForegroundBrush}"
                     Height="50"
                     HorizontalAlignment="Center"
-                    Style="{StaticResource AccentButtonStyle}"
                     Width="200"
                     helpers:ButtonHelper.BalanceText="True"
                     helpers:ButtonHelper.CornerRadius="{DynamicResource PlayButtonCorner}"
                     helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}"
-                    x:Name="PlayButton" />
+                    x:Name="PlayButton">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource AccentButtonStyle}" TargetType="Button">
+                            <Setter Property="Content" Value="{localization:Loc Play_PlayButton}" />
+                            <Setter Property="Tag" Value="{StaticResource Icon.Play}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AppStore.IsGameRunning}" Value="True">
+                                    <Setter Property="Content" Value="{localization:Loc Play_PlayButton_Close}" />
+                                    <Setter Property="Tag" Value="{StaticResource Icon.Close}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
 
             </StackPanel>
         </Border>
