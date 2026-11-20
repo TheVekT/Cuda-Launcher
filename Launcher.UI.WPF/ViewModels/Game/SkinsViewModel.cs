@@ -29,6 +29,7 @@ public partial class SkinsViewModel : ObservableObject, IRecipient<AccountLogged
     private readonly IMojangAssetCacheService _assetCacheService;
     private readonly IPreviewGeneratorService _previewGeneratorService;
     private readonly INotificationService _notificationService;
+    private readonly IViewModelFactory _viewModelFactory;
 
     private readonly SkinsStore _skinsStore;
     private readonly AppStore _appStore;
@@ -45,6 +46,7 @@ public partial class SkinsViewModel : ObservableObject, IRecipient<AccountLogged
         IMojangAssetCacheService assetCacheService,
         IPreviewGeneratorService previewGeneratorService,
         INotificationService notificationService,
+        IViewModelFactory viewModelFactory,
         SkinsStore skinsStore,
         AppStore appStore,
         IdentityStore identityStore)
@@ -56,6 +58,7 @@ public partial class SkinsViewModel : ObservableObject, IRecipient<AccountLogged
         _assetCacheService = assetCacheService;
         _previewGeneratorService = previewGeneratorService;
         _notificationService = notificationService;
+        _viewModelFactory = viewModelFactory;
 
         _skinsStore = skinsStore;
         _appStore = appStore;
@@ -215,14 +218,14 @@ public partial class SkinsViewModel : ObservableObject, IRecipient<AccountLogged
     [RelayCommand]
     private void EditSkin(CharacterItemViewModel skin)
     {
-        var skinEditorVm = new SkinEditorViewModel(_characterService, _dialogService, _skinsStore, skin);
+        var skinEditorVm = _viewModelFactory.CreateSkinEditor(skin);
         _overlayService.Show(skinEditorVm);
     }
 
     [RelayCommand]
     private void AddCharacter()
     {
-        var skinEditorVm = new SkinEditorViewModel(_characterService, _dialogService, _skinsStore);
+        var skinEditorVm = _viewModelFactory.CreateSkinEditor();
         _overlayService.Show(skinEditorVm);
     }
     

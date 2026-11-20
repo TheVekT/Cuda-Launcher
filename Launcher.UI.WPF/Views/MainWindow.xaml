@@ -99,7 +99,7 @@
             PreviewDragLeave="UIElement_OnDragLeave"
             PreviewDrop="UIElement_OnDrop">
             <Grid.LayoutTransform>
-                <ScaleTransform ScaleX="{Binding SettingsViewModel.SettingsStore.UiScale}" ScaleY="{Binding SettingsViewModel.SettingsStore.UiScale}" />
+                <ScaleTransform ScaleX="{Binding SettingsStore.UiScale}" ScaleY="{Binding SettingsStore.UiScale}" />
             </Grid.LayoutTransform>
             <Grid x:Name="MainPanel">
 

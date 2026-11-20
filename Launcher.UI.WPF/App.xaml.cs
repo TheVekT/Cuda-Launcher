@@ -18,6 +18,7 @@ using Launcher.Infrastructure.Config.Abstractions;
 using Launcher.Infrastructure.Customization;
 using Launcher.Infrastructure.Files;
 using Launcher.Infrastructure.Integrations;
+using Launcher.Infrastructure.Integrations.Abstractions;
 using Launcher.Infrastructure.Localization;
 using Launcher.Infrastructure.Updates;
 using Launcher.Infrastructure.Updates.Abstractions;
@@ -220,6 +221,7 @@ public partial class App
         }
 
         Services.GetRequiredService<IAssetsExtractionService>().EnsureAllBaseAssetsExist();
+        Services.GetRequiredService<IDiscordService>().Initialize(Infrastructure.Common.Constants.DiscordAppId);
 
         LocalizationService.Instance = (LocalizationService)Services.GetRequiredService<ILocalizationService>();
 

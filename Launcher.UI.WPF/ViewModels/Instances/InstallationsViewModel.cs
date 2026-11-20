@@ -32,13 +32,11 @@ public partial class InstallationsViewModel : ObservableObject,
     private readonly IOverlayService _overlayService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IInputService _inputService;
-    private readonly IIconsService _iconsService;
     private readonly IBrowserService _browserService;
-    private readonly IJvmValidationService _jvmValidationService;
+    private readonly IViewModelFactory _viewModelFactory;
 
     //Stores
     private readonly InstancesStore _instancesStore;
-    private readonly SettingsStore _settingsStore;
     private readonly AppStore _appStore;
     
     //public properties
@@ -57,11 +55,9 @@ public partial class InstallationsViewModel : ObservableObject,
         IOverlayService overlayService,
         IDispatcherService dispatcherService,
         IInputService inputService,
-        IIconsService iconsService,
         IBrowserService browserService,
-        IJvmValidationService jvmValidationService,
+        IViewModelFactory viewModelFactory,
         InstancesStore instancesStore,
-        SettingsStore settingsStore,
         AppStore appStore)
     {
         _versionService = versionService;
@@ -70,12 +66,10 @@ public partial class InstallationsViewModel : ObservableObject,
         _overlayService = overlayService;
         _dispatcherService = dispatcherService;
         _inputService = inputService;
-        _iconsService = iconsService;
         _browserService = browserService;
-        _jvmValidationService = jvmValidationService;
-        
+        _viewModelFactory = viewModelFactory;
+
         _instancesStore = instancesStore;
-        _settingsStore = settingsStore;
         _appStore = appStore;
         
         FilteredInstallationsView = new ListCollectionView(_instancesStore.Instances){
@@ -192,8 +186,8 @@ public partial class InstallationsViewModel : ObservableObject,
     private async Task DeleteInstance(MinecraftInstance instance)
     {
         if (instance == _instancesStore.SelectedInstance && _appStore.IsCurrentInstanceProcessing) return;
-        var confirmVm = new ConfirmViewModel(
-            string.Format(LocalizationService.Instance[LocKey.Confirmation_DeleteInstanceTitle], instance.Name), 
+        var confirmVm = _viewModelFactory.CreateConfirm(
+            string.Format(LocalizationService.Instance[LocKey.Confirmation_DeleteInstanceTitle], instance.Name),
             string.Format(LocalizationService.Instance[LocKey.Confirmation_DeleteInstanceMessage], instance.Name),
             ConfirmButtons.Delete);
 
@@ -274,7 +268,7 @@ public partial class InstallationsViewModel : ObservableObject,
         var instance = parameter as MinecraftInstance;
         if (instance == _instancesStore.SelectedInstance && _appStore.IsCurrentInstanceProcessing) return;
         if (instance == null) return;
-        var instanceSettingsVm = new EditInstanceViewModel(instance, _versionService, _dispatcherService, _iconsService, _jvmValidationService, _instancesStore, _settingsStore);
+        var instanceSettingsVm = _viewModelFactory.CreateEditInstance(instance);
         _overlayService.Show(instanceSettingsVm);
         await instanceSettingsVm.InitializeAsync();
     }
@@ -282,7 +276,7 @@ public partial class InstallationsViewModel : ObservableObject,
     [RelayCommand]
     private async Task OpenAddVersion()
     {
-        var instanceVm = new AddInstanceViewModel(_versionService, _dispatcherService, _browserService, _iconsService, _jvmValidationService, _instancesStore, _settingsStore);
+        var instanceVm = _viewModelFactory.CreateAddInstance();
         _overlayService.Show(instanceVm);
         await instanceVm.InitializeAsync();
     }
