@@ -266,7 +266,7 @@
                                 <StackPanel IsEnabled="{Binding IsChecked, ElementName=InheritGameSettings, Converter={StaticResource EqualConverter}, ConverterParameter=False}" Orientation="Vertical">
                                     <StackPanel.Style>
                                         <Style TargetType="StackPanel">
-                                            <Setter Property="IsEnabled" Value="{Binding IsChecked, ElementName=EnableBackupInherit, Converter={StaticResource EqualConverter}, ConverterParameter=False}" />
+                                            <Setter Property="IsEnabled" Value="{Binding IsChecked, ElementName=InheritGameSettings, Converter={StaticResource EqualConverter}, ConverterParameter=False}" />
                                             <Setter Property="Opacity" Value="1" />
                                             <Style.Triggers>
                                                 <Trigger Property="IsEnabled" Value="False">

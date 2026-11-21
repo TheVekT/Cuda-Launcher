@@ -10,6 +10,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary>
                     <localization:LocalizationProxy x:Key="LocalizationProxy" />
+                    <helpers:EdgeAdornerConverter x:Key="EdgeConverter" />
+                    <helpers:ImagePathConverter x:Key="ImagePathConverter" />
                 </ResourceDictionary>
 
                 <ResourceDictionary Source="Resources/Styles/Theme.Default.xaml" />
@@ -17,7 +19,6 @@
                 <ResourceDictionary Source="Resources/Styles/Brushes.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <helpers:ImagePathConverter x:Key="ImagePathConverter" />
             <helpers:EqualConverter x:Key="EqualConverter" />
             <helpers:EqualConverter x:Key="NotEqualConverter" Invert="True" />
             <helpers:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />

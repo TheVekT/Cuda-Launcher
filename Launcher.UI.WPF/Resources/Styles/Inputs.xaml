@@ -3,8 +3,6 @@
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <helpers:EdgeAdornerConverter x:Key="EdgeConverter" />
-    <helpers:ImagePathConverter x:Key="ImagePathConverter" />
     <!--  Search TextBox Style  -->
     <Style TargetType="TextBox" x:Key="SearchTextBoxStyle">
         <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />

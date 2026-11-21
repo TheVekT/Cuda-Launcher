@@ -464,55 +464,7 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <ContentControl Content="{Binding}">
-                            <ContentControl.Style>
-                                <Style TargetType="ContentControl">
-                                    <Style.Triggers>
-
-                                        <DataTrigger Binding="{Binding Type}" Value="{x:Static enums:NotificationType.Info}">
-                                            <Setter Property="ContentTemplate">
-                                                <Setter.Value>
-                                                    <DataTemplate>
-                                                        <notifications:InfoNotify />
-                                                    </DataTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </DataTrigger>
-
-                                        <DataTrigger Binding="{Binding Type}" Value="{x:Static enums:NotificationType.Success}">
-                                            <Setter Property="ContentTemplate">
-                                                <Setter.Value>
-                                                    <DataTemplate>
-                                                        <notifications:SuccessNotify />
-                                                    </DataTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </DataTrigger>
-
-                                        <DataTrigger Binding="{Binding Type}" Value="{x:Static enums:NotificationType.Warning}">
-                                            <Setter Property="ContentTemplate">
-                                                <Setter.Value>
-                                                    <DataTemplate>
-                                                        <notifications:WarnNotify />
-                                                    </DataTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </DataTrigger>
-
-                                        <DataTrigger Binding="{Binding Type}" Value="{x:Static enums:NotificationType.Error}">
-                                            <Setter Property="ContentTemplate">
-                                                <Setter.Value>
-                                                    <DataTemplate>
-                                                        <notifications:ErrorNotify />
-                                                    </DataTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </DataTrigger>
-
-                                    </Style.Triggers>
-                                </Style>
-                            </ContentControl.Style>
-                        </ContentControl>
+                        <notifications:NotificationCard NotificationType="{Binding Type}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
