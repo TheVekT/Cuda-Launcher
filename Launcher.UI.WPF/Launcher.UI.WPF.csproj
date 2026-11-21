@@ -370,21 +370,25 @@
     <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
   </ItemGroup>
 
-  <!-- Automatically copy satellite tools to launcher target directory -->
+  <!-- Publish Launcher.Updater as a self-contained single-file binary and copy satellite tools -->
   <Target Name="CopySatelliteToolsOnBuild" AfterTargets="Build">
+    <PropertyGroup>
+      <_UpdaterPublishDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(IntermediateOutputPath)satellites\updater\'))</_UpdaterPublishDir>
+    </PropertyGroup>
+
+    <MSBuild Projects="..\Launcher.Updater\Launcher.Updater.csproj"
+             Targets="Publish"
+             Properties="Configuration=$(Configuration);PublishDir=$(_UpdaterPublishDir);SolutionDir=$(SolutionDir)" />
+
     <ItemGroup>
-      <_UpdaterFiles Include="..\Launcher.Updater\bin\$(Configuration)\$(TargetFramework)\**\*.*"
-                     Exclude="**\WindowsBase.dll" />
-      <_UpdaterFiles Condition="'@(_UpdaterFiles)' == ''"
-                     Include="..\Launcher.Updater\bin\$(Configuration)\**\*.*"
-                     Exclude="**\WindowsBase.dll" />
+      <_UpdaterFiles Include="$(_UpdaterPublishDir)Launcher Updater.exe" />
       <_UacFiles Include="..\Launcher.UAC\bin\$(Configuration)\$(TargetFramework)\Launcher Helper.*" />
       <_UacFiles Condition="'@(_UacFiles)' == ''"
                  Include="..\Launcher.UAC\bin\$(Configuration)\Launcher Helper.*" />
     </ItemGroup>
 
     <Copy SourceFiles="@(_UpdaterFiles)"
-          DestinationFiles="@(_UpdaterFiles->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          DestinationFolder="$(TargetDir)"
           SkipUnchangedFiles="true" />
 
     <Copy SourceFiles="@(_UacFiles)"
