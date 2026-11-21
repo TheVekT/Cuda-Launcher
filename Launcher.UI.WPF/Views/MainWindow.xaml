@@ -92,16 +92,16 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <components:CustomTitleBar Grid.Row="0" />
-        <Grid
-            AllowDrop="{Binding AppStore.IsOverlayVisible, Converter={StaticResource NotEqualConverter}, ConverterParameter=True}"
-            Grid.Row="1"
-            PreviewDragEnter="UIElement_OnDragEnter"
-            PreviewDragLeave="UIElement_OnDragLeave"
-            PreviewDrop="UIElement_OnDrop">
+        <Grid Grid.Row="1">
             <Grid.LayoutTransform>
                 <ScaleTransform ScaleX="{Binding SettingsStore.UiScale}" ScaleY="{Binding SettingsStore.UiScale}" />
             </Grid.LayoutTransform>
-            <Grid x:Name="MainPanel">
+            <Grid
+                AllowDrop="{Binding AppStore.IsOverlayVisible, Converter={StaticResource NotEqualConverter}, ConverterParameter=True}"
+                PreviewDragEnter="UIElement_OnDragEnter"
+                PreviewDragLeave="UIElement_OnDragLeave"
+                PreviewDrop="UIElement_OnDrop"
+                x:Name="MainPanel">
 
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

@@ -63,4 +63,30 @@
             </DataTrigger>
         </Style.Triggers>
     </Style>
+
+    <!--  Skeleton pulse animation  -->
+    <Style TargetType="FrameworkElement" x:Key="SkeletonPulseStyle">
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard Name="PulseStoryboard">
+                    <Storyboard>
+                        <DoubleAnimation
+                            AutoReverse="True"
+                            Duration="0:0:0.8"
+                            From="1.0"
+                            RepeatBehavior="Forever"
+                            Storyboard.TargetProperty="Opacity"
+                            To="0.4">
+                            <DoubleAnimation.EasingFunction>
+                                <SineEase EasingMode="EaseInOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+            <EventTrigger RoutedEvent="Unloaded">
+                <StopStoryboard BeginStoryboardName="PulseStoryboard" />
+            </EventTrigger>
+        </Style.Triggers>
+    </Style>
 </ResourceDictionary>
