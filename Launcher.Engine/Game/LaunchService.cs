@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net.Sockets;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.Installer.Forge;
@@ -479,10 +481,41 @@ public class LaunchService(
             if (match != null) return match;
         }
 
-        // 2. Fuzzy match
+        // 2. Manifest inheritsFrom or boundary-safe version match
         string loaderTag = instance.LoaderType.ToString();
-        return directories.FirstOrDefault(id =>
-            id.Contains(loaderTag, StringComparison.OrdinalIgnoreCase) &&
-            id.Contains(instance.GameVersion, StringComparison.OrdinalIgnoreCase));
+        string versionPattern = $@"(?:^|[^0-9.]){Regex.Escape(instance.GameVersion)}(?:$|[^0-9.])";
+
+        foreach (var id in directories)
+        {
+            if (!id.Contains(loaderTag, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            string jsonPath = Path.Combine(versionsDir, id, $"{id}.json");
+            if (File.Exists(jsonPath))
+            {
+                try
+                {
+                    using var stream = File.OpenRead(jsonPath);
+                    using var doc = JsonDocument.Parse(stream);
+                    if (doc.RootElement.TryGetProperty("inheritsFrom", out var inheritsEl) &&
+                        inheritsEl.GetString() is { Length: > 0 } inheritsFrom)
+                    {
+                        if (string.Equals(inheritsFrom, instance.GameVersion, StringComparison.OrdinalIgnoreCase))
+                            return id;
+
+                        continue;
+                    }
+                }
+                catch
+                {
+                    // Fall back to boundary-safe ID check if manifest cannot be parsed.
+                }
+            }
+
+            if (Regex.IsMatch(id, versionPattern, RegexOptions.IgnoreCase))
+                return id;
+        }
+
+        return null;
     }
 }

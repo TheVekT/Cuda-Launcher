@@ -224,13 +224,43 @@ public class GameVersionService : IGameVersionService
         try
         {
             var versions = await new NeoForgeInstaller(_launcher).GetForgeVersions(gameVersion);
-            return versions.Select(v => v.VersionName).ToList();
+            return versions
+                .Select(v => v.VersionName)
+                .Where(v => IsNeoForgeVersionCompatibleWithMc(v, gameVersion))
+                .ToList();
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[VersionService Error] Failed to fetch NeoForge versions: {ex.Message}");
             return GetLocalLoaderVersions(GameLoaderType.NeoForge, gameVersion);
         }
+    }
+
+    private static bool IsNeoForgeVersionCompatibleWithMc(string neoForgeVersion, string gameVersion)
+    {
+        if (string.IsNullOrWhiteSpace(neoForgeVersion) || string.IsNullOrWhiteSpace(gameVersion))
+            return false;
+
+        // Legacy 1.20.1 format: "1.20.1-47.1.106"
+        if (neoForgeVersion.StartsWith(gameVersion + "-", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        // Modern NeoForge format: "<mcMinor>.<mcPatch>.<build>[-tag]" (e.g., 21.1.112 -> 1.21.1, 21.0.167 -> 1.21)
+        var mcParts = gameVersion.Split('.');
+        if (mcParts.Length >= 2 &&
+            mcParts[0] == "1" &&
+            int.TryParse(mcParts[1], out int mcMinor))
+        {
+            int mcPatch = mcParts.Length >= 3 && int.TryParse(mcParts[2], out int parsedPatch) ? parsedPatch : 0;
+            string basePart = neoForgeVersion.Split('-')[0];
+
+            if (Version.TryParse(basePart, out var loaderVer))
+            {
+                return loaderVer.Major == mcMinor && loaderVer.Minor == mcPatch;
+            }
+        }
+
+        return false;
     }
 
     private async Task<IEnumerable<string>> GetFabricOrQuiltLoaderVersions(string baseUrl, GameLoaderType type, string gameVersion)
