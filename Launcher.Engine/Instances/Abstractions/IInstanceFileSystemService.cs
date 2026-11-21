@@ -19,5 +19,5 @@ public interface IInstanceFileSystemService
     Task ImportModAsync(MinecraftInstance? instance, string sourceFilePath);
     Task ImportResourcePackAsync(MinecraftInstance? instance, string sourceFilePath);
     Task ImportShaderPackAsync(MinecraftInstance? instance, string sourceFilePath);
-    Task ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath);
+    Task<string> ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath);
 }

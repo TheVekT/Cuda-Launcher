@@ -65,47 +65,98 @@ public class InstanceFileSystemService : IInstanceFileSystemService
         await CopyFileToInstanceFolderAsync(instance, "shaderpacks", sourceFilePath);
     }
 
-    public async Task ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath)
+    public async Task<string> ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath)
     {
-        if (instance == null) 
+        if (instance == null)
             throw new ArgumentNullException(nameof(instance));
-        var targetDir = Path.Combine(GetInstanceRootPath(instance), "saves");
-        CreateDir(targetDir);
 
+        var savesDir = GetSavesDirectory(instance);
         string saveName = Path.GetFileNameWithoutExtension(sourceZipPath);
-        string extractPath = Path.Combine(targetDir, saveName);
-        
-        await Task.Run(() => 
-        {
-            // unzip the save into a temporary folder first to check its structure
-            if (Directory.Exists(extractPath)) Directory.Delete(extractPath, true);
-            ZipFile.ExtractToDirectory(sourceZipPath, extractPath);
-            
-            // Smart check: if there was only one folder inside the archive (and no other files in the root),
-            // In this case, archive was packed with the world's root folder.
-            var extractedDirs = Directory.GetDirectories(extractPath);
-            var extractedFiles = Directory.GetFiles(extractPath);
+        string tempExtractPath = Path.Combine(savesDir, $".import_{Guid.NewGuid():N}");
 
-            if (extractedDirs.Length == 1 && extractedFiles.Length == 0)
+        return await Task.Run(() =>
+        {
+            try
             {
-                // Situation: saves/MyWorld/MyWorld/level.dat
-                // We need to move the inner folder up one level and delete the now-empty outer folder.
-                string innerWorldFolder = extractedDirs[0];
-                string tempMovePath = Path.Combine(targetDir, Guid.NewGuid().ToString());
-                
-                Directory.Move(innerWorldFolder, tempMovePath);
-                
-                Directory.Delete(extractPath);
-                
-                // Now we rename the inner folder to the original save name (or keep its original name if you prefer)
-                string finalFolderName = new DirectoryInfo(innerWorldFolder).Name;
-                string finalPath = Path.Combine(targetDir, finalFolderName);
-                
-                if (Directory.Exists(finalPath)) Directory.Delete(finalPath, true);
-                Directory.Move(tempMovePath, finalPath);
+                Directory.CreateDirectory(tempExtractPath);
+                string fullTempRoot = Path.GetFullPath(tempExtractPath)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+                using (var archive = ZipFile.OpenRead(sourceZipPath))
+                {
+                    foreach (var entry in archive.Entries)
+                    {
+                        if (string.IsNullOrWhiteSpace(entry.FullName))
+                            continue;
+
+                        string destinationPath = Path.GetFullPath(Path.Combine(tempExtractPath, entry.FullName));
+                        if (!destinationPath.StartsWith(fullTempRoot, StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new InvalidDataException($"Archive entry '{entry.FullName}' attempts path traversal outside the target directory.");
+                        }
+
+                        if (string.IsNullOrEmpty(entry.Name))
+                        {
+                            Directory.CreateDirectory(destinationPath);
+                            continue;
+                        }
+
+                        string? parentDir = Path.GetDirectoryName(destinationPath);
+                        if (!string.IsNullOrEmpty(parentDir))
+                        {
+                            Directory.CreateDirectory(parentDir);
+                        }
+
+                        entry.ExtractToFile(destinationPath, overwrite: true);
+                    }
+                }
+
+                // If the archive contains a single top-level folder and no root files, unwrap that folder as the world root.
+                var extractedDirs = Directory.GetDirectories(tempExtractPath);
+                var extractedFiles = Directory.GetFiles(tempExtractPath);
+
+                string worldSourceDir;
+                string finalFolderName;
+
+                if (extractedDirs.Length == 1 && extractedFiles.Length == 0)
+                {
+                    worldSourceDir = extractedDirs[0];
+                    finalFolderName = new DirectoryInfo(worldSourceDir).Name;
+                }
+                else
+                {
+                    worldSourceDir = tempExtractPath;
+                    finalFolderName = saveName;
+                }
+
+                int counter = 1;
+                string uniqueFolderName = finalFolderName;
+                while (Directory.Exists(Path.Combine(savesDir, uniqueFolderName)))
+                {
+                    uniqueFolderName = $"{finalFolderName} ({counter++})";
+                }
+
+                string finalPath = Path.Combine(savesDir, uniqueFolderName);
+                Directory.Move(worldSourceDir, finalPath);
+
+                return uniqueFolderName;
             }
-            // Otherwise, situation: saves/MyWorld/level.dat - everything is perfect, no need to move anything
+            finally
+            {
+                if (Directory.Exists(tempExtractPath))
+                {
+                    try { Directory.Delete(tempExtractPath, recursive: true); }
+                    catch (Exception ex) { Debug.WriteLine($"[ImportSave] Failed to cleanup temp directory '{tempExtractPath}': {ex.Message}"); }
+                }
+            }
         });
+    }
+
+    private string GetSavesDirectory(MinecraftInstance instance)
+    {
+        var savesDir = Path.Combine(GetInstanceRootPath(instance), "saves");
+        CreateDir(savesDir);
+        return savesDir;
     }
 
     private async Task CopyFileToInstanceFolderAsync(MinecraftInstance instance, string targetFolderName, string sourceFilePath)
