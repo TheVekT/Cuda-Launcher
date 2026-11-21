@@ -43,7 +43,10 @@ public class AccountStorageService : IAccountStorageService
                 IsOffline = acc.IsOffline,
                 AccessToken = !acc.IsOffline
                     ? SecurityHelper.Protect(acc.AccessToken)
-                    : acc.AccessToken
+                    : acc.AccessToken,
+                RefreshToken = !acc.IsOffline
+                    ? SecurityHelper.Protect(acc.RefreshToken)
+                    : null
             }).ToList();
 
             var json = JsonSerializer.Serialize(accountsToSave, SerializerOptions);
@@ -94,6 +97,7 @@ public class AccountStorageService : IAccountStorageService
                     if (!acc.IsOffline)
                     {
                         acc.AccessToken = SecurityHelper.Unprotect(acc.AccessToken);
+                        acc.RefreshToken = SecurityHelper.Unprotect(acc.RefreshToken);
                     }
                     else if (string.IsNullOrEmpty(acc.AccessToken))
                     {

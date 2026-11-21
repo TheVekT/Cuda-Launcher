@@ -64,7 +64,8 @@ public partial class IdentityStore : ObservableObject
         }
         else
         {
-            existing.AccessToken = newAccount.AccessToken; 
+            existing.AccessToken = newAccount.AccessToken;
+            existing.RefreshToken = newAccount.RefreshToken;
             existing.Username = newAccount.Username;
             CurrentAccount = existing;
         }
