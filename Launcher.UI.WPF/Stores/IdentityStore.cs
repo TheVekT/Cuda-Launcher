@@ -102,7 +102,7 @@ public partial class IdentityStore : ObservableObject
                 var newAcc = _authService.LoginOffline(acc.Username);
                 acc.UUID = newAcc.UUID;
                 acc.AccessToken = newAcc.AccessToken;
-                return;
+                continue;
             }
             // Validate and refresh the microsoft account then
             try
