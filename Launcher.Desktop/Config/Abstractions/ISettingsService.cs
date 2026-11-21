@@ -9,4 +9,5 @@ public interface ISettingsService
     T? GetPropertyValue<T>(Type storeType, string propertyName, T? defaultValue = default);
     T? GetPropertyValue<T>(string storeName, string propertyName, T? defaultValue = default);
     T? GetPropertyValue<T>(INotifyPropertyChanged store, string propertyName);
+    void Flush();
 }

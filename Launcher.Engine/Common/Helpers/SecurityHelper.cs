@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -15,12 +16,13 @@ public static class SecurityHelper
             var cipherBytes = ProtectedData.Protect(plainBytes, null, DataProtectionScope.CurrentUser);
             return Convert.ToBase64String(cipherBytes);
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"[SecurityHelper Error] DPAPI failed: {ex.Message}");
             return null;
         }
     }
-    
+
     public static string? Unprotect(string? cipherText)
     {
         if (string.IsNullOrEmpty(cipherText)) return cipherText;
@@ -31,10 +33,10 @@ public static class SecurityHelper
             var plainBytes = ProtectedData.Unprotect(cipherBytes, null, DataProtectionScope.CurrentUser);
             return Encoding.UTF8.GetString(plainBytes);
         }
-        catch
+        catch (Exception ex)
         {
-
-            return null; 
+            Debug.WriteLine($"[SecurityHelper Error] DPAPI failed: {ex.Message}");
+            return null;
         }
     }
 }

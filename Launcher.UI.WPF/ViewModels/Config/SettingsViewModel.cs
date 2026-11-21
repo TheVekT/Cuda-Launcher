@@ -19,6 +19,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly ILocalizationService _localizationService;
     private readonly AppStore _appStore;
     private readonly IBrowserService _browserService;
+    private readonly IFileDialogService _fileDialogService;
     private readonly JvmValidationController _jvmValidation;
 
     [ObservableProperty]
@@ -36,6 +37,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         ILocalizationService localizationService,
         AppStore appStore,
         IBrowserService browserService,
+        IFileDialogService fileDialogService,
         IJvmValidationService jvmValidationService)
     {
         _settingsStore = settingsStore;
@@ -43,6 +45,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         _localizationService = localizationService;
         _appStore = appStore;
         _browserService = browserService;
+        _fileDialogService = fileDialogService;
 
         _jvmValidation = new JvmValidationController(
             jvmValidationService,
@@ -83,28 +86,18 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
 
     private async Task ExecuteImportTheme(object _)
     {
-        var openFileDialog = new Microsoft.Win32.OpenFileDialog
+        var selectedFile = _fileDialogService.OpenFile("Zip files (*.zip)|*.zip", "Select a theme zip file");
+        if (!string.IsNullOrEmpty(selectedFile))
         {
-            Filter = "Zip files (*.zip)|*.zip",
-            Title = "Select a theme zip file"
-        };
-        if (openFileDialog.ShowDialog() == true)
-        {
-            var selectedFile = openFileDialog.FileName;
             await _themeService.ImportTheme(selectedFile);
         }
     }
 
     private async Task ExecuteImportLanguage(object _)
     {
-        var openFileDialog = new Microsoft.Win32.OpenFileDialog
+        var selectedFile = _fileDialogService.OpenFile("JSON files (*.json)|*.json", "Select a localization json file");
+        if (!string.IsNullOrEmpty(selectedFile))
         {
-            Filter = "JSON files (*.json)|*.json",
-            Title = "Select a localization json file"
-        };
-        if (openFileDialog.ShowDialog() == true)
-        {
-            var selectedFile = openFileDialog.FileName;
             await _localizationService.ImportLocalization(selectedFile);
         }
     }

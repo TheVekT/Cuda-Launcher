@@ -18,6 +18,7 @@ public class SettingsService : ISettingsService
     private readonly object _saveLock = new();
     private readonly SemaphoreSlim _fileSemaphore = new(1, 1);
     private CancellationTokenSource? _debounceCts;
+    private volatile bool _hasPendingChanges;
 
     private readonly object _jsonCacheLock = new();
     private Dictionary<string, Dictionary<string, JsonElement>>? _cachedJsonData;
@@ -175,6 +176,7 @@ public class SettingsService : ISettingsService
             var prop = store.GetType().GetProperty(e.PropertyName);
             if (prop != null && Attribute.IsDefined(prop, typeof(SettingPropertyAttribute)))
             {
+                _hasPendingChanges = true;
                 _ = TriggerSavesAsync();
             }
         }
@@ -206,9 +208,51 @@ public class SettingsService : ISettingsService
         }
     }
 
+    public void Flush()
+    {
+        bool shouldSave;
+        lock (_saveLock)
+        {
+            _debounceCts?.Cancel();
+            _debounceCts?.Dispose();
+            _debounceCts = null;
+            shouldSave = _hasPendingChanges;
+        }
+
+        if (!shouldSave)
+            return;
+
+        _fileSemaphore.Wait();
+        try
+        {
+            if (_hasPendingChanges)
+            {
+                SaveToDiskCore();
+                _hasPendingChanges = false;
+            }
+        }
+        finally
+        {
+            _fileSemaphore.Release();
+        }
+    }
+
     private async Task PerformSaveAsync()
     {
         await _fileSemaphore.WaitAsync();
+        try
+        {
+            SaveToDiskCore();
+            _hasPendingChanges = false;
+        }
+        finally
+        {
+            _fileSemaphore.Release();
+        }
+    }
+
+    private void SaveToDiskCore()
+    {
         string? tempFile = null;
         try
         {
@@ -246,7 +290,7 @@ public class SettingsService : ISettingsService
             Directory.CreateDirectory(directory);
 
             tempFile = Path.Combine(directory, "settings.json.tmp");
-            await File.WriteAllTextAsync(tempFile, json);
+            File.WriteAllText(tempFile, json);
             File.Move(tempFile, _settingsFilePath, overwrite: true);
             tempFile = null;
 
@@ -269,8 +313,6 @@ public class SettingsService : ISettingsService
                     // Ignore cleanup failure of temporary file
                 }
             }
-
-            _fileSemaphore.Release();
         }
     }
 }

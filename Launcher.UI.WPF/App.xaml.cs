@@ -242,6 +242,15 @@ public partial class App
 
     protected override void OnExit(ExitEventArgs e)
     {
+        try
+        {
+            Services?.GetService<ISettingsService>()?.Flush();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to flush settings on exit: {ex.Message}");
+        }
+
         if (_instanceMutex != null)
         {
             try
