@@ -47,7 +47,10 @@ public class JvmArgumentsValidator
         return issues;
     }
 
-    public async Task<JvmDryRunResult> ValidateViaDryRunAsync(string javaExecutablePath, string? rawArguments)
+    public async Task<JvmDryRunResult> ValidateViaDryRunAsync(
+        string javaExecutablePath,
+        string? rawArguments,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(rawArguments))
             return new JvmDryRunResult(true, null, null);
@@ -58,6 +61,8 @@ public class JvmArgumentsValidator
         string cacheKey = $"{javaExecutablePath}::{rawArguments}";
         if (_dryRunCache.TryGetValue(cacheKey, out var cachedResult))
             return cachedResult;
+
+        Process? process = null;
         try
         {
             string validationBinary = javaExecutablePath.EndsWith("javaw.exe", StringComparison.OrdinalIgnoreCase)
@@ -72,16 +77,18 @@ public class JvmArgumentsValidator
                 Arguments = $"{rawArguments} -version",
                 UseShellExecute = false,
                 RedirectStandardError = true,
-                RedirectStandardOutput = true,
+                RedirectStandardOutput = false,
                 CreateNoWindow = true
             };
 
-            using var process = new Process();
-            process.StartInfo = startInfo;
+            process = new Process { StartInfo = startInfo };
             process.Start();
 
-            string stderr = await process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync();
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(TimeSpan.FromSeconds(5));
+
+            string stderr = await process.StandardError.ReadToEndAsync(cts.Token);
+            await process.WaitForExitAsync(cts.Token);
 
             if (process.ExitCode == 0)
             {
@@ -95,16 +102,39 @@ public class JvmArgumentsValidator
             _dryRunCache[cacheKey] = failureResult;
             return failureResult;
         }
+        catch (OperationCanceledException)
+        {
+            try
+            {
+                if (process is { HasExited: false })
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+            }
+            catch (Exception killEx)
+            {
+                Debug.WriteLine($"[JvmArgumentsValidator] Failed to kill timed-out process: {killEx.Message}");
+            }
+
+            return new JvmDryRunResult(false, "JVM arguments validation timed out.", null);
+        }
         catch (Exception ex)
         {
             return new JvmDryRunResult(false, $"Dry-run execution failed: {ex.Message}", null);
         }
+        finally
+        {
+            process?.Dispose();
+        }
     }
 
-    public async Task<JvmValidationResult> ValidateAsync(string javaExecutablePath, string? rawArguments)
+    public async Task<JvmValidationResult> ValidateAsync(
+        string javaExecutablePath,
+        string? rawArguments,
+        CancellationToken cancellationToken = default)
     {
         var semanticIssues = CheckSemanticConflicts(rawArguments);
-        var dryRunResult = await ValidateViaDryRunAsync(javaExecutablePath, rawArguments);
+        var dryRunResult = await ValidateViaDryRunAsync(javaExecutablePath, rawArguments, cancellationToken);
 
         return new JvmValidationResult(
             dryRunResult.IsValid,

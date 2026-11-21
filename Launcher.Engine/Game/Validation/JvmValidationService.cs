@@ -35,7 +35,7 @@ public class JvmValidationService : IJvmValidationService
         cancellationToken.ThrowIfCancellationRequested();
 
         var javaExecutable = ResolveJavaBinary(explicitJavaPath);
-        var result = await _validator.ValidateAsync(javaExecutable, jvmArguments);
+        var result = await _validator.ValidateAsync(javaExecutable, jvmArguments, cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
 
