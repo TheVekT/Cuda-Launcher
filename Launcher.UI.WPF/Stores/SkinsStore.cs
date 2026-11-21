@@ -84,27 +84,34 @@ public partial class SkinsStore : ObservableObject
     
     private async Task Generate3DPreviewsBackgroundAsync()
     {
-        foreach (var skinVm in Skins)
+        try
         {
-            if (!string.IsNullOrEmpty(skinVm.Skin3DPreviewPath)) continue;
-
-            try
+            foreach (var skinVm in Skins.ToList())
             {
-                if (skinVm.FullSkinPath != null)
+                if (!string.IsNullOrEmpty(skinVm.Skin3DPreviewPath)) continue;
+
+                try
                 {
-                    string? previewPath = await _previewGeneratorService.Generate3DSkinSnapshotAsync(
-                        skinVm.FullSkinPath, 
-                        skinVm.FullCapePath, 
-                        skinVm.CoreModel.Id, 
-                        skinVm.CoreModel.SkinVariant == "slim");
-                
-                    skinVm.Skin3DPreviewPath = previewPath;
+                    if (skinVm.FullSkinPath != null)
+                    {
+                        string? previewPath = await _previewGeneratorService.Generate3DSkinSnapshotAsync(
+                            skinVm.FullSkinPath,
+                            skinVm.FullCapePath,
+                            skinVm.CoreModel.Id,
+                            string.Equals(skinVm.CoreModel.SkinVariant, "slim", StringComparison.OrdinalIgnoreCase));
+
+                        skinVm.Skin3DPreviewPath = previewPath;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[SkinsStore] Preview generation failed for {skinVm.CoreModel.Name}: {ex.Message}");
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[SkinsStore] Ошибка генерации превью для {skinVm.CoreModel.Name}: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SkinsStore] Background preview generation failed: {ex.Message}");
         }
     }
     
