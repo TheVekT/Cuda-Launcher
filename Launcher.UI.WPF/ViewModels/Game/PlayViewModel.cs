@@ -71,7 +71,7 @@ public partial class PlayViewModel : ObservableObject, IDisposable
     {
         if (_settingsStore.IsEnableDiscordRichPresence)
         {
-            if(_appStore.IsGameRunning) _discordService.SetPlayingPresence(_instancesStore.SelectedInstance);
+            if(_appStore.IsGameRunning) _discordService.SetPlayingPresence(_instancesStore.SelectedInstance?.CoreModel);
             else _discordService.SetMenuPresence();
         }
         else

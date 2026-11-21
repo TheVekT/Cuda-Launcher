@@ -170,7 +170,7 @@ public partial class MainWindowViewModel : ObservableObject,
 
             int successCount = await _importOrchestratorService.ProcessDroppedFilesAsync(
                 files,
-                _instancesStore.SelectedInstance,
+                _instancesStore.SelectedInstance?.CoreModel,
                 progressHandler,
                 cts.Token);
 

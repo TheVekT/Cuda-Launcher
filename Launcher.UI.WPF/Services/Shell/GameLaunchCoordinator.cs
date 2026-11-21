@@ -107,7 +107,7 @@ public sealed class GameLaunchCoordinator : IGameLaunchCoordinator
         if (_appStore.IsLoading || _appStore.IsGameRunning)
             return;
 
-        var targetInstance = _instancesStore.SelectedInstance;
+        var targetInstance = _instancesStore.SelectedInstance?.CoreModel;
         if (targetInstance == null)
             return;
 
@@ -218,7 +218,7 @@ public sealed class GameLaunchCoordinator : IGameLaunchCoordinator
 
         var backupResult = await _backupService.CreateBackupAsync(
             targetInstance,
-            _instancesStore.Instances,
+            _instancesStore.GetCoreModels().ToList(),
             globalBackupSettings,
             backupProgress);
 

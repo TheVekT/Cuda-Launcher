@@ -3,8 +3,8 @@ using System.Windows.Input;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using Launcher.Engine.Instances.Models;
 using Launcher.UI.WPF.Helpers.Enums;
+using Launcher.UI.WPF.ViewModels.Instances.Items;
 
 namespace Launcher.UI.WPF.Helpers;
 
@@ -188,10 +188,10 @@ public class VersionElementHelper
 
     
     public static readonly DependencyProperty InstanceProperty =
-        DependencyProperty.RegisterAttached("Instance", typeof(MinecraftInstance), typeof(VersionElementHelper), new PropertyMetadata(null));
+        DependencyProperty.RegisterAttached("Instance", typeof(InstanceItemViewModel), typeof(VersionElementHelper), new PropertyMetadata(null));
 
-    public static void SetInstance(DependencyObject element, MinecraftInstance value) => element.SetValue(InstanceProperty, value);
-    public static MinecraftInstance GetInstance(DependencyObject element) => (MinecraftInstance)element.GetValue(InstanceProperty);
+    public static void SetInstance(DependencyObject element, InstanceItemViewModel value) => element.SetValue(InstanceProperty, value);
+    public static InstanceItemViewModel GetInstance(DependencyObject element) => (InstanceItemViewModel)element.GetValue(InstanceProperty);
     
     public static readonly DependencyProperty IconProperty =
         DependencyProperty.RegisterAttached(

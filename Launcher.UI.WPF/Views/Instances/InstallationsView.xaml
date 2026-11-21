@@ -12,9 +12,9 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:instances="clr-namespace:Launcher.UI.WPF.ViewModels.Instances"
+    xmlns:items="clr-namespace:Launcher.UI.WPF.ViewModels.Instances.Items"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="clr-namespace:Launcher.Engine.Instances.Models;assembly=Launcher.Engine"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <helpers:TimeAgoConverter x:Key="TimeAgoConverter" />
@@ -115,7 +115,7 @@
                     </ItemsControl.ItemsPanel>
 
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type models:MinecraftInstance}">
+                        <DataTemplate DataType="{x:Type items:InstanceItemViewModel}">
                             <components:VersionElement
                                 helpers:VersionElementHelper.DeleteCommand="{Binding DataContext.DeleteInstanceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 helpers:VersionElementHelper.GameVersion="{Binding GameVersion}"

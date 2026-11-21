@@ -6,6 +6,7 @@ using Launcher.Desktop.Config.Abstractions;
 using Launcher.Desktop.Config.Models;
 using Launcher.UI.WPF.Helpers.Collections;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
+using Launcher.UI.WPF.ViewModels.Instances.Items;
 
 namespace Launcher.UI.WPF.Stores;
 
@@ -19,7 +20,7 @@ public partial class InstancesStore: ObservableObject
 
     //Attributes
     [ObservableProperty]
-    private MinecraftInstance? _selectedInstance;
+    private InstanceItemViewModel? _selectedInstance;
     [ObservableProperty]
     [property: SettingProperty]
     private string? _lastSelectedInstanceId;
@@ -28,7 +29,7 @@ public partial class InstancesStore: ObservableObject
     private int _selectedSortIndex;
     
     //Collections
-    public ObservableRangeCollection<MinecraftInstance> Instances { get; } = new();
+    public ObservableRangeCollection<InstanceItemViewModel> Instances { get; } = new();
     
     public ObservableRangeCollection<string> IconList { get; } = new();
     
@@ -93,27 +94,35 @@ public partial class InstancesStore: ObservableObject
     }
     
     
+    public InstanceItemViewModel? FindById(string? id) =>
+        string.IsNullOrEmpty(id) ? null : Instances.FirstOrDefault(i => i.Id == id);
+
+    public IEnumerable<MinecraftInstance> GetCoreModels() =>
+        Instances.Select(i => i.CoreModel);
+
     private void LoadSavedInstances()
     {
-        var loaded = _instanceService.LoadInstances();
+        var loaded = _instanceService.LoadInstances()
+            .Select(i => new InstanceItemViewModel(i))
+            .ToList();
         Instances.ReplaceRange(loaded);
-        
+
         if (Instances.Count > 0) SelectedInstance = Instances[0];
     }
-    
-    public void DeleteInstance(MinecraftInstance instance)
+
+    public void DeleteInstance(InstanceItemViewModel instance)
     {
         bool wasSelected = (SelectedInstance == instance);
-        
+
         _instanceService.DeleteInstance(instance.Id);
-        
+
         Instances.Remove(instance);
-        
-        _instanceFileSystemService.DeleteInstance(instance);
-        
+
+        _instanceFileSystemService.DeleteInstance(instance.CoreModel);
+
         if (wasSelected)
         {
-            SelectedInstance = Instances.FirstOrDefault() ;
+            SelectedInstance = Instances.FirstOrDefault();
         }
     }
     
@@ -128,9 +137,8 @@ public partial class InstancesStore: ObservableObject
     public void ApplySort(int sortIndex)
     {
         var lastSelectedInstance = SelectedInstance;
-        // Берем текущие элементы
         var items = Instances.ToList();
-        IEnumerable<MinecraftInstance> sortedItems;
+        IEnumerable<InstanceItemViewModel> sortedItems;
 
         switch (sortIndex)
         {
@@ -167,7 +175,7 @@ public partial class InstancesStore: ObservableObject
     
     //Getters and Setters
     
-    partial void OnSelectedInstanceChanged(MinecraftInstance? value)
+    partial void OnSelectedInstanceChanged(InstanceItemViewModel? value)
     {
         if (value != null) LastSelectedInstanceId = value.Id;
         else LastSelectedInstanceId = null;
