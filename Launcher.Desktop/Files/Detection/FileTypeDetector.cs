@@ -9,6 +9,16 @@ namespace Launcher.Desktop.Files.Detection;
 /// </summary>
 public class FileTypeDetector : IFileTypeDetector
 {
+    private static readonly HashSet<string> ModManifestPaths = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "fabric.mod.json",
+        "quilt.mod.json",
+        "META-INF/neoforge.mods.toml",
+        "META-INF/mods.toml",
+        "mcmod.info",
+        "litemod.json"
+    };
+
     /// <inheritdoc />
     public async Task<ParsedFileType> ParseFileAsync(string filePath)
     {
@@ -19,13 +29,37 @@ public class FileTypeDetector : IFileTypeDetector
 
         return extension switch
         {
-            ".jar" => ParsedFileType.MinecraftMod,
+            ".jar" => ParseJarSignature(filePath),
             ".mrpack" => ParsedFileType.ModrinthPack,
             ".xaml" => ParsedFileType.LauncherTheme,
             ".json" => await ParseJsonSignatureAsync(filePath),
             ".zip" => ParseZipSignature(filePath),
             _ => ParsedFileType.Unknown
         };
+    }
+
+    private static ParsedFileType ParseJarSignature(string filePath)
+    {
+        try
+        {
+            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+
+            foreach (var entry in archive.Entries)
+            {
+                var normalizedEntry = entry.FullName.Replace('\\', '/').TrimStart('/');
+                if (ModManifestPaths.Contains(normalizedEntry))
+                {
+                    return ParsedFileType.MinecraftMod;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[FileTypeDetector] Error parsing JAR '{filePath}': {ex.Message}");
+        }
+
+        return ParsedFileType.Unknown;
     }
 
     private static async Task<ParsedFileType> ParseJsonSignatureAsync(string filePath)
