@@ -55,7 +55,7 @@ public class JvmValidationService : IJvmValidationService
             return explicitJavaPath;
 
         var globalMcPath = new MinecraftPath(_instanceFileSystemService.GetSharedGameDataPath());
-        var resolved = _javaPathResolver.ResolveJavaPath(globalMcPath, "1.20.1");
+        var resolved = _javaPathResolver.ResolveDefaultJavaPath(globalMcPath);
         return !string.IsNullOrWhiteSpace(resolved) ? resolved : "javaw.exe";
     }
 }

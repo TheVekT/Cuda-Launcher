@@ -73,7 +73,7 @@ public partial class EditInstanceViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string? _jvmArguments;
     [ObservableProperty]
-    private bool _isJvmArgumentsValid = true;
+    private bool? _isJvmArgumentsValid;
     [ObservableProperty]
     private string? _jvmArgumentsValidationError;
     

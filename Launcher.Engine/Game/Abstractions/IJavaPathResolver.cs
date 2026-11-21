@@ -7,4 +7,5 @@ public interface IJavaPathResolver
 {
     string? ResolveJavaPath(MinecraftPath globalMcPath, MinecraftInstance instance);
     string? ResolveJavaPath(MinecraftPath globalMcPath, string gameVersion);
+    string? ResolveDefaultJavaPath(MinecraftPath globalMcPath);
 }

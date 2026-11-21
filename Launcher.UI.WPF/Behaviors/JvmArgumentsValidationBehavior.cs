@@ -22,12 +22,12 @@ public static class JvmArgumentsValidationBehavior
     public static readonly DependencyProperty IsValidProperty =
         DependencyProperty.RegisterAttached(
             "IsValid",
-            typeof(bool),
+            typeof(bool?),
             typeof(JvmArgumentsValidationBehavior),
-            new FrameworkPropertyMetadata(true, OnValidationStateChanged));
+            new FrameworkPropertyMetadata(null, OnValidationStateChanged));
 
-    public static bool GetIsValid(DependencyObject obj) => (bool)obj.GetValue(IsValidProperty);
-    public static void SetIsValid(DependencyObject obj, bool value) => obj.SetValue(IsValidProperty, value);
+    public static bool? GetIsValid(DependencyObject obj) => (bool?)obj.GetValue(IsValidProperty);
+    public static void SetIsValid(DependencyObject obj, bool? value) => obj.SetValue(IsValidProperty, value);
 
     public static readonly DependencyProperty ErrorMessageProperty =
         DependencyProperty.RegisterAttached(
@@ -107,9 +107,8 @@ public static class JvmArgumentsValidationBehavior
         {
             ClearVisualState(textBox);
         }
-        else if (!GetIsValid(textBox))
+        else if (GetIsValid(textBox) != true)
         {
-            // Clear stale error visual while user is actively editing.
             ClearVisualState(textBox);
         }
     }
@@ -144,24 +143,29 @@ public static class JvmArgumentsValidationBehavior
             return;
         }
 
-        if (GetIsValid(textBox))
+        switch (GetIsValid(textBox))
         {
-            textBox.ClearValue(FrameworkElement.ToolTipProperty);
+            case true:
+                textBox.ClearValue(FrameworkElement.ToolTipProperty);
+                if (textBox.IsKeyboardFocused || textBox.IsFocused)
+                {
+                    textBox.SetResourceReference(Control.BorderBrushProperty, GetSuccessBrushKey(textBox));
+                }
+                else
+                {
+                    textBox.ClearValue(Control.BorderBrushProperty);
+                }
+                break;
 
-            if (textBox.IsKeyboardFocused || textBox.IsFocused)
-            {
-                textBox.SetResourceReference(Control.BorderBrushProperty, GetSuccessBrushKey(textBox));
-            }
-            else
-            {
-                textBox.ClearValue(Control.BorderBrushProperty);
-            }
-        }
-        else
-        {
-            var errorMessage = GetErrorMessage(textBox) ?? "Invalid JVM arguments";
-            textBox.SetResourceReference(Control.BorderBrushProperty, GetDangerBrushKey(textBox));
-            textBox.ToolTip = errorMessage;
+            case false:
+                var errorMessage = GetErrorMessage(textBox) ?? "Invalid JVM arguments";
+                textBox.SetResourceReference(Control.BorderBrushProperty, GetDangerBrushKey(textBox));
+                textBox.ToolTip = errorMessage;
+                break;
+
+            default:
+                ClearVisualState(textBox);
+                break;
         }
     }
 

@@ -22,7 +22,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly JvmValidationController _jvmValidation;
 
     [ObservableProperty]
-    private bool _isJvmArgumentsValid = true;
+    private bool? _isJvmArgumentsValid;
 
     [ObservableProperty]
     private string? _jvmArgumentsValidationError;
@@ -56,6 +56,11 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             _settingsStore,
             OnSettingsStorePropertyChanged,
             nameof(SettingsStore.JvmArguments));
+
+        if (!string.IsNullOrWhiteSpace(_settingsStore.JvmArguments))
+        {
+            _ = _jvmValidation.ValidateNowAsync(_settingsStore.JvmArguments);
+        }
     }
 
     private void OnSettingsStorePropertyChanged(object? sender, PropertyChangedEventArgs e)

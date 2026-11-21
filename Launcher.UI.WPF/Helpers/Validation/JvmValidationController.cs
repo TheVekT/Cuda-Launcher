@@ -8,16 +8,18 @@ namespace Launcher.UI.WPF.Helpers.Validation;
 public sealed class JvmValidationController : IDisposable
 {
     private readonly IJvmValidationService _validationService;
-    private readonly Action<bool, string?> _onResult;
+    private readonly Action<bool?, string?> _onResult;
     private readonly int _debounceMilliseconds;
     private readonly object _syncLock = new();
 
     private CancellationTokenSource? _debounceCts;
     private string? _lastValidatedText;
+    private bool? _lastValidationResult;
+    private string? _lastValidationError;
 
     public JvmValidationController(
         IJvmValidationService validationService,
-        Action<bool, string?> onResult,
+        Action<bool?, string?> onResult,
         int debounceMilliseconds = 1500)
     {
         _validationService = validationService ?? throw new ArgumentNullException(nameof(validationService));
@@ -34,18 +36,24 @@ public sealed class JvmValidationController : IDisposable
         {
             CancelPending();
             _lastValidatedText = jvmArguments;
-            _onResult(true, null);
+            _lastValidationResult = null;
+            _lastValidationError = null;
+            _onResult(null, null);
             return;
         }
 
-        if (string.Equals(jvmArguments, _lastValidatedText, StringComparison.Ordinal))
+        if (_lastValidationResult.HasValue && string.Equals(jvmArguments, _lastValidatedText, StringComparison.Ordinal))
+        {
+            _onResult(_lastValidationResult, _lastValidationError);
             return;
+        }
 
+        _onResult(null, null);
         _ = RunValidationAsync(jvmArguments, immediate: false);
     }
 
     /// <summary>
-    /// Validates the specified JVM arguments immediately (e.g., on LostFocus).
+    /// Validates the specified JVM arguments immediately (e.g., on LostFocus or initial load).
     /// </summary>
     public Task ValidateNowAsync(string? jvmArguments)
     {
@@ -53,12 +61,17 @@ public sealed class JvmValidationController : IDisposable
         {
             CancelPending();
             _lastValidatedText = jvmArguments;
-            _onResult(true, null);
+            _lastValidationResult = null;
+            _lastValidationError = null;
+            _onResult(null, null);
             return Task.CompletedTask;
         }
 
-        if (string.Equals(jvmArguments, _lastValidatedText, StringComparison.Ordinal))
+        if (_lastValidationResult.HasValue && string.Equals(jvmArguments, _lastValidatedText, StringComparison.Ordinal))
+        {
+            _onResult(_lastValidationResult, _lastValidationError);
             return Task.CompletedTask;
+        }
 
         return RunValidationAsync(jvmArguments, immediate: true);
     }
@@ -86,6 +99,8 @@ public sealed class JvmValidationController : IDisposable
                 return;
 
             _lastValidatedText = jvmArguments;
+            _lastValidationResult = result.IsValid;
+            _lastValidationError = result.ErrorMessage;
             _onResult(result.IsValid, result.ErrorMessage);
         }
         catch (OperationCanceledException)

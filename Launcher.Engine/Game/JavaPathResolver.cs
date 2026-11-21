@@ -62,6 +62,81 @@ public class JavaPathResolver : IJavaPathResolver
         return FindJava(target);
     }
 
+    public string? ResolveDefaultJavaPath(MinecraftPath globalMcPath)
+    {
+        string osArch = OperatingSystem.IsWindows() ? "windows-x64" : (OperatingSystem.IsMacOS() ? "mac-os" : "linux");
+        string exe = OperatingSystem.IsWindows() ? "javaw.exe" : "java";
+
+        string? FindJavaInComponent(string component)
+        {
+            var p1 = Path.Combine(globalMcPath.Runtime, osArch, component, "bin", exe);
+            if (File.Exists(p1)) return p1;
+            var p2 = Path.Combine(globalMcPath.Runtime, component, "bin", exe);
+            return File.Exists(p2) ? p2 : null;
+        }
+
+        if (Directory.Exists(globalMcPath.Runtime))
+        {
+            string[] preferredRuntimes =
+            [
+                "java-runtime-epsilon",
+                "java-runtime-delta",
+                "java-runtime-gamma",
+                "java-runtime-beta",
+                "java-runtime-alpha",
+                "jre-legacy"
+            ];
+
+            foreach (var runtime in preferredRuntimes)
+            {
+                var found = FindJavaInComponent(runtime);
+                if (found != null) return found;
+            }
+
+            foreach (var dir in Directory.EnumerateDirectories(globalMcPath.Runtime))
+            {
+                var candidate = Path.Combine(dir, "bin", exe);
+                if (File.Exists(candidate)) return candidate;
+            }
+
+            string archDir = Path.Combine(globalMcPath.Runtime, osArch);
+            if (Directory.Exists(archDir))
+            {
+                foreach (var dir in Directory.EnumerateDirectories(archDir))
+                {
+                    var candidate = Path.Combine(dir, "bin", exe);
+                    if (File.Exists(candidate)) return candidate;
+                }
+            }
+        }
+
+        string? javaHome = Environment.GetEnvironmentVariable("JAVA_HOME");
+        if (!string.IsNullOrWhiteSpace(javaHome))
+        {
+            var homeCandidate = Path.Combine(javaHome, "bin", exe);
+            if (File.Exists(homeCandidate)) return homeCandidate;
+        }
+
+        string? pathEnv = Environment.GetEnvironmentVariable("PATH");
+        if (!string.IsNullOrWhiteSpace(pathEnv))
+        {
+            foreach (var segment in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                try
+                {
+                    var candidate = Path.Combine(segment.Trim(), exe);
+                    if (File.Exists(candidate)) return candidate;
+                }
+                catch
+                {
+                    // Ignore malformed PATH entries.
+                }
+            }
+        }
+
+        return null;
+    }
+
     private static bool IsVersionAtLeast(string versionStr, int targetMajor, int targetMinor, int targetBuild = 0)
     {
         var parts = versionStr.Split('.');
