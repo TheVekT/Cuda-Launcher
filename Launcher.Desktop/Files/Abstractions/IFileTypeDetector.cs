@@ -1,4 +1,6 @@
-namespace Launcher.Desktop.Files.Detection;
+using Launcher.Desktop.Files.Models;
+
+namespace Launcher.Desktop.Files.Abstractions;
 
 /// <summary>
 /// Detects the content type of user-supplied files for import workflows.

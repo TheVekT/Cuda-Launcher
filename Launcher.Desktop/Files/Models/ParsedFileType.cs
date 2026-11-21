@@ -1,4 +1,4 @@
-namespace Launcher.Desktop.Files.Detection;
+namespace Launcher.Desktop.Files.Models;
 
 /// <summary>
 /// Represents the detected type of an imported file.

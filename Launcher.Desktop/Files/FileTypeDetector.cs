@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
+using Launcher.Desktop.Files.Abstractions;
+using Launcher.Desktop.Files.Models;
 
-namespace Launcher.Desktop.Files.Detection;
+namespace Launcher.Desktop.Files;
 
 /// <summary>
 /// Classifies dropped or selected files into Minecraft content types or launcher shell assets.

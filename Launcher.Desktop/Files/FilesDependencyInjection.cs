@@ -1,4 +1,4 @@
-using Launcher.Desktop.Files.Detection;
+using Launcher.Desktop.Files.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Launcher.Desktop.Files;

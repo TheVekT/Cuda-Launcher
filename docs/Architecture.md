@@ -60,7 +60,7 @@ Launcher.Desktop      Launcher.Engine
 - `Common/` — Desktop constants and helpers
 - `Config/` — Atomic UI settings persistence (`ISettingsService`)
 - `Customization/` — Zip-Slip-safe theme extraction and SHA-256 caching (`IThemeProvider`)
-- `Files/Detection/` — Drag-and-drop file classifier (`IFileTypeDetector`, `ParsedFileType`)
+- `Files/` — Drag-and-drop file classifier (`IFileTypeDetector`, `ParsedFileType`)
 - `Integrations/` — Discord Rich Presence (`IDiscordService`)
 - `Localization/` — JSON translation provider (`ILocalizationProvider`)
 - `Updates/` — Launcher update checker & updater launcher (`IUpdateCheckerService`, `IUpdateLauncherService`)
