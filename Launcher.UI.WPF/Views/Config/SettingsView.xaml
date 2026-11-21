@@ -20,78 +20,62 @@
         <helpers:StringFormatConverter x:Key="StringFormatConverter" />
         <helpers:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
     </UserControl.Resources>
-    <Grid Width="512">
-        <Border
-            Background="{DynamicResource OverlayBackgroundPrimaryBrush}"
-            BorderBrush="{DynamicResource OverlayBorderPrimaryBrush}"
-            BorderThickness="{DynamicResource DefaultBorderThickness}"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Padding="20">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <StackPanel Grid.Row="0" Orientation="Vertical">
-                    <TextBlock
-                        FontSize="16"
-                        FontWeight="Bold"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                        Margin="0,0,0,5"
-                        Text="{localization:Loc SettingsMenu_Title}" />
-                    <TextBlock
-                        FontSize="13"
-                        Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                        Text="{localization:Loc SettingsMenu_Subtitle}" />
-                    <Border
-                        Background="{DynamicResource OverlayBackgroundSurfaceBrush}"
-                        CornerRadius="{DynamicResource DefaultCorner}"
-                        HorizontalAlignment="Center"
-                        Margin="0,10"
-                        Padding="4"
-                        VerticalAlignment="Top"
-                        Width="472">
+    <controls:OverlayCard
+        CloseCommand="{Binding CloseSelfCommand}"
+        Subtitle="{localization:Loc SettingsMenu_Subtitle}"
+        Title="{localization:Loc SettingsMenu_Title}"
+        Width="512">
+        <controls:OverlayCard.HeaderContent>
+            <Border
+                Background="{DynamicResource OverlayBackgroundSurfaceBrush}"
+                CornerRadius="{DynamicResource DefaultCorner}"
+                HorizontalAlignment="Center"
+                Margin="0,10"
+                Padding="4"
+                VerticalAlignment="Top"
+                Width="472">
 
-                        <controls:FlexPanel>
+                <controls:FlexPanel>
 
-                            <RadioButton
-                                Content="{localization:Loc SettingsMenu_Tabs_General}"
-                                GroupName="SettingsTabs"
-                                IsChecked="True"
-                                Style="{StaticResource SegmentedTabButtonStyle}"
-                                x:Name="TabGeneral" />
+                    <RadioButton
+                        Content="{localization:Loc SettingsMenu_Tabs_General}"
+                        GroupName="SettingsTabs"
+                        IsChecked="True"
+                        Style="{StaticResource SegmentedTabButtonStyle}"
+                        x:Name="TabGeneral" />
 
-                            <RadioButton
-                                Content="{localization:Loc SettingsMenu_Tabs_Game}"
-                                GroupName="SettingsTabs"
-                                IsChecked="False"
-                                Style="{StaticResource SegmentedTabButtonStyle}"
-                                x:Name="TabGame" />
+                    <RadioButton
+                        Content="{localization:Loc SettingsMenu_Tabs_Game}"
+                        GroupName="SettingsTabs"
+                        IsChecked="False"
+                        Style="{StaticResource SegmentedTabButtonStyle}"
+                        x:Name="TabGame" />
 
-                            <RadioButton
-                                Content="{localization:Loc SettingsMenu_Tabs_Language}"
-                                GroupName="SettingsTabs"
-                                IsChecked="False"
-                                Style="{StaticResource SegmentedTabButtonStyle}"
-                                x:Name="TabLanguage" />
+                    <RadioButton
+                        Content="{localization:Loc SettingsMenu_Tabs_Language}"
+                        GroupName="SettingsTabs"
+                        IsChecked="False"
+                        Style="{StaticResource SegmentedTabButtonStyle}"
+                        x:Name="TabLanguage" />
 
-                            <RadioButton
-                                Content="{localization:Loc SettingsMenu_Tabs_Theme}"
-                                GroupName="SettingsTabs"
-                                IsChecked="False"
-                                Style="{StaticResource SegmentedTabButtonStyle}"
-                                x:Name="TabTheme" />
+                    <RadioButton
+                        Content="{localization:Loc SettingsMenu_Tabs_Theme}"
+                        GroupName="SettingsTabs"
+                        IsChecked="False"
+                        Style="{StaticResource SegmentedTabButtonStyle}"
+                        x:Name="TabTheme" />
 
-                            <RadioButton
-                                Content="{localization:Loc SettingsMenu_Tabs_About}"
-                                GroupName="SettingsTabs"
-                                Style="{StaticResource SegmentedTabButtonStyle}"
-                                x:Name="TabAbout" />
+                    <RadioButton
+                        Content="{localization:Loc SettingsMenu_Tabs_About}"
+                        GroupName="SettingsTabs"
+                        Style="{StaticResource SegmentedTabButtonStyle}"
+                        x:Name="TabAbout" />
 
-                        </controls:FlexPanel>
-                    </Border>
-                </StackPanel>
-                <!--  General Settings Panel  -->
+                </controls:FlexPanel>
+            </Border>
+        </controls:OverlayCard.HeaderContent>
+        <Grid>
+            <!--  General Settings Panel  -->
                 <Grid
                     Grid.Row="1"
                     Visibility="{Binding ElementName=TabGeneral, Path=IsChecked, Converter={StaticResource BoolToVis}}"
@@ -607,32 +591,8 @@
                             Margin="8,0,0,0"
                             Style="{StaticResource GitHubButtonStyle}"
                             VerticalAlignment="Center" />
-                    </StackPanel>
-                </Grid>
+                </StackPanel>
             </Grid>
-        </Border>
-        <Button
-            Command="{Binding CloseSelfCommand}"
-            Cursor="Hand"
-            Height="12"
-            HorizontalAlignment="Right"
-            Margin="0,20,20,0"
-            VerticalAlignment="Top"
-            Width="12"
-            x:Name="CloseMenuButton">
-            <Button.Template>
-                <ControlTemplate TargetType="Button">
-                    <Border Background="Transparent">
-                        <ContentPresenter />
-                    </Border>
-                </ControlTemplate>
-            </Button.Template>
-            <Viewbox Stretch="Uniform">
-                <Path
-                    Data="{StaticResource Icon.Close}"
-                    Stroke="{DynamicResource ForegroundPlaceholderBrush}"
-                    StrokeThickness="1.33" />
-            </Viewbox>
-        </Button>
-    </Grid>
+        </Grid>
+    </controls:OverlayCard>
 </UserControl>

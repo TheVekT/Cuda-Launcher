@@ -7,14 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Width="512">
-        <Border
-            Background="{DynamicResource OverlayBackgroundPrimaryBrush}"
-            BorderBrush="{DynamicResource OverlayBorderPrimaryBrush}"
-            BorderThickness="{DynamicResource DefaultBorderThickness}"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Padding="20">
-            <Grid x:Name="SkeletonUI">
+    <Grid x:Name="SkeletonUI">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -123,16 +116,5 @@
                         HorizontalAlignment="Right"
                         Width="75" />
                 </Grid>
-            </Grid>
-        </Border>
-        <Border
-            Background="{DynamicResource OverlayBackgroundSurfaceBrush}"
-            CornerRadius="6"
-            Height="12"
-            HorizontalAlignment="Right"
-            Margin="0,20,20,0"
-            VerticalAlignment="Top"
-            Width="12" />
     </Grid>
-
 </UserControl>
