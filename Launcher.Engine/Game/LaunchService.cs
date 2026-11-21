@@ -368,10 +368,20 @@ public class LaunchService(
         var processStartTime = DateTime.UtcNow;
         process.Exited += (_, _) =>
         {
-            if (process.ExitCode != 0)
+            int exitCode;
+            try
+            {
+                exitCode = process.ExitCode;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
+            {
+                return;
+            }
+
+            if (exitCode != 0)
             {
                 var (snippet, reportPath) = ExtractCrashDetails(instancePath, processStartTime, logBuffer);
-                GameCrashed?.Invoke(instance, new GameCrashReport(process.ExitCode, snippet, reportPath));
+                GameCrashed?.Invoke(instance, new GameCrashReport(exitCode, snippet, reportPath));
             }
             else
             {

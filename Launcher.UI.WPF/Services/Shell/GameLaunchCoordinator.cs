@@ -88,8 +88,18 @@ public sealed class GameLaunchCoordinator : IGameLaunchCoordinator
 
     private void OnGameCrashed(MinecraftInstance instance, GameCrashReport report)
     {
-        var crashVm = _viewModelFactory.CreateCrash(report.ExitCode, report.StackTrace, report.CrashReportFilePath);
-        _overlayService.Show(crashVm);
+        _ = _dispatcherService.InvokeAsync(() =>
+        {
+            try
+            {
+                var crashVm = _viewModelFactory.CreateCrash(report.ExitCode, report.StackTrace, report.CrashReportFilePath);
+                _overlayService.Show(crashVm);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[GameLaunchCoordinator] Failed to show crash overlay: {ex.Message}");
+            }
+        });
     }
 
     private async Task LaunchGameAsync()
