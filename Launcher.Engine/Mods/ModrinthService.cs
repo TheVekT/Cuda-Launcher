@@ -128,9 +128,46 @@ public class ModrinthService : IModrinthService
         var rootArray = document.RootElement;
         if (rootArray.GetArrayLength() == 0) return null;
 
-        var latestVersion = rootArray[0];
-        var filesArray = latestVersion.GetProperty("files");
-        return filesArray[0].GetProperty("url").GetString();
+        JsonElement? selectedVersion = FindVersionByType(rootArray, "release")
+                                       ?? FindVersionByType(rootArray, "beta")
+                                       ?? rootArray[0];
+
+        if (!selectedVersion.Value.TryGetProperty("files", out var filesArray) ||
+            filesArray.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        var selectedFile = FindPrimaryFile(filesArray) ?? filesArray[0];
+        return selectedFile.TryGetProperty("url", out var urlElement) ? urlElement.GetString() : null;
+    }
+
+    private static JsonElement? FindVersionByType(JsonElement versionsArray, string versionType)
+    {
+        foreach (var version in versionsArray.EnumerateArray())
+        {
+            if (version.TryGetProperty("version_type", out var typeElement) &&
+                string.Equals(typeElement.GetString(), versionType, StringComparison.OrdinalIgnoreCase))
+            {
+                return version;
+            }
+        }
+
+        return null;
+    }
+
+    private static JsonElement? FindPrimaryFile(JsonElement filesArray)
+    {
+        foreach (var file in filesArray.EnumerateArray())
+        {
+            if (file.TryGetProperty("primary", out var primaryElement) &&
+                primaryElement.ValueKind == JsonValueKind.True)
+            {
+                return file;
+            }
+        }
+
+        return null;
     }
 
     private async Task DownloadModAsync(
