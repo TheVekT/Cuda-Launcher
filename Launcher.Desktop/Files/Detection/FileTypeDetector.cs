@@ -108,12 +108,14 @@ public class FileTypeDetector : IFileTypeDetector
                     isResourcepack = true;
 
                 if (entryName.StartsWith("shaders/", StringComparison.Ordinal) ||
-                    entryName.Contains("/shaders/", StringComparison.Ordinal))
+                    entryName.Contains("/shaders/", StringComparison.Ordinal) ||
+                    entryName.EndsWith(".fsh", StringComparison.Ordinal) ||
+                    entryName.EndsWith(".vsh", StringComparison.Ordinal))
                     isShaderpack = true;
             }
 
-            if (isResourcepack) return ParsedFileType.MinecraftResourcepack;
             if (isShaderpack) return ParsedFileType.MinecraftShaderpack;
+            if (isResourcepack) return ParsedFileType.MinecraftResourcepack;
         }
         catch (Exception ex)
         {

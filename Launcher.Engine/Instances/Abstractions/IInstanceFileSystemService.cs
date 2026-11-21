@@ -16,8 +16,8 @@ public interface IInstanceFileSystemService
     string GetInstanceFolderPath(MinecraftInstance instance);
     string GetInstanceModsFolderPath(MinecraftInstance instance);
 
-    Task ImportModAsync(MinecraftInstance? instance, string sourceFilePath);
-    Task ImportResourcePackAsync(MinecraftInstance? instance, string sourceFilePath);
-    Task ImportShaderPackAsync(MinecraftInstance? instance, string sourceFilePath);
-    Task<string> ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath);
+    Task ImportModAsync(MinecraftInstance? instance, string sourceFilePath, CancellationToken cancellationToken = default);
+    Task ImportResourcePackAsync(MinecraftInstance? instance, string sourceFilePath, CancellationToken cancellationToken = default);
+    Task ImportShaderPackAsync(MinecraftInstance? instance, string sourceFilePath, CancellationToken cancellationToken = default);
+    Task<string> ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath, CancellationToken cancellationToken = default);
 }

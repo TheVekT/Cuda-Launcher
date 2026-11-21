@@ -44,19 +44,19 @@ public class ImportOrchestratorService(
                 {
                     case ParsedFileType.MinecraftMod:
                         if (currentInstance == null) throw new InvalidOperationException("Select an instance to install the mod.");
-                        await instanceFileSystemService.ImportModAsync(currentInstance, file);
+                        await instanceFileSystemService.ImportModAsync(currentInstance, file, token);
                         break;
                     case ParsedFileType.MinecraftResourcepack:
                         if (currentInstance == null) throw new InvalidOperationException("Select an instance to install the resource pack.");
-                        await instanceFileSystemService.ImportResourcePackAsync(currentInstance, file);
+                        await instanceFileSystemService.ImportResourcePackAsync(currentInstance, file, token);
                         break;
                     case ParsedFileType.MinecraftShaderpack:
                         if (currentInstance == null) throw new InvalidOperationException("Select an instance to install the shader pack.");
-                        await instanceFileSystemService.ImportShaderPackAsync(currentInstance, file);
+                        await instanceFileSystemService.ImportShaderPackAsync(currentInstance, file, token);
                         break;
                     case ParsedFileType.MinecraftWorldSave:
                         if (currentInstance == null) throw new InvalidOperationException("Select an instance to import the world save.");
-                        await instanceFileSystemService.ImportSaveAsync(currentInstance, file);
+                        await instanceFileSystemService.ImportSaveAsync(currentInstance, file, token);
                         break;
                     case ParsedFileType.LauncherTheme:
                         await themeService.ImportTheme(file);

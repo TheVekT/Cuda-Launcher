@@ -44,28 +44,28 @@ public class InstanceFileSystemService : IInstanceFileSystemService
         return Path.Combine(_instancesBasePath, instance.Id);
     }
 
-    public async Task ImportModAsync(MinecraftInstance? instance, string sourceFilePath)
+    public async Task ImportModAsync(MinecraftInstance? instance, string sourceFilePath, CancellationToken cancellationToken = default)
     {
         if (instance == null) 
             throw new ArgumentNullException(nameof(instance));
-        await CopyFileToInstanceFolderAsync(instance, "mods", sourceFilePath);
+        await CopyFileToInstanceFolderAsync(instance, "mods", sourceFilePath, cancellationToken);
     }
 
-    public async Task ImportResourcePackAsync(MinecraftInstance? instance, string sourceFilePath)
+    public async Task ImportResourcePackAsync(MinecraftInstance? instance, string sourceFilePath, CancellationToken cancellationToken = default)
     {
         if (instance == null) 
             throw new ArgumentNullException(nameof(instance));
-        await CopyFileToInstanceFolderAsync(instance, "resourcepacks", sourceFilePath);
+        await CopyFileToInstanceFolderAsync(instance, "resourcepacks", sourceFilePath, cancellationToken);
     }
 
-    public async Task ImportShaderPackAsync(MinecraftInstance? instance, string sourceFilePath)
+    public async Task ImportShaderPackAsync(MinecraftInstance? instance, string sourceFilePath, CancellationToken cancellationToken = default)
     {
         if (instance == null) 
             throw new ArgumentNullException(nameof(instance));
-        await CopyFileToInstanceFolderAsync(instance, "shaderpacks", sourceFilePath);
+        await CopyFileToInstanceFolderAsync(instance, "shaderpacks", sourceFilePath, cancellationToken);
     }
 
-    public async Task<string> ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath)
+    public async Task<string> ImportSaveAsync(MinecraftInstance? instance, string sourceZipPath, CancellationToken cancellationToken = default)
     {
         if (instance == null)
             throw new ArgumentNullException(nameof(instance));
@@ -74,7 +74,7 @@ public class InstanceFileSystemService : IInstanceFileSystemService
         string saveName = Path.GetFileNameWithoutExtension(sourceZipPath);
         string tempExtractPath = Path.Combine(savesDir, $".import_{Guid.NewGuid():N}");
 
-        return await Task.Run(() =>
+        return await Task.Run(async () =>
         {
             try
             {
@@ -86,6 +86,8 @@ public class InstanceFileSystemService : IInstanceFileSystemService
                 {
                     foreach (var entry in archive.Entries)
                     {
+                        cancellationToken.ThrowIfCancellationRequested();
+
                         if (string.IsNullOrWhiteSpace(entry.FullName))
                             continue;
 
@@ -107,7 +109,15 @@ public class InstanceFileSystemService : IInstanceFileSystemService
                             Directory.CreateDirectory(parentDir);
                         }
 
-                        entry.ExtractToFile(destinationPath, overwrite: true);
+                        await using var entryStream = entry.Open();
+                        await using var destStream = new FileStream(
+                            destinationPath,
+                            FileMode.Create,
+                            FileAccess.Write,
+                            FileShare.None,
+                            bufferSize: 81920,
+                            useAsync: true);
+                        await entryStream.CopyToAsync(destStream, cancellationToken);
                     }
                 }
 
@@ -136,6 +146,8 @@ public class InstanceFileSystemService : IInstanceFileSystemService
                     uniqueFolderName = $"{finalFolderName} ({counter++})";
                 }
 
+                cancellationToken.ThrowIfCancellationRequested();
+
                 string finalPath = Path.Combine(savesDir, uniqueFolderName);
                 Directory.Move(worldSourceDir, finalPath);
 
@@ -149,7 +161,7 @@ public class InstanceFileSystemService : IInstanceFileSystemService
                     catch (Exception ex) { Debug.WriteLine($"[ImportSave] Failed to cleanup temp directory '{tempExtractPath}': {ex.Message}"); }
                 }
             }
-        });
+        }, cancellationToken);
     }
 
     private string GetSavesDirectory(MinecraftInstance instance)
@@ -159,17 +171,37 @@ public class InstanceFileSystemService : IInstanceFileSystemService
         return savesDir;
     }
 
-    private async Task CopyFileToInstanceFolderAsync(MinecraftInstance instance, string targetFolderName, string sourceFilePath)
+    private async Task CopyFileToInstanceFolderAsync(
+        MinecraftInstance instance,
+        string targetFolderName,
+        string sourceFilePath,
+        CancellationToken cancellationToken = default)
     {
         var targetDir = Path.Combine(GetInstanceRootPath(instance), targetFolderName);
         CreateDir(targetDir);
 
         var targetFile = Path.Combine(targetDir, Path.GetFileName(sourceFilePath));
-        
-        await Task.Run(() => 
+
+        await Task.Run(async () =>
         {
-            File.Copy(sourceFilePath, targetFile, overwrite: true);
-        });
+            cancellationToken.ThrowIfCancellationRequested();
+
+            await using var sourceStream = new FileStream(
+                sourceFilePath,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read,
+                bufferSize: 81920,
+                useAsync: true);
+            await using var destStream = new FileStream(
+                targetFile,
+                FileMode.Create,
+                FileAccess.Write,
+                FileShare.None,
+                bufferSize: 81920,
+                useAsync: true);
+            await sourceStream.CopyToAsync(destStream, cancellationToken);
+        }, cancellationToken);
     }
 
     // --- ЭТАП 1: ИНИЦИАЛИЗАЦИЯ (UI) ---
