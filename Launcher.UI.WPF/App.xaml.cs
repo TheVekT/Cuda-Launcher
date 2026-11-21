@@ -175,7 +175,7 @@ public partial class App
         }
 
         var updateLauncherService = Services.GetRequiredService<IUpdateLauncherService>();
-        updateLauncherService.CleanupTempDirectory();
+        _ = Task.Run(() => updateLauncherService.CleanupTempDirectory());
 
         var isEnableAutoUpdates = Services.GetRequiredService<ISettingsService>()
             .GetPropertyValue<SettingsStore, bool>(nameof(SettingsStore.IsEnableAutoUpdates), defaultValue: true);
