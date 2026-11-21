@@ -5,12 +5,13 @@ using System.Windows.Markup;
 using CommunityToolkit.Mvvm.Messaging;
 using Launcher.Desktop.Customization.Abstractions;
 using Launcher.Desktop.Customization.Models;
+using Launcher.Desktop.Customization.Security;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
 
 namespace Launcher.UI.WPF.Services.Customization;
 
-public class ThemeService(IThemeProvider themeProvider) : IThemeService
+public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator xamlValidator) : IThemeService
 {
     private List<ThemeModel> _availableThemes = [];
     private ThemeModel? _currentTheme;
@@ -50,9 +51,23 @@ public class ThemeService(IThemeProvider themeProvider) : IThemeService
 
         if (theme == null || !File.Exists(theme.XamlPath)) return;
 
+        if (!theme.IsValid)
+        {
+            MessageBox.Show($"Theme '{theme.Name}' failed security validation: {theme.ValidationError}");
+            return;
+        }
+
         try
         {
             string xamlContent = File.ReadAllText(theme.XamlPath);
+            var validation = xamlValidator.Validate(xamlContent);
+            if (!validation.IsValid)
+            {
+                theme.IsValid = false;
+                theme.ValidationError = validation.Error;
+                MessageBox.Show($"Theme '{theme.Name}' failed security validation: {validation.Error}");
+                return;
+            }
 
             using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(xamlContent)))
             {

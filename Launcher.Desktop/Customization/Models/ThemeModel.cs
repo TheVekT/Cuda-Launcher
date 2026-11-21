@@ -12,4 +12,9 @@ public class ThemeModel
     public string ZipPath { get; set; } = string.Empty;
     public string XamlPath { get; set; } = string.Empty;
     public string? BannerPath { get; set; }
+
+    public bool IsValid { get; set; } = true;
+    public string? ValidationError { get; set; }
+    public string? PreviewFont { get; set; }
+    public Dictionary<string, string> PreviewColors { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }

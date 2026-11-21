@@ -1,11 +1,15 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 using Launcher.Desktop.Customization.Abstractions;
 using Launcher.Desktop.Customization.Models;
+using Launcher.Desktop.Customization.Security;
 using Launcher.Engine.Config.Abstractions;
 
 namespace Launcher.Desktop.Customization;
@@ -13,14 +17,17 @@ namespace Launcher.Desktop.Customization;
 public class ThemeProvider : IThemeProvider
 {
     private readonly ILauncherPathsService _pathsService;
+    private readonly IXamlSecurityValidator _xamlValidator;
     private readonly string _themesRoot;
     private readonly string _cacheRoot;
     private readonly string[] _defaultThemeFiles = ["default-dark.zip", "default-light.zip"];
+    private readonly ConcurrentDictionary<string, XamlValidationResult> _validationCache = new(StringComparer.Ordinal);
     private List<ThemeModel> _cachedThemes = [];
 
-    public ThemeProvider(ILauncherPathsService pathsService)
+    public ThemeProvider(ILauncherPathsService pathsService, IXamlSecurityValidator xamlValidator)
     {
         _pathsService = pathsService;
+        _xamlValidator = xamlValidator;
         _themesRoot = Path.Combine(_pathsService.AssetsDirectory, "Themes");
         _cacheRoot = Path.Combine(_pathsService.CacheDirectory, "Themes");
 
@@ -195,6 +202,9 @@ public class ThemeProvider : IThemeProvider
             }
         }
 
+        // Validate Theme.xaml with SHA-256 content caching
+        var (isValid, validationError, previewFont, previewColors) = ValidateAndExtractPreview(themeXamlPath);
+
         return new ThemeModel
         {
             ZipPath = Path.GetFileName(zipPath),
@@ -203,8 +213,89 @@ public class ThemeProvider : IThemeProvider
             Author = author,
             Description = description,
             Version = version,
-            BannerPath = bannerPath
+            BannerPath = bannerPath,
+            IsValid = isValid,
+            ValidationError = validationError,
+            PreviewFont = previewFont,
+            PreviewColors = previewColors
         };
+    }
+
+    private (bool IsValid, string? ValidationError, string? PreviewFont, Dictionary<string, string> PreviewColors)
+        ValidateAndExtractPreview(string themeXamlPath)
+    {
+        var colors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        string? font = null;
+
+        try
+        {
+            string xamlContent = File.ReadAllText(themeXamlPath, Encoding.UTF8);
+            string contentHash = ComputeStringSha256(xamlContent);
+
+            if (!_validationCache.TryGetValue(contentHash, out var validationResult) || !validationResult.IsValid)
+            {
+                validationResult = _xamlValidator.Validate(xamlContent);
+                _validationCache[contentHash] = validationResult;
+            }
+
+            if (!validationResult.IsValid)
+            {
+                Debug.WriteLine($"[ThemeProvider] Theme XAML rejected '{themeXamlPath}': {validationResult.Error}");
+                return (false, validationResult.Error, null, colors);
+            }
+
+            ExtractPreviewMetadata(xamlContent, out font, colors);
+            return (true, null, font, colors);
+        }
+        catch (Exception ex)
+        {
+            return (false, ex.Message, null, colors);
+        }
+    }
+
+    private static void ExtractPreviewMetadata(string xamlContent, out string? font, Dictionary<string, string> colors)
+    {
+        font = null;
+
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            IgnoreComments = true,
+            IgnoreWhitespace = true
+        };
+
+        using var stringReader = new StringReader(xamlContent);
+        using var reader = XmlReader.Create(stringReader, settings);
+        var doc = XDocument.Load(reader);
+        if (doc.Root == null) return;
+
+        XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
+        foreach (var el in doc.Root.Elements())
+        {
+            string? key = el.Attribute(xNs + "Key")?.Value;
+            if (string.IsNullOrEmpty(key)) continue;
+
+            if (el.Name.LocalName == "Color")
+            {
+                string val = el.Value.Trim();
+                if (!string.IsNullOrEmpty(val))
+                    colors[key] = val;
+            }
+            else if (el.Name.LocalName == "FontFamily" && key == "GlobalFont")
+            {
+                string val = el.Value.Trim();
+                if (!string.IsNullOrEmpty(val))
+                    font = val;
+            }
+        }
+    }
+
+    private static string ComputeStringSha256(string content)
+    {
+        var bytes = Encoding.UTF8.GetBytes(content);
+        var hashBytes = SHA256.HashData(bytes);
+        return Convert.ToHexString(hashBytes).ToLowerInvariant();
     }
 
     private static void ExtractZipArchiveSafely(string zipPath, string targetDir)
