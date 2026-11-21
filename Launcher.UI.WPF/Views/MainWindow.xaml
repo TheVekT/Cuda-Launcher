@@ -137,89 +137,38 @@
                                     <RadioButton
                                         Command="{Binding NavigateCommand}"
                                         CommandParameter="Play"
+                                        Content="{localization:Loc MainWindow_Navigation_Play}"
+                                        GroupName="NavigationGroup"
                                         Height="30"
                                         IsChecked="True"
                                         Padding="10,0"
                                         Style="{StaticResource NavRadioButtonStyle}"
-                                        x:Name="PlayRadio">
-                                        <RadioButton.Content>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Viewbox
-                                                    Height="16"
-                                                    Stretch="Uniform"
-                                                    Width="16">
-                                                    <Grid Height="16" Width="16">
-                                                        <Path
-                                                            Data="{StaticResource Icon.Block}"
-                                                            Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                                            StrokeThickness="1.33" />
-                                                    </Grid>
-                                                </Viewbox>
-                                                <TextBlock
-                                                    FontSize="14"
-                                                    Margin="6,0,0,0"
-                                                    Text="{localization:Loc MainWindow_Navigation_Play}" />
-                                            </StackPanel>
-                                        </RadioButton.Content>
-                                    </RadioButton>
+                                        Tag="{DynamicResource Icon.Play}"
+                                        x:Name="PlayRadio" />
 
                                     <RadioButton
                                         Command="{Binding NavigateCommand}"
                                         CommandParameter="Installations"
+                                        Content="{localization:Loc MainWindow_Navigation_Installations}"
+                                        GroupName="NavigationGroup"
                                         Height="30"
                                         Margin="6,0,0,0"
                                         Padding="10,0"
                                         Style="{StaticResource NavRadioButtonStyle}"
-                                        x:Name="InstallationsRadio">
-                                        <RadioButton.Content>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Viewbox
-                                                    Height="16"
-                                                    Stretch="Uniform"
-                                                    Width="16">
-                                                    <Grid Height="16" Width="16">
-                                                        <Path
-                                                            Data="{StaticResource Icon.Settings}"
-                                                            Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                                            StrokeThickness="1.33" />
-                                                    </Grid>
-                                                </Viewbox>
-                                                <TextBlock
-                                                    FontSize="14"
-                                                    Margin="6,0,0,0"
-                                                    Text="{localization:Loc MainWindow_Navigation_Installations}" />
-                                            </StackPanel>
-                                        </RadioButton.Content>
-                                    </RadioButton>
+                                        Tag="{DynamicResource Icon.Settings}"
+                                        x:Name="InstallationsRadio" />
 
                                     <RadioButton
                                         Command="{Binding NavigateCommand}"
                                         CommandParameter="Skins"
+                                        Content="{localization:Loc MainWindow_Navigation_Skins}"
+                                        GroupName="NavigationGroup"
                                         Height="30"
                                         Margin="6,0,0,0"
                                         Padding="10,0"
                                         Style="{StaticResource NavRadioButtonStyle}"
-                                        x:Name="SkinsRadio">
-                                        <RadioButton.Content>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Viewbox
-                                                    Height="16"
-                                                    Stretch="Uniform"
-                                                    Width="16">
-                                                    <Grid Height="16" Width="16">
-                                                        <Path
-                                                            Data="{StaticResource Icon.Skin}"
-                                                            Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
-                                                            StrokeThickness="1.33" />
-                                                    </Grid>
-                                                </Viewbox>
-                                                <TextBlock
-                                                    FontSize="14"
-                                                    Margin="6,0,0,0"
-                                                    Text="{localization:Loc MainWindow_Navigation_Skins}" />
-                                            </StackPanel>
-                                        </RadioButton.Content>
-                                    </RadioButton>
+                                        Tag="{DynamicResource Icon.Skin}"
+                                        x:Name="SkinsRadio" />
                                 </StackPanel>
                                 <Button
                                     Command="{Binding OpenLoginCommand}"
@@ -228,7 +177,7 @@
                                     Height="30"
                                     HorizontalAlignment="Right"
                                     Margin="6,0,0,0"
-                                    Tag="{StaticResource Icon.Account}"
+                                    Tag="{DynamicResource Icon.Account}"
                                     helpers:ButtonHelper.IconSize="14"
                                     x:Name="LoginButton">
                                     <Button.Style>
@@ -314,11 +263,11 @@
                                             <Button.Style>
                                                 <Style BasedOn="{StaticResource AccentButtonStyle}" TargetType="Button">
                                                     <Setter Property="Content" Value="{localization:Loc Play_PlayButton}" />
-                                                    <Setter Property="Tag" Value="{StaticResource Icon.Play}" />
+                                                    <Setter Property="Tag" Value="{DynamicResource Icon.Play}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding AppStore.IsGameRunning}" Value="True">
                                                             <Setter Property="Content" Value="{localization:Loc Play_PlayButton_Close}" />
-                                                            <Setter Property="Tag" Value="{StaticResource Icon.Close}" />
+                                                            <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -333,7 +282,7 @@
                                             Height="35"
                                             Padding="0"
                                             Style="{StaticResource DefaultButtonStyle}"
-                                            Tag="{StaticResource Icon.Folder}"
+                                            Tag="{DynamicResource Icon.Folder}"
                                             Width="35"
                                             x:Name="OpenFolderButton">
                                             <Button.ContextMenu>
@@ -354,7 +303,7 @@
                                             Margin="6,0,0,0"
                                             Padding="0"
                                             Style="{StaticResource DefaultButtonStyle}"
-                                            Tag="{StaticResource Icon.Settings}"
+                                            Tag="{DynamicResource Icon.Settings}"
                                             Width="35"
                                             x:Name="SettingsButton" />
                                     </StackPanel>
@@ -500,7 +449,7 @@
                                     Stretch="Uniform"
                                     Width="40">
                                     <Path
-                                        Data="{StaticResource Icon.Upload}"
+                                        Data="{DynamicResource Icon.Upload}"
                                         Stroke="{DynamicResource ForegroundSecondaryBrush}"
                                         StrokeThickness="1.5" />
                                 </Viewbox>

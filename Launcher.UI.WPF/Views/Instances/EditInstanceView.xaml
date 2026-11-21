@@ -184,7 +184,7 @@
                     Height="30"
                     Margin="0,0,4,0"
                     Style="{StaticResource DefaultButtonStyle}"
-                    Tag="{StaticResource Icon.Close}"
+                    Tag="{DynamicResource Icon.Close}"
                     helpers:ButtonHelper.IconSize="10"
                     x:Name="CancelButton" />
                 <Button
@@ -196,7 +196,7 @@
                     IsDefault="True"
                     Margin="4,0,0,0"
                     Style="{StaticResource AccentButtonStyle}"
-                    Tag="{StaticResource Icon.Accept}"
+                    Tag="{DynamicResource Icon.Accept}"
                     helpers:ButtonHelper.IconSize="12"
                     x:Name="SaveButton" />
             </Grid>

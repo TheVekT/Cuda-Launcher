@@ -55,7 +55,7 @@
                         Grid.Column="0"
                         Height="35"
                         Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{StaticResource Icon.Close}"
+                        Tag="{DynamicResource Icon.Close}"
                         helpers:ButtonHelper.IconSize="10" />
                     <Button
                         Background="{DynamicResource DangerForegroundBrush}"
@@ -66,7 +66,7 @@
                         Height="35"
                         Margin="8,0,0,0"
                         Style="{StaticResource AccentButtonStyle}"
-                        Tag="{StaticResource Icon.Trash}"
+                        Tag="{DynamicResource Icon.Trash}"
                         Visibility="{Binding Path=(helpers:ConfirmViewHelper.VisibleButtons), RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ButtonVisConverter}, ConverterParameter={x:Static enums:ConfirmButtons.Delete}}"
                         helpers:ButtonHelper.IconSize="13"
                         x:Name="DeleteButton" />
@@ -78,7 +78,7 @@
                         IsDefault="True"
                         Margin="8,0,0,0"
                         Style="{StaticResource AccentButtonStyle}"
-                        Tag="{StaticResource Icon.Accept}"
+                        Tag="{DynamicResource Icon.Accept}"
                         Visibility="{Binding Path=(helpers:ConfirmViewHelper.VisibleButtons), RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ButtonVisConverter}, ConverterParameter={x:Static enums:ConfirmButtons.Confirm}}"
                         helpers:ButtonHelper.IconSize="13"
                         x:Name="ConfirmButton" />
@@ -98,7 +98,7 @@
                 VerticalAlignment="Center"
                 Width="24">
                 <Path
-                    Data="{StaticResource Icon.Alert}"
+                    Data="{DynamicResource Icon.Alert}"
                     HorizontalAlignment="Center"
                     Stroke="{DynamicResource AlertForegroundBrush}"
                     StrokeEndLineCap="Round"

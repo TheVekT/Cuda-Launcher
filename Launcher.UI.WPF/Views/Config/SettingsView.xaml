@@ -353,7 +353,7 @@
                                     FontSize="14"
                                     Height="35"
                                     Style="{StaticResource OverlayDefaultButtonStyle}"
-                                    Tag="{StaticResource Icon.Folder}" />
+                                    Tag="{DynamicResource Icon.Folder}" />
                                 <StackPanel Style="{StaticResource AnimatedVisibilityStyle}" helpers:VisibilityHelper.IsVisible="{Binding IsMouseOver, ElementName=MinecraftRootDirectoryPanel}">
                                     <Border
                                         Background="{DynamicResource AlertBackgroundBrush}"
@@ -369,7 +369,7 @@
                                                 VerticalAlignment="Center"
                                                 Width="18">
                                                 <Path
-                                                    Data="{StaticResource Icon.Alert}"
+                                                    Data="{DynamicResource Icon.Alert}"
                                                     Stroke="{DynamicResource AlertForegroundBrush}"
                                                     StrokeEndLineCap="Round"
                                                     StrokeStartLineCap="Round"
@@ -429,7 +429,7 @@
                             FontSize="14"
                             Height="35"
                             Style="{StaticResource OverlayDefaultButtonStyle}"
-                            Tag="{StaticResource Icon.Upload}" />
+                            Tag="{DynamicResource Icon.Upload}" />
                     </StackPanel>
                 </Grid>
                 <!--  Theme Settings Panel  -->
@@ -496,7 +496,7 @@
                             FontSize="14"
                             Height="35"
                             Style="{StaticResource OverlayDefaultButtonStyle}"
-                            Tag="{StaticResource Icon.Upload}" />
+                            Tag="{DynamicResource Icon.Upload}" />
                     </StackPanel>
                 </Grid>
                 <!--  About Settings Panel  -->

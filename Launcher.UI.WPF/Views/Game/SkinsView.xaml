@@ -115,7 +115,7 @@
                                 Height="30"
                                 Margin="5,0"
                                 Style="{StaticResource AccentButtonStyle}"
-                                Tag="{StaticResource Icon.AddIcon}"
+                                Tag="{DynamicResource Icon.Add}"
                                 VerticalAlignment="Center"
                                 helpers:ButtonHelper.IconSize="13" />
                         </Grid>
@@ -175,7 +175,7 @@
                     Margin="0,0,0,20"
                     Width="64">
                     <Path
-                        Data="{StaticResource Icon.Lock}"
+                        Data="{DynamicResource Icon.Lock}"
                         Stroke="{DynamicResource ForegroundSecondaryBrush}"
                         StrokeThickness="1.33" />
                 </Viewbox>

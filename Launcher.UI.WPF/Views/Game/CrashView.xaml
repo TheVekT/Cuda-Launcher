@@ -36,7 +36,7 @@
                             <SolidColorBrush Color="{DynamicResource ColorDanger}" Opacity="0.2" />
                         </Border.Background>
                         <Path
-                            Data="{StaticResource Icon.XCircle}"
+                            Data="{DynamicResource Icon.XCircle}"
                             Stretch="Uniform"
                             Stroke="{DynamicResource DangerForegroundBrush}"
                             StrokeThickness="1.33" />
@@ -134,7 +134,7 @@
                         Height="30"
                         IsDefault="True"
                         Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{StaticResource Icon.Copy}"
+                        Tag="{DynamicResource Icon.Copy}"
                         helpers:ButtonHelper.IconSize="12" />
                     <Button
                         Command="{Binding CloseSelfCommand}"

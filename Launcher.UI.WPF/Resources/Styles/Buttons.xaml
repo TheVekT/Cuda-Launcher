@@ -15,15 +15,39 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         CornerRadius="{DynamicResource DefaultCorner}"
+                        Padding="{TemplateBinding Padding}"
                         x:Name="PART_Border">
 
-                        <ContentPresenter
+                        <StackPanel
                             HorizontalAlignment="Center"
-                            Margin="{TemplateBinding Padding}"
-                            VerticalAlignment="Center" />
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                            <Viewbox
+                                Height="16"
+                                Stretch="Uniform"
+                                Width="16"
+                                x:Name="PART_Icon">
+                                <Grid Height="16" Width="16">
+                                    <Path
+                                        Data="{TemplateBinding Tag}"
+                                        Stroke="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+                                        StrokeThickness="1.33" />
+                                </Grid>
+                            </Viewbox>
+
+                            <ContentPresenter
+                                Margin="6,0,0,0"
+                                TextElement.FontSize="14"
+                                VerticalAlignment="Center"
+                                x:Name="PART_Content" />
+                        </StackPanel>
                     </Border>
 
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter Property="Visibility" TargetName="PART_Icon" Value="Collapsed" />
+                            <Setter Property="Margin" TargetName="PART_Content" Value="0" />
+                        </Trigger>
 
                         <Trigger Property="IsChecked" Value="True">
                             <Setter Property="Background" Value="{DynamicResource BackgroundAccentBrush}" />

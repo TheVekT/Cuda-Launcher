@@ -49,7 +49,7 @@
                     Grid.Column="2"
                     Height="30"
                     Style="{StaticResource AccentButtonStyle}"
-                    Tag="{StaticResource Icon.AddIcon}"
+                    Tag="{DynamicResource Icon.Add}"
                     helpers:ButtonHelper.IconSize="13" />
             </Grid>
             <Grid Grid.Row="1">
@@ -58,39 +58,13 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Border
-                        Background="{DynamicResource BackgroundSurfaceBrush}"
-                        BorderBrush="{DynamicResource BorderPrimaryBrush}"
-                        BorderThickness="{DynamicResource DefaultBorderThickness}"
-                        CornerRadius="{DynamicResource DefaultCorner}"
+                    <TextBox
                         Grid.Column="0"
                         Height="30"
                         Margin="0,0,6,0"
-                        x:Name="SearchBlock">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Path
-                                Data="{StaticResource Icon.Search}"
-                                Grid.Column="0"
-                                Height="12"
-                                Margin="10,0"
-                                Stretch="Uniform"
-                                Stroke="{DynamicResource ForegroundPrimaryBrush}"
-                                StrokeThickness="1"
-                                VerticalAlignment="Center"
-                                Width="12" />
-                            <TextBox
-                                FontSize="14"
-                                Grid.Column="1"
-                                Style="{StaticResource SearchTextBoxStyle}"
-                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                VerticalAlignment="Center"
-                                helpers:TextBoxHelper.Placeholder="{localization:Loc Installations_Header_SearchInstallations}" />
-                        </Grid>
-                    </Border>
+                        Style="{StaticResource SearchTextBoxStyle}"
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                        helpers:TextBoxHelper.Placeholder="{localization:Loc Installations_Header_SearchInstallations}" />
                     <ComboBox
                         Grid.Column="1"
                         SelectedIndex="{Binding InstancesStore.SelectedSortIndex}"

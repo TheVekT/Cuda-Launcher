@@ -286,7 +286,7 @@
                                                 VerticalAlignment="Center"
                                                 Width="18">
                                                 <Path
-                                                    Data="{StaticResource Icon.Alert}"
+                                                    Data="{DynamicResource Icon.Alert}"
                                                     Stroke="{DynamicResource AlertForegroundBrush}"
                                                     StrokeEndLineCap="Round"
                                                     StrokeStartLineCap="Round"
@@ -359,7 +359,7 @@
                         IsDefault="True"
                         Margin="8,0,0,0"
                         Style="{StaticResource AccentButtonStyle}"
-                        Tag="{DynamicResource Icon.AddIcon}"
+                        Tag="{DynamicResource Icon.Add}"
                         helpers:ButtonHelper.BalanceText="True"
                         helpers:ButtonHelper.IconSize="13"
                         helpers:ButtonHelper.IsLoading="{Binding IsCreatingInstance}" />

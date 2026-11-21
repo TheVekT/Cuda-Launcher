@@ -104,7 +104,7 @@
                         Margin="0,0,5,0"
                         Padding="0"
                         Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{StaticResource Icon.Settings}"
+                        Tag="{DynamicResource Icon.Settings}"
                         Width="35"
                         helpers:ButtonHelper.IconSize="13"
                         x:Name="SettingsBtn" />
@@ -116,7 +116,7 @@
                         Height="35"
                         Padding="0"
                         Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{StaticResource Icon.Trash}"
+                        Tag="{DynamicResource Icon.Trash}"
                         Width="35"
                         helpers:ButtonHelper.IconSize="13"
                         x:Name="DeleteBtn" />

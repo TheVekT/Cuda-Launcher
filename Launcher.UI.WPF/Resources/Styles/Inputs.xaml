@@ -5,16 +5,41 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--  Search TextBox Style  -->
     <Style TargetType="TextBox" x:Key="SearchTextBoxStyle">
+        <Setter Property="Background" Value="{DynamicResource BackgroundSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
         <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="border">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{DynamicResource DefaultCorner}"
+                        x:Name="border">
                         <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Path
+                                Data="{DynamicResource Icon.Search}"
+                                Grid.Column="0"
+                                Height="12"
+                                Margin="10,0"
+                                Stretch="Uniform"
+                                Stroke="{DynamicResource ForegroundPrimaryBrush}"
+                                StrokeThickness="1"
+                                VerticalAlignment="Center"
+                                Width="12" />
                             <ScrollViewer
                                 Focusable="False"
+                                Grid.Column="1"
                                 HorizontalAlignment="Stretch"
                                 Margin="{TemplateBinding Padding}"
                                 VerticalAlignment="Center"
@@ -23,6 +48,7 @@
                                 FontFamily="{TemplateBinding FontFamily}"
                                 FontSize="{TemplateBinding FontSize}"
                                 Foreground="{DynamicResource ForegroundPlaceholderBrush}"
+                                Grid.Column="1"
                                 IsHitTestVisible="False"
                                 Margin="{TemplateBinding Padding}"
                                 Padding="2,0,0,0"

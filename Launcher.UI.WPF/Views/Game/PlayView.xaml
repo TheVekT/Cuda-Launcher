@@ -23,7 +23,7 @@
             Opacity="0.5"
             Padding="0"
             Style="{StaticResource DefaultButtonStyle}"
-            Tag="{StaticResource Icon.EditBanner}"
+            Tag="{DynamicResource Icon.EditBanner}"
             VerticalAlignment="Bottom"
             Width="35" />
         <Border
@@ -98,11 +98,11 @@
                     <Button.Style>
                         <Style BasedOn="{StaticResource AccentButtonStyle}" TargetType="Button">
                             <Setter Property="Content" Value="{localization:Loc Play_PlayButton}" />
-                            <Setter Property="Tag" Value="{StaticResource Icon.Play}" />
+                            <Setter Property="Tag" Value="{DynamicResource Icon.Play}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding AppStore.IsGameRunning}" Value="True">
                                     <Setter Property="Content" Value="{localization:Loc Play_PlayButton_Close}" />
-                                    <Setter Property="Tag" Value="{StaticResource Icon.Close}" />
+                                    <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

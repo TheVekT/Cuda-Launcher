@@ -100,7 +100,7 @@
                     Height="25"
                     Padding="0"
                     Style="{StaticResource DefaultButtonStyle}"
-                    Tag="{StaticResource Icon.Dots}"
+                    Tag="{DynamicResource Icon.Dots}"
                     Width="25"
                     helpers:ButtonHelper.IconSize="13"
                     x:Name="OptionsButton">
