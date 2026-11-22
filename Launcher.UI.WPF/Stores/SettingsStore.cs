@@ -144,8 +144,7 @@ public partial class SettingsStore : ObservableObject,
 
         settingsService.Initialize(this);
 
-        if (string.IsNullOrWhiteSpace(_currentIconPackPath) ||
-            string.Equals(_currentIconPackPath, IconPackConstants.LegacyAutoPackId, StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(_currentIconPackPath))
         {
             _currentIconPackPath = IconPackConstants.AutoPackId;
         }

@@ -1,11 +1,12 @@
 # 03 — Complete Tokens Reference
 
-All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.xaml` and bound to brushes in `Brushes.xaml`.
+All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.xaml`, bound to brushes in `Brushes.xaml`, and bound to elevation shadows in `Effects.xaml`.
 
 > [!IMPORTANT]
-> **Colors vs. Custom Brushes:**
+> **Colors vs. Custom Brushes & Effects:**
 > - Overriding a `<Color x:Key="Foo">` automatically updates `<SolidColorBrush x:Key="FooBrush">`.
 > - Overriding a `*Brush` key directly in `Theme.xaml` (e.g., `<LinearGradientBrush x:Key="PlayButtonBackgroundBrush">`) is **preserved**—`ResourceDictionarySlotManager` removes any theme-overridden `*Brush` keys from the re-instantiated `Brushes.xaml`.
+> - Similarly, overriding `DefaultShadow*` tokens automatically updates `DefaultShadowEffect`, `OverlayShadowEffect`, and `ToastShadowEffect` via `Effects.xaml`, while overriding any `*Effect` key directly in `Theme.xaml` is preserved.
 
 ---
 
@@ -16,16 +17,20 @@ All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.x
 │ CustomTitleBar (AppBackground + BackgroundTransparent)                  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ Header (HeaderBackdrop: AppBackground + Header: BackgroundTransparent)  │
-│  [NavButtons: HoverBackgroundNav]          [LoginButton: Accent]        │
+│  [NavButtons + NavIndicator (Accent)]        [LoginButton: Accent]      │
 ├─────────────────────────────────────────────────────────────────────────┤
-│ Main (BannerContainer + BannerScrim)                                    │
+│ Main (BannerContainer [ClipToCornerRadius] + BannerScrim)               │
+│  └─ TabsTransition (PageTransitionMode / PageTransitionDuration)        │
 │   ├─ Installations: SearchBox (BackgroundSurface), VersionElement       │
 │   │                 (BackgroundCard, BorderPrimary)                     │
-│   ├─ Play: PlayContainer & PlayButton (PlayButton* tokens)              │
+│   ├─ Play: PlayContainer (PlayContainer*) & PlayButton (PlayButton*)    │
 │   └─ Modals: OverlayBackdrop (ModalBackdropScrim)                       │
-│              └─ OverlayCard (OverlayBackgroundPrimary, OverlayBorder)   │
+│              └─ OverlayCard (OverlayBackgroundPrimary, OverlayBorder,   │
+│                              OverlayShadowEffect, ClipToCornerRadius)   │
+│                 ├─ TabBar + TabIndicator (BackgroundAccent)             │
 │                 ├─ Inputs (InputBackground, BorderSecondary/Accent)     │
-│                 └─ Dropdowns & ContextMenu (SurfacePopup)               │
+│                 └─ Dropdowns & ContextMenu (SurfacePopup,               │
+│                                             DefaultShadowEffect)        │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ Footer (BackgroundTransparent, BorderPrimary)                           │
 │  [InstanceComboBox -> SurfacePopup]  [Play]  [Folder] [Settings]        │
@@ -34,7 +39,7 @@ All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.x
 
 ---
 
-## 2. Color & Brush Tokens (40 Tokens)
+## 2. Color & Brush Tokens (43 Tokens)
 
 ### 2.1. Base Surfaces (5)
 
@@ -44,7 +49,7 @@ All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.x
 | `BackgroundSurface` | `BackgroundSurfaceBrush` | `#90171717` | `ForegroundPrimary` | Default buttons, search box, default combo boxes, drag-drop card |
 | `BackgroundCard` | `BackgroundCardBrush` | `#171717` | `ForegroundPrimary`, `ForegroundSecondary` | `VersionElement`, `SkinsView.Card`, `NotificationCard` |
 | `BackgroundTransparent` | `BackgroundTransparentBrush` | `#70000000` | `ForegroundPrimary` | Header/footer/titlebar translucent strip, `SkinCard`, stacktrace box |
-| `BackgroundAccent` | `BackgroundAccentBrush` | `#FFFFFF` | `ForegroundOnAccent`, `BadgeIconForeground` | Accent buttons, active segmented tabs, selected indicators |
+| `BackgroundAccent` | `BackgroundAccentBrush` | `#FFFFFF` | `ForegroundOnAccent`, `BadgeIconForeground` | Accent buttons, sliding nav/tab indicators, active indicators |
 
 ### 2.2. Overlays & Popups (8)
 
@@ -56,8 +61,8 @@ All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.x
 | `OverlaySelection` | `OverlaySelectionBrush` | `#A1A1A1` | — | Unchecked segmented tab text, toggle switch thumb, slider thumb |
 | `OverlayButtonBackground` | `OverlayButtonBackgroundBrush` | `#0DFFFFFF` | `ForegroundPrimary` | `OverlayDefaultButtonStyle`, account/isolation cards inside modals |
 | `OverlayHoverButtonBackground` | `OverlayHoverButtonBackgroundBrush` | `#16FFFFFF` | `ForegroundPrimary` | Hover state for overlay buttons and list items |
-| `SurfacePopup` | `SurfacePopupBrush` | `#F51C1C1C` | `ForegroundPrimary` | **Floating `ComboBox` popups and `ContextMenu`s** (keep `>= 95%` opaque!) |
-| `ModalBackdropScrim` | `ModalBackdropScrimBrush` | `#66000000` | — | Click-to-close backdrop behind open modal overlays |
+| `SurfacePopup` | `SurfacePopupBrush` | `#F51C1C1C` | `ForegroundPrimary` | **Floating `ContextMenu`s** (auto-aliases from `OverlayBackgroundPrimary` in legacy themes; ComboBox popups inherit `{TemplateBinding Background}`) |
+| `ModalBackdropScrim` | `ModalBackdropScrimBrush` | `#10000000` | — | Click-to-close backdrop behind open modal overlays |
 
 ### 2.3. Typography & Foregrounds (5)
 
@@ -85,13 +90,16 @@ All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.x
 | `HoverBackgroundNav` | `HoverBackgroundNavBrush` | `#80171717` | Hover state for top navigation `NavRadioButtonStyle` |
 | `HoverBackgroundDefaultBtn` | `HoverBackgroundDefaultBtnBrush` | `#80303030` | Hover state for `DefaultButtonStyle` and `ComboBoxItem` |
 
-### 2.6. Main Play CTA (3)
+### 2.6. Main Play CTA & Container (6)
 
 | Color Key | Brush Key | Default Dark | Paired With | UI Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| `PlayButtonBackground` | `PlayButtonBackgroundBrush` | `#FFFFFF` | `PlayButtonForeground` | Main `PlayView.PlayButton` and `PlayView.PlayContainer` background |
+| `PlayButtonBackground` | `PlayButtonBackgroundBrush` | `#FFFFFF` | `PlayButtonForeground` | Main `PlayView.PlayButton` background |
 | `PlayButtonBorder` | `PlayButtonBorderBrush` | `#00000000` | — | Main `PlayView.PlayButton` border |
 | `PlayButtonForeground` | `PlayButtonForegroundBrush` | `#000000` | `PlayButtonBackground` | Main `PlayView.PlayButton` text and icon |
+| `PlayContainerBackground` | `PlayContainerBackgroundBrush` | `#FFFFFF` | `PlayContainerForeground` | Outer `PlayView.PlayContainer` dock background (decoupled from `PlayButtonBackground` — supports glass/dark dock with bright button or transparent frame) |
+| `PlayContainerBorder` | `PlayContainerBorderBrush` | `#00000000` | — | Outer `PlayView.PlayContainer` dock border |
+| `PlayContainerForeground` | `PlayContainerForegroundBrush` | `#FFFFFF` | `PlayContainerBackground` | Launch status & percentage text (`PlayView.StatusText.Style`, `PlayView.PercentText.Style`) inside `PlayContainer` |
 
 ### 2.7. Feedback & Status (12)
 
@@ -112,19 +120,64 @@ All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.x
 
 ---
 
-## 3. Structural, Effect & Font Tokens (9 Tokens)
+## 3. Typography, Rendering, Structural, Shadow & Transition Tokens (25 Tokens)
+
+### 3.1. Role-Based Typography (5)
 
 | Key | XAML Type | Default | Purpose |
 | :--- | :--- | :--- | :--- |
-| `GlobalFont` | `FontFamily` | `Arial` | Global UI font (`Fonts/#FamilyName` for bundled fonts) |
-| `DefaultCorner` | `CornerRadius` | `6` | Standard buttons, inputs, cards, popups, modals, and Win11 DWM frame rounding |
+| `BodyFontFamily` | `FontFamily` | `Arial` | Primary UI body text across `MainWindow`, modals, inputs, labels (`Fonts/#FamilyName` for bundled fonts) |
+| `HeadingFontFamily` | `FontFamily` | `Arial` | Display headings (`OverlayCard.Title`, `Notification.Title`, `InstallationsView.Title`, `AddInstanceView.Title`, `LoginView.Title`, `CrashView.Title`, `SkinsView.OfflineTitle`, `MainWindow.DragDropTitle`, `PlayView.PlayButton`) |
+| `MonospaceFontFamily` | `FontFamily` | `Consolas, Courier New` | Technical inputs & diagnostics (`CrashView.StackTraceText`, `CrashView.ValueText`, `SettingsView.JvmInput`, `InstanceSettings.JvmInput`) |
+| `GlobalFont` *(Legacy Fallback)* | `FontFamily` | `Arial` | Backwards-compatible fallback: if a theme overrides `GlobalFont` without specifying `BodyFontFamily` or `HeadingFontFamily`, `ResourceDictionarySlotManager` automatically aliases both to `GlobalFont` |
+| `GlobalTextFormattingMode` | `TextFormattingMode` | `Display` | WPF text rendering mode (`Display` for crisp standard UI, `Ideal` for custom/pixel/geometric fonts) |
+
+### 3.2. Global Rendering Mode (2)
+
+| Key | XAML Type | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GlobalBitmapScalingMode` | `BitmapScalingMode` | `HighQuality` | Applied to `RootGrid` and `InstanceDataTemplate` via `helpers:RenderingHelper` (`NearestNeighbor` for sharp Pixel-Art/Minecraft retro themes) |
+| `GlobalEdgeMode` | `EdgeMode` | `Unspecified` | Applied to `RootGrid` via `helpers:RenderingHelper` (`Aliased` for hard-edge pixel/retro vector geometry) |
+
+### 3.3. Structural Metrics (9)
+
+| Key | XAML Type | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `DefaultCorner` | `CornerRadius` | `6` | Standard buttons, inputs, cards, popups, modals, nav indicator, and Win11 DWM frame rounding |
 | `SecondaryCorner` | `CornerRadius` | `10` | Drag-drop card, confirm dialog alert badge |
-| `PlayButtonCorner` | `CornerRadius` | `6` | Main `PlayView.PlayButton` and `PlayView.PlayContainer` corner radius |
-| `DefaultBorderThickness` | `Thickness` | `1` | Standard 1px borders |
+| `PlayButtonCorner` | `CornerRadius` | `6` | Main `PlayView.PlayButton` corner radius |
+| `PlayContainerCorner` | `CornerRadius` | `6` | Outer `PlayView.PlayContainer` dock corner radius |
+| `DefaultBorderThickness` | `Thickness` | `1` | Standard 1px borders (raise to `2`–`3` for Neo-Brutalism) |
 | `SecondaryBorderThickness` | `Thickness` | `0` | Borderless accent/CTA controls |
 | `PlayButtonBorderThickness` | `Thickness` | `0` | Main `PlayView.PlayButton` border thickness |
-| `ModalBackdropEffect` | `BlurEffect` | `Radius="0"` | Optional `BlurEffect` applied to `MainPanel` while an overlay modal is open (`Radius="12".."20"` for frosted modals) |
+| `PlayContainerBorderThickness` | `Thickness` | `0` | Outer `PlayView.PlayContainer` border thickness |
+| `DefaultButtonIconSize` | `helpers:DoubleValue` (`double`) | `16` | Global cascading icon size (`helpers:ButtonHelper.IconSize`) for `AccentButtonStyle`, `DefaultButtonStyle`, `OverlayDefaultButtonStyle`, and all semantic buttons derived from them |
 | `NavButtonsCorner` *(Legacy)* | `CornerRadius` | `20` | Deprecated / currently unused (`NavRadioButtonStyle` uses `DefaultCorner`) |
+
+### 3.4. Shadows & Elevation (`Effects.xaml`) (6 Tokens + 3 Effect Keys)
+
+Because `mscorlib` (`sys:Double`) is blocked in external themes by `XamlSecurityValidator`, numeric shadow tokens use `helpers:DoubleValue` (either element syntax `<helpers:DoubleValue Value="0" x:Key="..." />` or markup extension syntax `{helpers:DoubleValue 0}`).
+
+| Key | XAML Type | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `DefaultShadowColor` | `Color` | `#000000` | Drop shadow tint across ContextMenus, Modals, and Toasts |
+| `DefaultShadowOpacity` | `helpers:DoubleValue` (`double`) | `0.45` | Shadow opacity (`1.0` for solid Neo-Brutalism hard shadows, `0.0` to disable) |
+| `DefaultShadowDepth` | `helpers:DoubleValue` (`double`) | `4` | Shadow offset distance in DIPs |
+| `DefaultShadowBlurRadius` | `helpers:DoubleValue` (`double`) | `16` | Shadow blur radius (`0` for crisp hard-edge Neo-Brutalism / Pixel-Art shadows) |
+| `DefaultShadowDirection` | `helpers:DoubleValue` (`double`) | `270` | Shadow light angle in degrees (`270` = straight down, `315` = bottom-right) |
+| `ModalBackdropEffect` | `BlurEffect` | `Radius="0"` | Optional `BlurEffect` applied to `MainPanel` while an overlay modal is open (`Radius="12".."20"` for frosted modals) |
+
+Derived effect keys in `Effects.xaml` (can also be overridden directly in `Theme.xaml`):
+- `DefaultShadowEffect` (`ContextMenuStyle`)
+- `OverlayShadowEffect` (`MainWindow.OverlaySurface.Style`, `MainWindow.DragDropCard.Style`)
+- `ToastShadowEffect` (`Notification.ShadowLayer.Style`)
+
+### 3.5. Screen Transitions (2)
+
+| Key | XAML Type | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `PageTransitionMode` | `enums:TransitionMode` | `Fade` | Transition animation when switching main tabs (`None`, `Fade`, `SlideHorizontal`) |
+| `PageTransitionDuration` | `Duration` | `0:0:0.18` | Duration of main tab transitions |
 
 ---
 

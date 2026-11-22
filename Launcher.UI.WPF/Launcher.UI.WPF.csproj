@@ -273,6 +273,8 @@
     <None Remove="Assets\Icons\0_Grass_Block_JE7_BE6.png" />
     <None Remove="Resources\Embedded\Icons\00_Grass_Block_JE7_BE6.png" />
     <EmbeddedResource Include="Resources\Embedded\Icons\00_Grass_Block_JE7_BE6.png" />
+    <None Remove="Resources\Embedded\Themes\minecraft-ore.zip" />
+    <EmbeddedResource Include="Resources\Embedded\Themes\minecraft-ore.zip" />
   </ItemGroup>
 
   <ItemGroup>

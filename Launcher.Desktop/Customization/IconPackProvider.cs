@@ -79,8 +79,7 @@ public sealed class IconPackProvider : IIconPackProvider
     public async Task<IconPackPackage?> ResolveIconPackAsync(string fileNameOrId, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(fileNameOrId) ||
-            fileNameOrId.Equals(IconPackConstants.AutoPackId, StringComparison.OrdinalIgnoreCase) ||
-            fileNameOrId.Equals(IconPackConstants.LegacyAutoPackId, StringComparison.OrdinalIgnoreCase))
+            fileNameOrId.Equals(IconPackConstants.AutoPackId, StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }

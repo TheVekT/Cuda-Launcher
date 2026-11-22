@@ -1,6 +1,6 @@
 <UserControl
     Background="Transparent"
-    FontFamily="{DynamicResource GlobalFont}"
+    FontFamily="{DynamicResource BodyFontFamily}"
     d:DataContext="{d:DesignInstance Type=config:CustomizationViewModel,
                                      IsDesignTimeCreatable=False}"
     mc:Ignorable="d"

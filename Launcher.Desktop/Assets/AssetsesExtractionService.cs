@@ -6,7 +6,7 @@ namespace Launcher.Desktop.Assets;
 
 public class AssetsesExtractionService(ILauncherPathsService pathsService) : IAssetsExtractionService
 {
-    private readonly string[] _defaultThemes = ["default-dark.zip", "default-light.zip"];
+    private readonly string[] _defaultThemes = ["default-dark.zip", "default-light.zip", "minecraft-ore.zip"];
     private readonly string[] _defaultLangs = ["en-US.json"];
     private readonly string[] _defaultIcons = ["00_Grass_Block_JE7_BE6.png", "fabric-default.png", "forge-default.png", "logo.png", "neoforge-default.png", "optifine-default.png", "quilt-default.png"];
     private readonly string[] _defaultBanners = ["banner-default.jpg"];

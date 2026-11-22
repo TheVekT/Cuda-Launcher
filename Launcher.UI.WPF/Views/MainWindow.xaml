@@ -1,12 +1,12 @@
 <Window
     Background="Transparent"
-    FontFamily="{DynamicResource GlobalFont}"
+    FontFamily="{DynamicResource BodyFontFamily}"
     FontWeight="Medium"
     Height="720"
     Margin="0"
     MinHeight="720"
     MinWidth="1280"
-    TextOptions.TextFormattingMode="Display"
+    TextOptions.TextFormattingMode="{DynamicResource GlobalTextFormattingMode}"
     Title="{localization:Loc MainWindow_Title}"
     UseLayoutRounding="True"
     Width="1280"
@@ -87,7 +87,10 @@
             ResizeBorderThickness="6"
             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
-    <Grid x:Name="RootGrid">
+    <Grid
+        helpers:RenderingHelper.BitmapScalingMode="{DynamicResource GlobalBitmapScalingMode}"
+        helpers:RenderingHelper.EdgeMode="{DynamicResource GlobalEdgeMode}"
+        x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -132,47 +135,49 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    Orientation="Horizontal"
-                                    x:Name="NavContainer">
-                                    <RadioButton
-                                        Command="{Binding NavigateCommand}"
-                                        CommandParameter="Play"
-                                        Content="{localization:Loc MainWindow_Navigation_Play}"
-                                        GroupName="NavigationGroup"
-                                        Height="30"
-                                        IsChecked="True"
-                                        Padding="10,0"
-                                        Style="{DynamicResource MainWindow.NavButton.Style}"
-                                        Tag="{DynamicResource Icon.Play}"
-                                        x:Name="PlayRadio" />
+                                <Grid Grid.Column="1" HorizontalAlignment="Left">
+                                    <Border Style="{DynamicResource MainWindow.NavIndicator.Style}" x:Name="NavIndicator" />
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        behaviors:TabSlidingIndicatorBehavior.IndicatorElement="{Binding ElementName=NavIndicator}"
+                                        x:Name="NavContainer">
+                                        <RadioButton
+                                            Command="{Binding NavigateCommand}"
+                                            CommandParameter="Play"
+                                            Content="{localization:Loc MainWindow_Navigation_Play}"
+                                            GroupName="NavigationGroup"
+                                            Height="30"
+                                            IsChecked="True"
+                                            Padding="10,0"
+                                            Style="{DynamicResource MainWindow.NavButton.Style}"
+                                            Tag="{DynamicResource Icon.Play}"
+                                            x:Name="PlayRadio" />
 
-                                    <RadioButton
-                                        Command="{Binding NavigateCommand}"
-                                        CommandParameter="Installations"
-                                        Content="{localization:Loc MainWindow_Navigation_Installations}"
-                                        GroupName="NavigationGroup"
-                                        Height="30"
-                                        Margin="6,0,0,0"
-                                        Padding="10,0"
-                                        Style="{DynamicResource MainWindow.NavButton.Style}"
-                                        Tag="{DynamicResource Icon.Settings}"
-                                        x:Name="InstallationsRadio" />
+                                        <RadioButton
+                                            Command="{Binding NavigateCommand}"
+                                            CommandParameter="Installations"
+                                            Content="{localization:Loc MainWindow_Navigation_Installations}"
+                                            GroupName="NavigationGroup"
+                                            Height="30"
+                                            Margin="6,0,0,0"
+                                            Padding="10,0"
+                                            Style="{DynamicResource MainWindow.NavButton.Style}"
+                                            Tag="{DynamicResource Icon.Settings}"
+                                            x:Name="InstallationsRadio" />
 
-                                    <RadioButton
-                                        Command="{Binding NavigateCommand}"
-                                        CommandParameter="Skins"
-                                        Content="{localization:Loc MainWindow_Navigation_Skins}"
-                                        GroupName="NavigationGroup"
-                                        Height="30"
-                                        Margin="6,0,0,0"
-                                        Padding="10,0"
-                                        Style="{DynamicResource MainWindow.NavButton.Style}"
-                                        Tag="{DynamicResource Icon.Skin}"
-                                        x:Name="SkinsRadio" />
-                                </StackPanel>
+                                        <RadioButton
+                                            Command="{Binding NavigateCommand}"
+                                            CommandParameter="Skins"
+                                            Content="{localization:Loc MainWindow_Navigation_Skins}"
+                                            GroupName="NavigationGroup"
+                                            Height="30"
+                                            Margin="6,0,0,0"
+                                            Padding="10,0"
+                                            Style="{DynamicResource MainWindow.NavButton.Style}"
+                                            Tag="{DynamicResource Icon.Skin}"
+                                            x:Name="SkinsRadio" />
+                                    </StackPanel>
+                                </Grid>
                                 <Button
                                     Command="{Binding OpenLoginCommand}"
                                     FontSize="14"
@@ -285,49 +290,54 @@
                                 </Grid>
                             </Border>
                         </Grid>
-                        <Grid Grid.Row="0" x:Name="TabsContainer">
-                            <Grid>
-                                <Grid.Style>
-                                    <Style TargetType="Grid">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=InstallationsViewModel}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Grid.Style>
-                                <instances1:InstallationsView DataContext="{Binding InstallationsVm}" Style="{DynamicResource MainWindow.InstallationsTab.Style}" />
-                            </Grid>
+                        <controls:TransitioningContentControl
+                            Grid.Row="0"
+                            Style="{DynamicResource MainWindow.TabsTransition.Style}"
+                            TransitionKey="{Binding AppStore.CurrentView}">
+                            <Grid x:Name="TabsContainer">
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=InstallationsViewModel}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <instances1:InstallationsView DataContext="{Binding InstallationsVm}" Style="{DynamicResource MainWindow.InstallationsTab.Style}" />
+                                </Grid>
 
-                            <Grid>
-                                <Grid.Style>
-                                    <Style TargetType="Grid">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=PlayViewModel}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Grid.Style>
-                                <game1:PlayView DataContext="{Binding PlayVm}" Style="{DynamicResource MainWindow.PlayTab.Style}" />
-                            </Grid>
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=PlayViewModel}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <game1:PlayView DataContext="{Binding PlayVm}" Style="{DynamicResource MainWindow.PlayTab.Style}" />
+                                </Grid>
 
-                            <Grid>
-                                <Grid.Style>
-                                    <Style TargetType="Grid">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=SkinsViewModel}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Grid.Style>
-                                <game1:SkinsView DataContext="{Binding SkinsVm}" Style="{DynamicResource MainWindow.SkinsTab.Style}" />
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=SkinsViewModel}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <game1:SkinsView DataContext="{Binding SkinsVm}" Style="{DynamicResource MainWindow.SkinsTab.Style}" />
+                                </Grid>
                             </Grid>
-                        </Grid>
+                        </controls:TransitioningContentControl>
                     </Grid>
                 </Grid>
             </Grid>

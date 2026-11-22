@@ -1,6 +1,6 @@
 <UserControl
     Background="Transparent"
-    FontFamily="{DynamicResource GlobalFont}"
+    FontFamily="{DynamicResource BodyFontFamily}"
     d:DataContext="{d:DesignInstance Type=instances:EditInstanceViewModel,
                                      IsDesignTimeCreatable=False}"
     mc:Ignorable="d"
@@ -30,22 +30,25 @@
         </controls:OverlayCard.SkeletonContent>
         <controls:OverlayCard.HeaderContent>
             <Border Style="{DynamicResource EditInstanceView.TabBar.Style}">
-                <controls:FlexPanel>
+                <Grid>
+                    <Border Style="{DynamicResource EditInstanceView.TabIndicator.Style}" x:Name="TabIndicator" />
+                    <controls:FlexPanel behaviors:TabSlidingIndicatorBehavior.IndicatorElement="{Binding ElementName=TabIndicator}">
 
-                                    <RadioButton
-                                        Content="{localization:Loc InstallationSettings_Tabs_General}"
-                                        GroupName="InstanceSettingsTabs"
-                                        IsChecked="True"
-                                        Style="{DynamicResource EditInstanceView.TabButton.Style}"
-                                        x:Name="TabGeneral" />
+                        <RadioButton
+                            Content="{localization:Loc InstallationSettings_Tabs_General}"
+                            GroupName="InstanceSettingsTabs"
+                            IsChecked="True"
+                            Style="{DynamicResource EditInstanceView.TabButton.Style}"
+                            x:Name="TabGeneral" />
 
-                                    <RadioButton
-                                        Content="{localization:Loc InstallationSettings_Tabs_Advanced}"
-                                        GroupName="InstanceSettingsTabs"
-                                        IsChecked="False"
-                                        Style="{DynamicResource EditInstanceView.TabButton.Style}"
-                                        x:Name="TabAdvanced" />
-                                </controls:FlexPanel>
+                        <RadioButton
+                            Content="{localization:Loc InstallationSettings_Tabs_Advanced}"
+                            GroupName="InstanceSettingsTabs"
+                            IsChecked="False"
+                            Style="{DynamicResource EditInstanceView.TabButton.Style}"
+                            x:Name="TabAdvanced" />
+                    </controls:FlexPanel>
+                </Grid>
             </Border>
         </controls:OverlayCard.HeaderContent>
         <Grid>

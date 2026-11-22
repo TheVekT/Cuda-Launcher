@@ -5,7 +5,6 @@ namespace Launcher.Desktop.Customization.Models;
 public static class IconPackConstants
 {
     public const string AutoPackId = "auto";
-    public const string LegacyAutoPackId = "theme-default";
     public const string DefaultDarkThemeFile = "default-dark.zip";
 
     public static readonly string[] PreviewIconKeys =

@@ -16,9 +16,11 @@
         <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
         <Setter Property="Padding" Value="20" />
+        <Setter Property="helpers:BorderHelper.ClipToCornerRadius" Value="True" />
     </Style>
 
     <Style TargetType="TextBlock" x:Key="OverlayCard.Title.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
@@ -79,7 +81,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="CustomTitleBar.Title.Style">
-        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="Margin" Value="12,0,0,0" />
@@ -103,16 +105,7 @@
     <Style TargetType="Border" x:Key="Notification.ShadowLayer.Style">
         <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect
-                    BlurRadius="15"
-                    Color="Black"
-                    Opacity="0.4"
-                    RenderingBias="Performance"
-                    ShadowDepth="4" />
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Effect" Value="{DynamicResource ToastShadowEffect}" />
     </Style>
 
     <Style TargetType="Border" x:Key="Notification.Container.Style">
@@ -146,7 +139,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="Notification.Title.Style">
-        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
@@ -155,7 +148,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="Notification.Message.Style">
-        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
@@ -225,7 +218,7 @@
         x:Key="Common.ConfirmDialog.CancelButton.Style">
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
         <Setter Property="Height" Value="35" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -236,7 +229,7 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundOnDangerBrush}" />
         <Setter Property="Height" Value="35" />
         <Setter Property="Margin" Value="8,0,0,0" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -245,7 +238,7 @@
         x:Key="Common.ConfirmDialog.ConfirmButton.Style">
         <Setter Property="Height" Value="35" />
         <Setter Property="Margin" Value="8,0,0,0" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style TargetType="Border" x:Key="Common.ConfirmDialog.AlertBadge.Style">

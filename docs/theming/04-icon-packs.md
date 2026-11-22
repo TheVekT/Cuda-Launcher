@@ -12,7 +12,7 @@ Icon packs are imported into `%AssetsDirectory%/IconPacks/` and extracted (for `
 - **Standalone `.xaml` Icon Pack:** Must be a `<ResourceDictionary>` passing `XamlSecurityValidator.ValidateIconPack` with at least one `Icon.*` key.
 - **Resolution Order:** `_iconPackSlot` (standalone pack) → `_themeIconsSlot` (theme-bundled `Icons.xaml`) → built-in `Icons.xaml`.
 - **Partial Overrides:** Omitted `Icon.*` keys automatically fall back down the chain.
-- **Reserved IDs:** `"auto"` and `"theme-default"` reset `_iconPackSlot` to theme/default icons.
+- **Reserved ID:** `"auto"` resets `_iconPackSlot` to theme/default icons.
 
 ---
 
@@ -74,12 +74,13 @@ Keys marked **Yes** in *Preview* are extracted (in priority order) for `IconPack
    - Automatically inherits parent `Foreground` and updates in place on hover.
    - Multi-child `GeometryGroup`s and open figures render as **Stroke**.
    - Single-path compound closed geometries (`Figures.Count >= 2`) or detailed closed silhouettes (`Segments.Count > 22`) render as **Fill**.
+   - **Important — Compound Small Elements (`Icon.Dots`, etc.):** Do **not** build multi-shape solid icons (such as the 3 dots in `Icon.Dots`) as a `GeometryGroup` of `RectangleGeometry` / `EllipseGeometry` children without an explicit `RenderMode="Fill"` (either on `IconPresenter` or attached via `controls:IconPresenter.RenderMode="Fill"` in `Theme.xaml`); under `Auto` heuristics, multi-child `GeometryGroup`s render as **Stroke** (hollow outlines/rings). In standalone `Icons.xaml` packs (where `clr-namespace:` is disallowed), either combine all closed sub-shapes into a single `<Geometry>` / `PathGeometry` (`M...Z M...Z`) so `Figures.Count >= 2` triggers solid Fill automatically, or use a `DrawingGroup` with explicit `SolidColorBrush` fills.
 2. **Calibrated Grids vs. Arbitrary Viewboxes:**
    - Geometries within `-0.5..16.5`, `-0.5..20.5`, or `-0.5..24.5` render with `Stretch="None"` inside a `16×16`, `20×20`, or `24×24` virtual canvas so thin icons (arrows, crosses, dots) preserve optical balance.
    - Geometries outside `24.5` (e.g. external `0..512` SVG icons) automatically scale with `Stretch="Uniform"` into `24×24` without clipping.
 3. **Multi-Color `DrawingGroup` / `DrawingImage`:**
    - Preserve their author-defined brushes and **ignore** parent `Foreground`.
-   - **Calibration Canvas:** Add a transparent `RectangleGeometry` (`0,0,24,24`) as the first child of `DrawingGroup` so narrow glyphs lock cleanly to `24×24`.
+   - **Calibration Canvas & Safe Inset:** Add a transparent `<RectangleGeometry Rect="0,0,24,24" />` as the first child of `DrawingGroup` so narrow glyphs lock cleanly to the `24×24` canvas, and keep visible shape coordinates inside a **1px inner safe inset (`1..23`)** to prevent edge clipping and subpixel blur when `SnapsToDevicePixels` / `UseLayoutRounding` is active.
 
 ---
 

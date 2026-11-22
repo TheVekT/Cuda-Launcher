@@ -59,8 +59,7 @@ public sealed class ThemeService(
     public async Task<Result> ApplyIconPackAsync(string iconPackFileNameOrId, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(iconPackFileNameOrId) ||
-            iconPackFileNameOrId.Equals(IconPackConstants.AutoPackId, StringComparison.OrdinalIgnoreCase) ||
-            iconPackFileNameOrId.Equals(IconPackConstants.LegacyAutoPackId, StringComparison.OrdinalIgnoreCase))
+            iconPackFileNameOrId.Equals(IconPackConstants.AutoPackId, StringComparison.OrdinalIgnoreCase))
         {
             ResetIconPack();
             return Result.Ok();

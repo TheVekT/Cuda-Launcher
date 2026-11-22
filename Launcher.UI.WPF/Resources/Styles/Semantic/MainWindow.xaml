@@ -15,6 +15,22 @@
         TargetType="RadioButton"
         x:Key="MainWindow.NavButton.Style" />
 
+    <Style TargetType="Border" x:Key="MainWindow.NavIndicator.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundAccentBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource {x:Type controls:TransitioningContentControl}}"
+        TargetType="controls:TransitioningContentControl"
+        x:Key="MainWindow.TabsTransition.Style">
+        <Setter Property="TransitionDuration" Value="{DynamicResource PageTransitionDuration}" />
+        <Setter Property="TransitionMode" Value="{DynamicResource PageTransitionMode}" />
+    </Style>
+
     <Style TargetType="Border" x:Key="MainWindow.HeaderBackdrop.Style">
         <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
         <Setter Property="Height" Value="45" />
@@ -44,6 +60,7 @@
                 <BlurEffect Radius="0" />
             </Setter.Value>
         </Setter>
+        <Setter Property="helpers:BorderHelper.ClipToCornerRadius" Value="True" />
     </Style>
 
     <Style TargetType="Border" x:Key="MainWindow.BannerScrim.Style">
@@ -122,16 +139,7 @@
     <Style TargetType="Border" x:Key="MainWindow.OverlaySurface.Style">
         <Setter Property="Background" Value="{DynamicResource OverlayBackgroundPrimaryBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect
-                    BlurRadius="80"
-                    Color="Black"
-                    Opacity="0.75"
-                    RenderingBias="Performance"
-                    ShadowDepth="0" />
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Effect" Value="{DynamicResource OverlayShadowEffect}" />
     </Style>
 
     <Style TargetType="Border" x:Key="MainWindow.FlashOverlay.Style">
@@ -149,16 +157,7 @@
     <Style TargetType="Border" x:Key="MainWindow.DragDropCard.Style">
         <Setter Property="Background" Value="{DynamicResource BackgroundSurfaceBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource SecondaryCorner}" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect
-                    BlurRadius="120"
-                    Color="Black"
-                    Opacity="1"
-                    RenderingBias="Quality"
-                    ShadowDepth="0" />
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Effect" Value="{DynamicResource OverlayShadowEffect}" />
     </Style>
 
     <Style TargetType="controls:IconPresenter" x:Key="MainWindow.DragDropIcon.Style">
@@ -168,6 +167,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="MainWindow.DragDropTitle.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="24" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />

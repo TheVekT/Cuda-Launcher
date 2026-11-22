@@ -16,6 +16,7 @@
         x:Key="AddInstanceView.OverlayCard.Style" />
 
     <Style TargetType="TextBlock" x:Key="AddInstanceView.Title.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
@@ -96,7 +97,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Width" Value="75" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style TargetType="Border" x:Key="AddInstanceView.IsolationCard.Style">
@@ -208,7 +209,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Width" Value="75" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -219,7 +220,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="8,0,0,0" />
         <Setter Property="helpers:ButtonHelper.BalanceText" Value="True" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <!--  ====================================================================  -->
@@ -245,6 +246,14 @@
         BasedOn="{StaticResource SegmentedTabButtonStyle}"
         TargetType="RadioButton"
         x:Key="EditInstanceView.TabButton.Style" />
+
+    <Style TargetType="Border" x:Key="EditInstanceView.TabIndicator.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundAccentBrush}" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
 
     <Style
         BasedOn="{StaticResource MinimalScrollViewer}"
@@ -314,7 +323,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,4,0" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -324,7 +333,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="4,0,0,0" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <!--  ====================================================================  -->
@@ -332,6 +341,7 @@
     <!--  ====================================================================  -->
 
     <Style TargetType="TextBlock" x:Key="InstallationsView.Title.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -343,7 +353,7 @@
         x:Key="InstallationsView.AddButton.Style">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -400,7 +410,7 @@
         <Setter Property="Margin" Value="0,0,5,0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Width" Value="35" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -412,7 +422,7 @@
         <Setter Property="Height" Value="35" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Width" Value="35" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <!--  ====================================================================  -->
@@ -471,6 +481,7 @@
         BasedOn="{StaticResource DefaultTextInputStyle}"
         TargetType="TextBox"
         x:Key="InstanceSettings.JvmInput.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource MonospaceFontFamily}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Margin" Value="0,5" />
     </Style>

@@ -54,11 +54,17 @@ public class IconPresenter : Control
     }
 
     public static readonly DependencyProperty RenderModeProperty =
-        DependencyProperty.Register(
-            nameof(RenderMode),
+        DependencyProperty.RegisterAttached(
+            "RenderMode",
             typeof(IconRenderMode),
             typeof(IconPresenter),
             new FrameworkPropertyMetadata(IconRenderMode.Auto, FrameworkPropertyMetadataOptions.AffectsRender, OnStructurePropertyChanged));
+
+    public static IconRenderMode GetRenderMode(DependencyObject obj) =>
+        (IconRenderMode)obj.GetValue(RenderModeProperty);
+
+    public static void SetRenderMode(DependencyObject obj, IconRenderMode value) =>
+        obj.SetValue(RenderModeProperty, value);
 
     public IconRenderMode RenderMode
     {
@@ -234,6 +240,12 @@ public class IconPresenter : Control
         if (RenderMode == IconRenderMode.Fill)
             return true;
         if (RenderMode == IconRenderMode.Stroke)
+            return false;
+
+        IconRenderMode geometryMode = GetRenderMode(geometry);
+        if (geometryMode == IconRenderMode.Fill)
+            return true;
+        if (geometryMode == IconRenderMode.Stroke)
             return false;
 
         return IsFilledGeometryHeuristic(geometry);

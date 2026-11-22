@@ -34,10 +34,13 @@
     <SolidColorBrush Color="{DynamicResource HoverBackgroundNav}" x:Key="HoverBackgroundNavBrush" />
     <SolidColorBrush Color="{DynamicResource HoverBackgroundDefaultBtn}" x:Key="HoverBackgroundDefaultBtnBrush" />
 
-    <!--  Main CTA (Play Button)  -->
+    <!--  Main CTA (Play Button & Play Container)  -->
     <SolidColorBrush Color="{DynamicResource PlayButtonBackground}" x:Key="PlayButtonBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource PlayButtonBorder}" x:Key="PlayButtonBorderBrush" />
     <SolidColorBrush Color="{DynamicResource PlayButtonForeground}" x:Key="PlayButtonForegroundBrush" />
+    <SolidColorBrush Color="{DynamicResource PlayContainerBackground}" x:Key="PlayContainerBackgroundBrush" />
+    <SolidColorBrush Color="{DynamicResource PlayContainerBorder}" x:Key="PlayContainerBorderBrush" />
+    <SolidColorBrush Color="{DynamicResource PlayContainerForeground}" x:Key="PlayContainerForegroundBrush" />
 
     <!--  Feedback & Status  -->
     <SolidColorBrush Color="{DynamicResource AlertBackground}" x:Key="AlertBackgroundBrush" />

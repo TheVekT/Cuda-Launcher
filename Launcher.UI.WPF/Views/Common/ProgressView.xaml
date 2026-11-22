@@ -1,6 +1,6 @@
 <UserControl
     Background="Transparent"
-    FontFamily="{DynamicResource GlobalFont}"
+    FontFamily="{DynamicResource BodyFontFamily}"
     mc:Ignorable="d"
     x:Class="Launcher.UI.WPF.Views.Common.ProgressView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

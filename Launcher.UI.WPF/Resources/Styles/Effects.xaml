@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Standard UI elevation shadow (ContextMenu, Popups, Cards)  -->
+    <DropShadowEffect
+        BlurRadius="{DynamicResource DefaultShadowBlurRadius}"
+        Color="{DynamicResource DefaultShadowColor}"
+        Direction="{DynamicResource DefaultShadowDirection}"
+        Opacity="{DynamicResource DefaultShadowOpacity}"
+        RenderingBias="Performance"
+        ShadowDepth="{DynamicResource DefaultShadowDepth}"
+        x:Key="DefaultShadowEffect" />
+
+    <!--  Modal overlay & drag-drop card shadow  -->
+    <DropShadowEffect
+        BlurRadius="{DynamicResource DefaultShadowBlurRadius}"
+        Color="{DynamicResource DefaultShadowColor}"
+        Direction="{DynamicResource DefaultShadowDirection}"
+        Opacity="{DynamicResource DefaultShadowOpacity}"
+        RenderingBias="Performance"
+        ShadowDepth="{DynamicResource DefaultShadowDepth}"
+        x:Key="OverlayShadowEffect" />
+
+    <!--  Toast notification shadow  -->
+    <DropShadowEffect
+        BlurRadius="{DynamicResource DefaultShadowBlurRadius}"
+        Color="{DynamicResource DefaultShadowColor}"
+        Direction="{DynamicResource DefaultShadowDirection}"
+        Opacity="{DynamicResource DefaultShadowOpacity}"
+        RenderingBias="Performance"
+        ShadowDepth="{DynamicResource DefaultShadowDepth}"
+        x:Key="ToastShadowEffect" />
+
+</ResourceDictionary>

@@ -1,6 +1,6 @@
 <UserControl
     Background="Transparent"
-    FontFamily="{DynamicResource GlobalFont}"
+    FontFamily="{DynamicResource BodyFontFamily}"
     d:DataContext="{d:DesignInstance Type=config:SettingsViewModel,
                                      IsDesignTimeCreatable=False}"
     mc:Ignorable="d"
@@ -23,44 +23,46 @@
         Width="512">
         <controls:OverlayCard.HeaderContent>
             <Border Style="{DynamicResource SettingsView.TabBar.Style}">
+                <Grid>
+                    <Border Style="{DynamicResource SettingsView.TabIndicator.Style}" x:Name="TabIndicator" />
+                    <controls:FlexPanel behaviors:TabSlidingIndicatorBehavior.IndicatorElement="{Binding ElementName=TabIndicator}">
 
-                <controls:FlexPanel>
+                        <RadioButton
+                            Content="{localization:Loc SettingsMenu_Tabs_General}"
+                            GroupName="SettingsTabs"
+                            IsChecked="True"
+                            Style="{DynamicResource SettingsView.TabButton.Style}"
+                            x:Name="TabGeneral" />
 
-                    <RadioButton
-                        Content="{localization:Loc SettingsMenu_Tabs_General}"
-                        GroupName="SettingsTabs"
-                        IsChecked="True"
-                        Style="{DynamicResource SettingsView.TabButton.Style}"
-                        x:Name="TabGeneral" />
+                        <RadioButton
+                            Content="{localization:Loc SettingsMenu_Tabs_Game}"
+                            GroupName="SettingsTabs"
+                            IsChecked="False"
+                            Style="{DynamicResource SettingsView.TabButton.Style}"
+                            x:Name="TabGame" />
 
-                    <RadioButton
-                        Content="{localization:Loc SettingsMenu_Tabs_Game}"
-                        GroupName="SettingsTabs"
-                        IsChecked="False"
-                        Style="{DynamicResource SettingsView.TabButton.Style}"
-                        x:Name="TabGame" />
+                        <RadioButton
+                            Content="{localization:Loc SettingsMenu_Tabs_Language}"
+                            GroupName="SettingsTabs"
+                            IsChecked="False"
+                            Style="{DynamicResource SettingsView.TabButton.Style}"
+                            x:Name="TabLanguage" />
 
-                    <RadioButton
-                        Content="{localization:Loc SettingsMenu_Tabs_Language}"
-                        GroupName="SettingsTabs"
-                        IsChecked="False"
-                        Style="{DynamicResource SettingsView.TabButton.Style}"
-                        x:Name="TabLanguage" />
+                        <RadioButton
+                            Content="{localization:Loc SettingsMenu_Tabs_Theme}"
+                            GroupName="SettingsTabs"
+                            IsChecked="False"
+                            Style="{DynamicResource SettingsView.TabButton.Style}"
+                            x:Name="TabTheme" />
 
-                    <RadioButton
-                        Content="{localization:Loc SettingsMenu_Tabs_Theme}"
-                        GroupName="SettingsTabs"
-                        IsChecked="False"
-                        Style="{DynamicResource SettingsView.TabButton.Style}"
-                        x:Name="TabTheme" />
+                        <RadioButton
+                            Content="{localization:Loc SettingsMenu_Tabs_About}"
+                            GroupName="SettingsTabs"
+                            Style="{DynamicResource SettingsView.TabButton.Style}"
+                            x:Name="TabAbout" />
 
-                    <RadioButton
-                        Content="{localization:Loc SettingsMenu_Tabs_About}"
-                        GroupName="SettingsTabs"
-                        Style="{DynamicResource SettingsView.TabButton.Style}"
-                        x:Name="TabAbout" />
-
-                </controls:FlexPanel>
+                    </controls:FlexPanel>
+                </Grid>
             </Border>
         </controls:OverlayCard.HeaderContent>
         <Grid>

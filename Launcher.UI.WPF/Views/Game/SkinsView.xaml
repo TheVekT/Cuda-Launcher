@@ -1,6 +1,6 @@
 <UserControl
     Background="Transparent"
-    FontFamily="{DynamicResource GlobalFont}"
+    FontFamily="{DynamicResource BodyFontFamily}"
     MinHeight="450"
     MinWidth="900"
     d:DataContext="{d:DesignInstance Type=game:SkinsViewModel,

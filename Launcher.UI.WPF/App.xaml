@@ -20,6 +20,7 @@
                 <ResourceDictionary Source="Resources/Styles/Global.xaml" />
                 <ResourceDictionary Source="Resources/Styles/SemanticDefaults.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Brushes.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Effects.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <helpers:EqualConverter x:Key="EqualConverter" />

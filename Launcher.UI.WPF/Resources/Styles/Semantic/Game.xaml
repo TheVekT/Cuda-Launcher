@@ -17,6 +17,7 @@
         <Setter Property="Background" Value="{DynamicResource PlayButtonBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource PlayButtonBorderBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource PlayButtonBorderThickness}" />
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="Foreground" Value="{DynamicResource PlayButtonForegroundBrush}" />
         <Setter Property="Height" Value="50" />
@@ -38,9 +39,10 @@
     </Style>
 
     <Style TargetType="Border" x:Key="PlayView.PlayContainer.Style">
-        <Setter Property="Background" Value="{DynamicResource PlayButtonBackgroundBrush}" />
-        <Setter Property="BorderThickness" Value="{DynamicResource SecondaryBorderThickness}" />
-        <Setter Property="CornerRadius" Value="{DynamicResource PlayButtonCorner}" />
+        <Setter Property="Background" Value="{DynamicResource PlayContainerBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PlayContainerBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource PlayContainerBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource PlayContainerCorner}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="Margin" Value="0,0,0,-30" />
         <Setter Property="VerticalAlignment" Value="Bottom" />
@@ -48,14 +50,14 @@
 
     <Style TargetType="TextBlock" x:Key="PlayView.StatusText.Style">
         <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PlayContainerForegroundBrush}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
     <Style TargetType="TextBlock" x:Key="PlayView.PercentText.Style">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PlayContainerForegroundBrush}" />
     </Style>
 
     <Style TargetType="ProgressBar" x:Key="PlayView.ProgressBar.Style">
@@ -86,6 +88,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="CrashView.Title.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
@@ -100,6 +103,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="CrashView.ValueText.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource MonospaceFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="Margin" Value="5,0,0,0" />
@@ -122,6 +126,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="CrashView.StackTraceText.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource MonospaceFontFamily}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
     </Style>
@@ -134,7 +139,7 @@
         x:Key="CrashView.CopyButton.Style">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -175,7 +180,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="5,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style TargetType="ScrollViewer" x:Key="SkinsView.SkinsScrollViewer.Style">
@@ -192,6 +197,7 @@
     </Style>
 
     <Style TargetType="TextBlock" x:Key="SkinsView.OfflineTitle.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="24" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
@@ -308,7 +314,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,4,0" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -318,7 +324,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="4,0,0,0" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style TargetType="Border" x:Key="SkinCard.Container.Style">
@@ -326,6 +332,7 @@
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
         <Setter Property="Height" Value="225" />
         <Setter Property="Width" Value="160" />
+        <Setter Property="helpers:BorderHelper.ClipToCornerRadius" Value="True" />
     </Style>
 
     <Style TargetType="TextBlock" x:Key="SkinCard.NameText.Style">
@@ -359,7 +366,7 @@
         <Setter Property="Height" Value="25" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Width" Value="25" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style

@@ -4,66 +4,55 @@
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--  Footer navigation button style  -->
-    <Style TargetType="RadioButton" x:Key="NavRadioButtonStyle">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+    <!--  Shared navigation radio button template (sliding indicator provides active pill background)  -->
+    <ControlTemplate TargetType="RadioButton" x:Key="NavRadioButtonTemplate">
+        <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            CornerRadius="{DynamicResource DefaultCorner}"
+            Padding="{TemplateBinding Padding}"
+            x:Name="PART_Border">
 
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
-                    <Border
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        CornerRadius="{DynamicResource DefaultCorner}"
-                        Padding="{TemplateBinding Padding}"
-                        x:Name="PART_Border">
+            <StackPanel
+                HorizontalAlignment="Center"
+                Orientation="Horizontal"
+                VerticalAlignment="Center">
+                <controls:IconPresenter
+                    Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
+                    Height="16"
+                    Source="{TemplateBinding Tag}"
+                    Width="16"
+                    x:Name="PART_Icon" />
 
-                        <StackPanel
-                            HorizontalAlignment="Center"
-                            Orientation="Horizontal"
-                            VerticalAlignment="Center">
-                            <controls:IconPresenter
-                                Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
-                                Height="16"
-                                Source="{TemplateBinding Tag}"
-                                Width="16"
-                                x:Name="PART_Icon" />
+                <ContentPresenter
+                    Margin="6,0,0,0"
+                    TextElement.FontSize="14"
+                    VerticalAlignment="Center"
+                    x:Name="PART_Content" />
+            </StackPanel>
+        </Border>
 
-                            <ContentPresenter
-                                Margin="6,0,0,0"
-                                TextElement.FontSize="14"
-                                VerticalAlignment="Center"
-                                x:Name="PART_Content" />
-                        </StackPanel>
-                    </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="{x:Null}">
+                <Setter Property="Visibility" TargetName="PART_Icon" Value="Collapsed" />
+                <Setter Property="Margin" TargetName="PART_Content" Value="0" />
+            </Trigger>
 
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="Tag" Value="{x:Null}">
-                            <Setter Property="Visibility" TargetName="PART_Icon" Value="Collapsed" />
-                            <Setter Property="Margin" TargetName="PART_Content" Value="0" />
-                        </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
+            </Trigger>
 
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource BackgroundAccentBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
-                        </Trigger>
-
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsMouseOver" Value="True" />
-                                <Condition Property="IsChecked" Value="False" />
-                            </MultiTrigger.Conditions>
-                            <MultiTrigger.Setters>
-                                <Setter Property="Background" Value="{DynamicResource HoverBackgroundNavBrush}" />
-                            </MultiTrigger.Setters>
-                        </MultiTrigger>
-
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True" />
+                    <Condition Property="IsChecked" Value="False" />
+                </MultiTrigger.Conditions>
+                <MultiTrigger.Setters>
+                    <Setter Property="Background" Value="{DynamicResource HoverBackgroundNavBrush}" />
+                </MultiTrigger.Setters>
+            </MultiTrigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
 
     <!--  Shared action button template (IconPresenter + ContentPresenter + LoadingSpinner)  -->
     <ControlTemplate TargetType="Button" x:Key="StandardButtonTemplate">
@@ -165,14 +154,22 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
+    <!--  Header navigation button style  -->
+    <Style TargetType="RadioButton" x:Key="NavRadioButtonStyle">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="Template" Value="{DynamicResource NavRadioButtonTemplate}" />
+    </Style>
+
     <!--  Accent button style  -->
     <Style TargetType="Button" x:Key="AccentButtonStyle">
         <Setter Property="Background" Value="{DynamicResource BackgroundAccentBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource SecondaryBorderThickness}" />
         <Setter Property="helpers:ButtonHelper.CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
         <Setter Property="Padding" Value="10,0" />
-        <Setter Property="Template" Value="{StaticResource StandardButtonTemplate}" />
+        <Setter Property="Template" Value="{DynamicResource StandardButtonTemplate}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Opacity" Value="0.92" />
@@ -189,8 +186,9 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderSecondaryBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="helpers:ButtonHelper.CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
         <Setter Property="Padding" Value="10,0" />
-        <Setter Property="Template" Value="{StaticResource StandardButtonTemplate}" />
+        <Setter Property="Template" Value="{DynamicResource StandardButtonTemplate}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource HoverBackgroundDefaultBtnBrush}" />
@@ -284,7 +282,7 @@
     <Style TargetType="Button" x:Key="UploadDropZoneStyle">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
-        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="AllowDrop" Value="True" />
@@ -362,7 +360,7 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Padding" Value="12,0" />
-        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Template">
             <Setter.Value>

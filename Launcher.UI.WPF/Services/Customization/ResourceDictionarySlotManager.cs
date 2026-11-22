@@ -14,8 +14,14 @@ public sealed class ResourceDictionarySlotManager
         $"pack://application:,,,/{typeof(App).Assembly.GetName().Name};component/Resources/Styles/Brushes.xaml",
         UriKind.Absolute);
 
+    private static readonly Uri EffectsDictionaryUri = new(
+        $"pack://application:,,,/{typeof(App).Assembly.GetName().Name};component/Resources/Styles/Effects.xaml",
+        UriKind.Absolute);
+
     private ResourceDictionary? _themeSlot;
+    private ResourceDictionary? _typographyAliasSlot;
     private ResourceDictionary? _brushesSlot;
+    private ResourceDictionary? _effectsSlot;
     private ResourceDictionary? _themeIconsSlot;
     private ResourceDictionary? _iconPackSlot;
 
@@ -34,30 +40,37 @@ public sealed class ResourceDictionarySlotManager
             var dicts = Application.Current.Resources.MergedDictionaries;
 
             var prevTheme = _themeSlot;
+            var prevTypographyAlias = _typographyAliasSlot;
             var prevBrushes = _brushesSlot ?? dicts.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Brushes.xaml", StringComparison.OrdinalIgnoreCase));
+            var prevEffects = _effectsSlot ?? dicts.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Effects.xaml", StringComparison.OrdinalIgnoreCase));
             var prevThemeIcons = _themeIconsSlot;
             var prevIconPack = _iconPackSlot;
 
             // Temporarily detach active theme slots so incoming BasedOn="{StaticResource ...}" never chains onto the previous theme.
             RemoveIfPresent(dicts, prevIconPack);
             RemoveIfPresent(dicts, prevThemeIcons);
+            RemoveIfPresent(dicts, prevEffects);
             RemoveIfPresent(dicts, prevBrushes);
+            RemoveIfPresent(dicts, prevTypographyAlias);
             RemoveIfPresent(dicts, prevTheme);
 
-            // Re-attach baseline brushes while loading in case a StaticResource references a brush.
+            // Re-attach baseline brushes & effects while loading in case a StaticResource references them.
             var baselineBrushes = new ResourceDictionary { Source = BrushesDictionaryUri };
+            var baselineEffects = new ResourceDictionary { Source = EffectsDictionaryUri };
             dicts.Add(baselineBrushes);
+            dicts.Add(baselineEffects);
 
             try
             {
                 var result = loadAction();
                 var (shouldApply, newThemeDict, newThemeIconsDict) = extractDictionaries(result);
 
+                dicts.Remove(baselineEffects);
                 dicts.Remove(baselineBrushes);
 
                 if (!shouldApply)
                 {
-                    RestorePreviousSlots(dicts, prevTheme, prevBrushes, prevThemeIcons, prevIconPack);
+                    RestorePreviousSlots(dicts, prevTheme, prevTypographyAlias, prevBrushes, prevEffects, prevThemeIcons, prevIconPack);
                     return result;
                 }
 
@@ -66,8 +79,9 @@ public sealed class ResourceDictionarySlotManager
             }
             catch
             {
+                RemoveIfPresent(dicts, baselineEffects);
                 RemoveIfPresent(dicts, baselineBrushes);
-                RestorePreviousSlots(dicts, prevTheme, prevBrushes, prevThemeIcons, prevIconPack);
+                RestorePreviousSlots(dicts, prevTheme, prevTypographyAlias, prevBrushes, prevEffects, prevThemeIcons, prevIconPack);
                 throw;
             }
         });
@@ -123,6 +137,42 @@ public sealed class ResourceDictionarySlotManager
         }
         _themeSlot = newThemeDict;
 
+        // Backwards compatibility aliases for legacy themes:
+        // 1. GlobalFont -> BodyFontFamily / HeadingFontFamily
+        // 2. OverlayBackgroundPrimary -> SurfacePopup (for ContextMenu when theme omits SurfacePopup)
+        ResourceDictionary? compatAlias = null;
+        if (newThemeDict != null)
+        {
+            if (newThemeDict.Contains("GlobalFont"))
+            {
+                var globalFont = newThemeDict["GlobalFont"];
+                if (!newThemeDict.Contains("BodyFontFamily"))
+                {
+                    compatAlias ??= new ResourceDictionary();
+                    compatAlias["BodyFontFamily"] = globalFont;
+                }
+                if (!newThemeDict.Contains("HeadingFontFamily"))
+                {
+                    compatAlias ??= new ResourceDictionary();
+                    compatAlias["HeadingFontFamily"] = globalFont;
+                }
+            }
+
+            if (newThemeDict.Contains("OverlayBackgroundPrimary") &&
+                !newThemeDict.Contains("SurfacePopup") &&
+                !newThemeDict.Contains("SurfacePopupBrush"))
+            {
+                compatAlias ??= new ResourceDictionary();
+                compatAlias["SurfacePopup"] = newThemeDict["OverlayBackgroundPrimary"];
+            }
+
+            if (compatAlias != null)
+            {
+                dicts.Add(compatAlias);
+            }
+        }
+        _typographyAliasSlot = compatAlias;
+
         // Instantiate Brushes.xaml so overridden <Color> tokens update their SolidColorBrush,
         // while preserving any explicit *Brush (e.g. LinearGradientBrush) defined in Theme.xaml.
         var brushes = new ResourceDictionary { Source = BrushesDictionaryUri };
@@ -137,6 +187,21 @@ public sealed class ResourceDictionarySlotManager
 
         dicts.Add(brushes);
         _brushesSlot = brushes;
+
+        // Instantiate Effects.xaml so overridden DefaultShadow* tokens update drop shadows,
+        // while preserving any explicit *Effect defined in Theme.xaml.
+        var effects = new ResourceDictionary { Source = EffectsDictionaryUri };
+        if (newThemeDict != null)
+        {
+            foreach (var key in newThemeDict.Keys)
+            {
+                if (effects.Contains(key))
+                    effects.Remove(key);
+            }
+        }
+
+        dicts.Add(effects);
+        _effectsSlot = effects;
 
         if (newThemeIconsDict != null)
         {
@@ -154,17 +219,23 @@ public sealed class ResourceDictionarySlotManager
     private void RestorePreviousSlots(
         ICollection<ResourceDictionary> dicts,
         ResourceDictionary? prevTheme,
+        ResourceDictionary? prevTypographyAlias,
         ResourceDictionary? prevBrushes,
+        ResourceDictionary? prevEffects,
         ResourceDictionary? prevThemeIcons,
         ResourceDictionary? prevIconPack)
     {
         if (prevTheme != null) dicts.Add(prevTheme);
+        if (prevTypographyAlias != null) dicts.Add(prevTypographyAlias);
         if (prevBrushes != null) dicts.Add(prevBrushes);
+        if (prevEffects != null) dicts.Add(prevEffects);
         if (prevThemeIcons != null) dicts.Add(prevThemeIcons);
         if (prevIconPack != null) dicts.Add(prevIconPack);
 
         _themeSlot = prevTheme;
+        _typographyAliasSlot = prevTypographyAlias;
         _brushesSlot = prevBrushes;
+        _effectsSlot = prevEffects;
         _themeIconsSlot = prevThemeIcons;
         _iconPackSlot = prevIconPack;
     }

@@ -11,6 +11,7 @@
     <!--  ====================================================================  -->
 
     <Style TargetType="TextBlock" x:Key="LoginView.Title.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
@@ -87,7 +88,7 @@
         TargetType="Button"
         x:Key="LoginView.AddAccountButton.Style">
         <Setter Property="Height" Value="30" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style TargetType="TextBlock" x:Key="LoginView.AccountTypeLabel.Style">
@@ -117,7 +118,7 @@
         <Setter Property="Height" Value="40" />
         <Setter Property="Margin" Value="0,10,0,0" />
         <Setter Property="helpers:ButtonHelper.BalanceText" Value="True" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
@@ -135,7 +136,7 @@
         <Setter Property="Height" Value="40" />
         <Setter Property="Margin" Value="0,5,0,0" />
         <Setter Property="helpers:ButtonHelper.BalanceText" Value="True" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style TargetType="Grid" x:Key="AccountCard.Container.Style">
@@ -196,7 +197,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Width" Value="25" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 
     <Style
