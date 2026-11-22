@@ -16,10 +16,6 @@
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UserControl.Resources>
-        <helpers:StringFormatConverter x:Key="StringFormatConverter" />
-        <helpers:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
-    </UserControl.Resources>
     <controls:OverlayCard
         CloseCommand="{Binding CloseSelfCommand}"
         Subtitle="{localization:Loc SettingsMenu_Subtitle}"
@@ -151,15 +147,13 @@
                                 Margin="0,5"
                                 Orientation="Vertical">
                                 <TextBlock Style="{DynamicResource SettingsView.FieldLabel.Style}">
-                                    <TextBlock Style="{DynamicResource SettingsView.FieldLabel.Style}">
-                                        <TextBlock.Text>
-                                            <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                                                <localization:Loc Key="SettingsMenu_Game_AllocatedMemoryLabel" />
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                                            <localization:Loc Key="SettingsMenu_Game_AllocatedMemoryLabel" />
 
-                                                <Binding ElementName="AllocatedMemory" Path="Value" />
-                                            </MultiBinding>
-                                        </TextBlock.Text>
-                                    </TextBlock>
+                                            <Binding ElementName="AllocatedMemory" Path="Value" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
                                 </TextBlock>
                                 <Slider
                                     IsSnapToTickEnabled="True"
@@ -181,34 +175,37 @@
                                     Style="{DynamicResource SettingsView.ToggleSwitch.Style}"
                                     x:Name="FullscreenModeCheckbox" />
                             </StackPanel>
-                            <StackPanel
+                            <Grid
                                 Grid.Row="2"
-                                Margin="0,5"
-                                Orientation="Vertical"
-                                Style="{DynamicResource SettingsView.ResolutionPanel.Style}"
+                                Style="{StaticResource AnimatedVisibilityStyle}"
                                 helpers:VisibilityHelper.IsVisible="{Binding Path=IsChecked, ElementName=FullscreenModeCheckbox, Converter={StaticResource EqualConverter}, ConverterParameter=False}">
-                                <TextBlock
-                                    Margin="0,0,0,5"
-                                    Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                    Text="{localization:Loc SettingsMenu_Game_WindowResolutionLabel}" />
-                                <ComboBox
-                                    ItemsSource="{Binding SettingsStore.AvailableResolutions}"
-                                    SelectedItem="{Binding SettingsStore.SelectedResolution}"
-                                    Style="{DynamicResource SettingsView.ComboBox.Style}">
+                                <StackPanel
+                                    Margin="0,5"
+                                    Orientation="Vertical"
+                                    Style="{DynamicResource SettingsView.ResolutionPanel.Style}">
+                                    <TextBlock
+                                        Margin="0,0,0,5"
+                                        Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                                        Text="{localization:Loc SettingsMenu_Game_WindowResolutionLabel}" />
+                                    <ComboBox
+                                        ItemsSource="{Binding SettingsStore.AvailableResolutions}"
+                                        SelectedItem="{Binding SettingsStore.SelectedResolution}"
+                                        Style="{DynamicResource SettingsView.ComboBox.Style}">
 
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding}" x:Name="ResolutionText" />
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" x:Name="ResolutionText" />
 
-                                            <DataTemplate.Triggers>
-                                                <DataTrigger Binding="{Binding}" Value="Auto">
-                                                    <Setter Property="Text" TargetName="ResolutionText" Value="{localization:Loc SettingsMenu_Game_Resolution_Auto}" />
-                                                </DataTrigger>
-                                            </DataTemplate.Triggers>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding}" Value="Auto">
+                                                        <Setter Property="Text" TargetName="ResolutionText" Value="{localization:Loc SettingsMenu_Game_Resolution_Auto}" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
                             <StackPanel Grid.Row="3" Orientation="Vertical">
                                 <CheckBox
                                     Content="{localization:Loc SettingsMenu_Game_EnableBackups}"
@@ -216,59 +213,62 @@
                                     Style="{DynamicResource SettingsView.ToggleSwitch.Style}"
                                     x:Name="EnableBackupsCheckbox" />
 
-                                <StackPanel
-                                    Orientation="Vertical"
-                                    Style="{DynamicResource SettingsView.BackupPanel.Style}"
+                                <Grid
+                                    Style="{StaticResource AnimatedVisibilityStyle}"
                                     helpers:VisibilityHelper.IsVisible="{Binding IsChecked, ElementName=EnableBackupsCheckbox}">
-                                    <Expander
-                                        Header="{localization:Loc SettingsMenu_Game_BackupSettingsLabel}"
-                                        Style="{DynamicResource SettingsView.BackupExpander.Style}">
-                                        <Border Padding="0,10">
-                                            <StackPanel>
-                                                <TextBlock
-                                                    Margin="0,0,0,6"
-                                                    Style="{DynamicResource SettingsView.BackupLabel.Style}"
-                                                    Text="{localization:Loc SettingsMenu_Game_BackupFreqLabel}" />
-                                                <ComboBox
-                                                    ItemsSource="{Binding SettingsStore.BackupFrequencyValues}"
-                                                    SelectedItem="{Binding SettingsStore.SelectedBackupFrequency}"
-                                                    Style="{DynamicResource SettingsView.ComboBox.Style}">
-                                                    <ComboBox.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <TextBlock x:Name="FreqText" />
-                                                            <DataTemplate.Triggers>
-                                                                <DataTrigger Binding="{Binding}" Value="Daily">
-                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Daily}" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding}" Value="Weekly">
-                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Weekly}" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding}" Value="Biweekly">
-                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Biweekly}" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding}" Value="Monthly">
-                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Monthly}" />
-                                                                </DataTrigger>
-                                                            </DataTemplate.Triggers>
-                                                        </DataTemplate>
-                                                    </ComboBox.ItemTemplate>
-                                                </ComboBox>
-                                                <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                                    <StackPanel
+                                        Orientation="Vertical"
+                                        Style="{DynamicResource SettingsView.BackupPanel.Style}">
+                                        <Expander
+                                            Header="{localization:Loc SettingsMenu_Game_BackupSettingsLabel}"
+                                            Style="{DynamicResource SettingsView.BackupExpander.Style}">
+                                            <Border Padding="0,10">
+                                                <StackPanel>
                                                     <TextBlock
-                                                        Margin="0,0,10,0"
+                                                        Margin="0,0,0,6"
                                                         Style="{DynamicResource SettingsView.BackupLabel.Style}"
-                                                        Text="{localization:Loc SettingsMenu_Game_BackupsLimitLabel}"
-                                                        VerticalAlignment="Center" />
-                                                    <TextBox
-                                                        MaxLength="1"
-                                                        Style="{DynamicResource SettingsView.BackupCountInput.Style}"
-                                                        Text="{Binding SettingsStore.MaxBackupCount}"
-                                                        behaviors:NumericTextBoxBehavior.IsEnabled="True" />
+                                                        Text="{localization:Loc SettingsMenu_Game_BackupFreqLabel}" />
+                                                    <ComboBox
+                                                        ItemsSource="{Binding SettingsStore.BackupFrequencyValues}"
+                                                        SelectedItem="{Binding SettingsStore.SelectedBackupFrequency}"
+                                                        Style="{DynamicResource SettingsView.ComboBox.Style}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock x:Name="FreqText" />
+                                                                <DataTemplate.Triggers>
+                                                                    <DataTrigger Binding="{Binding}" Value="Daily">
+                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Daily}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding}" Value="Weekly">
+                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Weekly}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding}" Value="Biweekly">
+                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Biweekly}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding}" Value="Monthly">
+                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Monthly}" />
+                                                                    </DataTrigger>
+                                                                </DataTemplate.Triggers>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                                                        <TextBlock
+                                                            Margin="0,0,10,0"
+                                                            Style="{DynamicResource SettingsView.BackupLabel.Style}"
+                                                            Text="{localization:Loc SettingsMenu_Game_BackupsLimitLabel}"
+                                                            VerticalAlignment="Center" />
+                                                        <TextBox
+                                                            MaxLength="1"
+                                                            Style="{DynamicResource SettingsView.BackupCountInput.Style}"
+                                                            Text="{Binding SettingsStore.MaxBackupCount}"
+                                                            behaviors:NumericTextBoxBehavior.IsEnabled="True" />
+                                                    </StackPanel>
                                                 </StackPanel>
-                                            </StackPanel>
-                                        </Border>
-                                    </Expander>
-                                </StackPanel>
+                                            </Border>
+                                        </Expander>
+                                    </StackPanel>
+                                </Grid>
                             </StackPanel>
                             <StackPanel Grid.Row="4">
                                 <TextBlock
@@ -284,42 +284,6 @@
                                     behaviors:JvmArgumentsValidationBehavior.IsEnabled="True"
                                     behaviors:JvmArgumentsValidationBehavior.IsValid="{Binding IsJvmArgumentsValid}"
                                     behaviors:JvmArgumentsValidationBehavior.ValidateCommand="{Binding ValidateJvmArgumentsCommand}" />
-                            </StackPanel>
-                            <StackPanel
-                                Background="Transparent"
-                                Grid.Row="5"
-                                Orientation="Vertical"
-                                Visibility="Collapsed"
-                                x:Name="MinecraftRootDirectoryPanel">
-                                <TextBlock
-                                    Margin="0,4"
-                                    Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                    Text="{localization:Loc SettingsMenu_Game_MinecraftRootDirectoryLabel}" />
-                                <TextBlock
-                                    FontSize="12"
-                                    Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                                    Margin="0,0,0,4"
-                                    Text="Binding C:/current/minecraft/root/directory/.path"
-                                    x:Name="CurrentMinecraftRootDirectory" />
-                                <Button
-                                    Content="{localization:Loc SettingsMenu_Game_MoveMinecraftFolderButton}"
-                                    Style="{DynamicResource SettingsView.ActionButton.Style}"
-                                    Tag="{DynamicResource Icon.Folder}" />
-                                <StackPanel Style="{DynamicResource SettingsView.AlertPanel.Style}" helpers:VisibilityHelper.IsVisible="{Binding IsMouseOver, ElementName=MinecraftRootDirectoryPanel}">
-                                    <Border Style="{DynamicResource SettingsView.AlertBanner.Style}">
-                                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                            <Viewbox
-                                                Height="18"
-                                                VerticalAlignment="Center"
-                                                Width="18">
-                                                <Path Style="{DynamicResource SettingsView.AlertIcon.Style}" />
-                                            </Viewbox>
-                                            <TextBlock
-                                                Style="{DynamicResource SettingsView.AlertText.Style}"
-                                                Text="{localization:Loc SettingsMenu_Game_MinecraftRootDirectoryAlert}" />
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
                             </StackPanel>
                         </Grid>
                     </ScrollViewer>
@@ -387,7 +351,7 @@
                                 Style="{DynamicResource SettingsView.FieldLabel.Style}"
                                 Text="{localization:Loc SettingsMenu_Theme_SelectThemeLabel}" />
                             <ScrollViewer Style="{DynamicResource SettingsView.HorizontalScrollViewer.Style}" helpers:ScrollViewerHelper.EnableHorizontalScrolling="True">
-                                <ItemsControl ItemsSource="{Binding SettingsStore.AvailableThemes}">
+                                <ItemsControl ItemsSource="{Binding AvailableThemes}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <StackPanel Orientation="Horizontal" />
@@ -396,21 +360,13 @@
 
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <components:ThemePreviewCard
-                                                CurrentThemePathVm="{Binding DataContext.SettingsStore.CurrentThemePath, ElementName=SettingsRoot}"
-                                                Margin="0,0,15,0"
-                                                Theme="{Binding}"
-                                                ThemeAuthor="{Binding Author}"
-                                                ThemeName="{Binding Name}"
-                                                ZipPathSource="{Binding ZipPath}">
-
+                                            <components:ThemePreviewCard Margin="0,0,15,0">
                                                 <components:ThemePreviewCard.InputBindings>
                                                     <MouseBinding
                                                         Command="{Binding DataContext.SelectThemeCommand, ElementName=SettingsRoot}"
                                                         CommandParameter="{Binding}"
                                                         MouseAction="LeftClick" />
                                                 </components:ThemePreviewCard.InputBindings>
-
                                             </components:ThemePreviewCard>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -449,18 +405,13 @@
 
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <components:IconPackPreviewCard
-                                                CurrentIconPackPathVm="{Binding DataContext.SettingsStore.CurrentIconPackPath, ElementName=SettingsRoot}"
-                                                IconPack="{Binding}"
-                                                Margin="0,0,15,0">
-
+                                            <components:IconPackPreviewCard Margin="0,0,15,0">
                                                 <components:IconPackPreviewCard.InputBindings>
                                                     <MouseBinding
                                                         Command="{Binding DataContext.SelectIconPackCommand, ElementName=SettingsRoot}"
                                                         CommandParameter="{Binding}"
                                                         MouseAction="LeftClick" />
                                                 </components:IconPackPreviewCard.InputBindings>
-
                                             </components:IconPackPreviewCard>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -515,7 +466,41 @@
                         Grid.Row="1"
                         Margin="0,5"
                         Orientation="Vertical">
-                        <TextBlock Style="{DynamicResource SettingsView.UpdateStatusText.Style}" />
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <TextBlock Style="{DynamicResource SettingsView.UpdateStatusText.Style}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                                        <localization:Loc Key="SettingsMenu_About_UpdateAvailableLabel" />
+                                        <Binding Path="AppStore.UpdateCheckResult.Value.TargetRelease.Version" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </Grid>
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <TextBlock
+                                Style="{DynamicResource SettingsView.UpdateStatusText.Style}"
+                                Text="{localization:Loc Key=SettingsMenu_About_UpdateNotAvailableLabel}" />
+                        </Grid>
                         <Button
                             Command="{Binding AppStore.CheckForUpdatesCommand}"
                             Content="{localization:Loc SettingsMenu_About_CheckForUpdatesButton}"

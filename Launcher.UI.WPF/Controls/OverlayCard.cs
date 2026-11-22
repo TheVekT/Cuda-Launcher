@@ -10,6 +10,13 @@ namespace Launcher.UI.WPF.Controls;
 /// </summary>
 public class OverlayCard : ContentControl
 {
+    static OverlayCard()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(OverlayCard),
+            new FrameworkPropertyMetadata(typeof(OverlayCard)));
+    }
+
     public static readonly DependencyProperty TitleProperty =
         DependencyProperty.Register(
             nameof(Title),

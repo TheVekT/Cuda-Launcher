@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using Launcher.Desktop.Customization.Models;
+using FluentResults;
 using Launcher.Desktop.Localization.Abstractions;
 using Launcher.Desktop.Localization.Models;
 using Launcher.Engine.Config.Abstractions;
@@ -137,17 +137,17 @@ public class JsonLocalizationProvider : ILocalizationProvider
         return new Dictionary<string, string>();
     }
 
-    public Task<ImportResult> ImportLanguageAsync(string filePath)
+    public async Task<Result> ImportLanguageAsync(string filePath)
     {
         if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
-            return Task.FromResult(ImportResult.Fail("Selected file does not exist."));
+            return Result.Fail("Selected file does not exist.");
 
         if (!Path.GetExtension(filePath).Equals(".json", StringComparison.OrdinalIgnoreCase))
-            return Task.FromResult(ImportResult.Fail("Localization file must be a .json file."));
+            return Result.Fail("Localization file must be a .json file.");
 
         try
         {
-            var json = File.ReadAllText(filePath, Encoding.UTF8);
+            var json = await File.ReadAllTextAsync(filePath, Encoding.UTF8).ConfigureAwait(false);
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var langData = JsonSerializer.Deserialize<LanguageFile>(json, options);
 
@@ -155,17 +155,17 @@ public class JsonLocalizationProvider : ILocalizationProvider
                 !langData.Meta.TryGetValue("Name", out var name) || string.IsNullOrWhiteSpace(name) ||
                 !langData.Meta.TryGetValue("Code", out var code) || string.IsNullOrWhiteSpace(code))
             {
-                return Task.FromResult(ImportResult.Fail("Localization file is missing required Meta.Name or Meta.Code fields."));
+                return Result.Fail("Localization file is missing required Meta.Name or Meta.Code fields.");
             }
 
             if (langData.Translations == null || langData.Translations.Count == 0)
             {
-                return Task.FromResult(ImportResult.Fail("Localization file does not contain any translations."));
+                return Result.Fail("Localization file does not contain any translations.");
             }
 
             if (code.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || code.Contains("..", StringComparison.Ordinal))
             {
-                return Task.FromResult(ImportResult.Fail("Localization Meta.Code contains invalid characters."));
+                return Result.Fail("Localization Meta.Code contains invalid characters.");
             }
 
             if (!Directory.Exists(_languagesRoot))
@@ -174,16 +174,16 @@ public class JsonLocalizationProvider : ILocalizationProvider
             var destPath = Path.Combine(_languagesRoot, $"{code}.json");
             File.Copy(filePath, destPath, overwrite: true);
 
-            return Task.FromResult(ImportResult.Success);
+            return Result.Ok();
         }
         catch (JsonException ex)
         {
-            return Task.FromResult(ImportResult.Fail($"Invalid JSON format: {ex.Message}"));
+            return Result.Fail($"Invalid JSON format: {ex.Message}");
         }
         catch (Exception ex)
         {
             Debug.WriteLine("Error occurred while importing language file: " + filePath);
-            return Task.FromResult(ImportResult.Fail(ex.Message));
+            return Result.Fail(ex.Message);
         }
     }
 }

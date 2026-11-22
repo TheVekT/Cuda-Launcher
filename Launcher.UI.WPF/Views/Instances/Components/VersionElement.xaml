@@ -52,18 +52,51 @@
                         </TextBlock>
                     </StackPanel>
                 </Grid>
-                <StackPanel Grid.Column="2" Style="{DynamicResource VersionElement.ActionsPanel.Style}">
-                    <Button
-                        Command="{Binding Path=(helpers:VersionElementHelper.OpenSettingsCommand), RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        CommandParameter="{Binding Path=(helpers:VersionElementHelper.Instance), RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        Style="{DynamicResource VersionElement.SettingsButton.Style}"
-                        x:Name="SettingsBtn" />
-                    <Button
-                        Command="{Binding Path=(helpers:VersionElementHelper.DeleteCommand), RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        CommandParameter="{Binding Path=(helpers:VersionElementHelper.Instance), RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        Style="{DynamicResource VersionElement.DeleteButton.Style}"
-                        x:Name="DeleteBtn" />
-                </StackPanel>
+                <Grid Grid.Column="2">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Opacity" Value="0" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation
+                                                    Duration="0:0:0.2"
+                                                    Storyboard.TargetProperty="Opacity"
+                                                    To="1" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation
+                                                    Duration="0:0:0.2"
+                                                    Storyboard.TargetProperty="Opacity"
+                                                    To="0" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <StackPanel Style="{DynamicResource VersionElement.ActionsPanel.Style}">
+                        <Button
+                            Command="{Binding Path=(helpers:VersionElementHelper.OpenSettingsCommand), RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding Path=(helpers:VersionElementHelper.Instance), RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Style="{DynamicResource VersionElement.SettingsButton.Style}"
+                            Tag="{DynamicResource Icon.Settings}"
+                            x:Name="SettingsBtn" />
+                        <Button
+                            Command="{Binding Path=(helpers:VersionElementHelper.DeleteCommand), RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding Path=(helpers:VersionElementHelper.Instance), RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Style="{DynamicResource VersionElement.DeleteButton.Style}"
+                            Tag="{DynamicResource Icon.Trash}"
+                            x:Name="DeleteBtn" />
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

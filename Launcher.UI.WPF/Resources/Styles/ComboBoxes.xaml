@@ -63,13 +63,13 @@
                 x:Name="PART_Popup">
 
                 <Border
-                    Background="{TemplateBinding Background}"
+                    Background="{DynamicResource SurfacePopupBrush}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{DynamicResource DefaultCorner}"
                     MinWidth="{Binding ActualWidth, ElementName=MainBorder}"
                     x:Name="PopupBorder">
-                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Hidden">
+                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
                     </ScrollViewer>
                 </Border>
@@ -104,6 +104,32 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
+    <!--  Shared ComboBoxItem ControlTemplate  -->
+    <ControlTemplate TargetType="ComboBoxItem" x:Key="StandardComboBoxItemTemplate">
+        <Border
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{DynamicResource DefaultCorner}"
+            Padding="{TemplateBinding Padding}"
+            x:Name="PART_Border">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+        </Border>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" TargetName="PART_Border" Value="{DynamicResource HoverBackgroundDefaultBtnBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" TargetName="PART_Border" Value="{DynamicResource BackgroundAccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.6" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
     <!--  Default ComboBox Style  -->
     <Style TargetType="ComboBox" x:Key="DefaultComboBox">
         <Setter Property="Background" Value="{DynamicResource BackgroundSurfaceBrush}" />
@@ -126,10 +152,18 @@
 
     <!--  Version comboBox style  -->
     <Style
-        BasedOn="{StaticResource DefaultComboBox}"
+        BasedOn="{StaticResource OverlayComboBox}"
         TargetType="ComboBox"
-        x:Key="LoaderComboBox">
-        <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
+        x:Key="LoaderComboBox" />
+
+    <!--  Default ComboBoxItem style  -->
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Template" Value="{StaticResource StandardComboBoxItemTemplate}" />
     </Style>
 
     <!--  ComboBoxItem style with image  -->
@@ -138,36 +172,8 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="Padding" Value="12,3" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
-
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ComboBoxItem">
-                    <Border
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{DynamicResource DefaultCorner}"
-                        Padding="{TemplateBinding Padding}"
-                        x:Name="PART_Border">
-
-                        <ContentPresenter VerticalAlignment="Center" x:Name="ContentPresenter" />
-                    </Border>
-
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" TargetName="PART_Border" Value="{DynamicResource HoverBackgroundDefaultBtnBrush}" />
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Background" TargetName="PART_Border" Value="{DynamicResource BackgroundAccentBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.6" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template" Value="{StaticResource StandardComboBoxItemTemplate}" />
     </Style>
 
     <!--  ComboBoxItem DataTemplate with image  -->
@@ -193,45 +199,6 @@
                 VerticalAlignment="Center" />
         </Grid>
     </DataTemplate>
-
-    <!--  Default ComboBoxItem style  -->
-    <Style TargetType="ComboBoxItem">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
-        <Setter Property="Padding" Value="12,8" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ComboBoxItem">
-                    <Border
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{DynamicResource DefaultCorner}"
-                        Padding="{TemplateBinding Padding}"
-                        x:Name="PART_Border">
-
-                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
-
-                    </Border>
-
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" TargetName="PART_Border" Value="{DynamicResource HoverBackgroundDefaultBtnBrush}" />
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Background" TargetName="PART_Border" Value="{DynamicResource BackgroundAccentBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ForegroundOnAccentBrush}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.6" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 
     <DataTemplate x:Key="InstanceDataTemplate">
         <Grid>

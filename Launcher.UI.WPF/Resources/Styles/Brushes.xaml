@@ -7,19 +7,22 @@
     <SolidColorBrush Color="{DynamicResource BackgroundTransparent}" x:Key="BackgroundTransparentBrush" />
     <SolidColorBrush Color="{DynamicResource BackgroundAccent}" x:Key="BackgroundAccentBrush" />
 
-    <!--  Overlays  -->
+    <!--  Overlays & Popups  -->
     <SolidColorBrush Color="{DynamicResource OverlayBackgroundPrimary}" x:Key="OverlayBackgroundPrimaryBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayBackgroundSurface}" x:Key="OverlayBackgroundSurfaceBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayBorderPrimary}" x:Key="OverlayBorderPrimaryBrush" />
     <SolidColorBrush Color="{DynamicResource OverlaySelection}" x:Key="OverlaySelectionBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayButtonBackground}" x:Key="OverlayButtonBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayHoverButtonBackground}" x:Key="OverlayHoverButtonBackgroundBrush" />
+    <SolidColorBrush Color="{DynamicResource SurfacePopup}" x:Key="SurfacePopupBrush" />
+    <SolidColorBrush Color="{DynamicResource ModalBackdropScrim}" x:Key="ModalBackdropScrimBrush" />
 
     <!--  Text & Content  -->
     <SolidColorBrush Color="{DynamicResource ForegroundPrimary}" x:Key="ForegroundPrimaryBrush" />
     <SolidColorBrush Color="{DynamicResource ForegroundSecondary}" x:Key="ForegroundSecondaryBrush" />
     <SolidColorBrush Color="{DynamicResource ForegroundPlaceholder}" x:Key="ForegroundPlaceholderBrush" />
     <SolidColorBrush Color="{DynamicResource ForegroundOnAccent}" x:Key="ForegroundOnAccentBrush" />
+    <SolidColorBrush Color="{DynamicResource BadgeIconForeground}" x:Key="BadgeIconForegroundBrush" />
 
     <!--  Borders  -->
     <SolidColorBrush Color="{DynamicResource BorderPrimary}" x:Key="BorderPrimaryBrush" />
@@ -43,6 +46,8 @@
     <SolidColorBrush Color="{DynamicResource DangerBackground}" x:Key="DangerBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource DangerBorder}" x:Key="DangerBorderBrush" />
     <SolidColorBrush Color="{DynamicResource DangerForeground}" x:Key="DangerForegroundBrush" />
+    <SolidColorBrush Color="{DynamicResource DangerButtonBackground}" x:Key="DangerButtonBackgroundBrush" />
+    <SolidColorBrush Color="{DynamicResource ForegroundOnDanger}" x:Key="ForegroundOnDangerBrush" />
     <SolidColorBrush Color="{DynamicResource SuccessBackground}" x:Key="SuccessBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource SuccessBorder}" x:Key="SuccessBorderBrush" />
     <SolidColorBrush Color="{DynamicResource SuccessForeground}" x:Key="SuccessForegroundBrush" />

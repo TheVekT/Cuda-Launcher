@@ -1,28 +1,36 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using FluentResults;
 using Launcher.Desktop.Customization.Abstractions;
+using Launcher.Desktop.Customization.Internal;
 using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Customization.Security;
 using Launcher.Engine.Config.Abstractions;
 
 namespace Launcher.Desktop.Customization;
 
-public class ThemeProvider : IThemeProvider
+public sealed partial class ThemeProvider : IThemeProvider
 {
+    private const string LogPrefix = nameof(ThemeProvider);
+
     private readonly ILauncherPathsService _pathsService;
     private readonly IXamlSecurityValidator _xamlValidator;
     private readonly string _themesRoot;
     private readonly string _cacheRoot;
-    private readonly string[] _defaultThemeFiles = ["default-dark.zip", "default-light.zip"];
+    private readonly string[] _defaultThemeFiles = [IconPackConstants.DefaultDarkThemeFile, "default-light.zip"];
     private readonly ConcurrentDictionary<string, XamlValidationResult> _validationCache = new(StringComparer.Ordinal);
-    private List<ThemeModel> _cachedThemes = [];
+    private volatile IReadOnlyList<ThemePackage> _cachedThemes = [];
+
+    [GeneratedRegex(@"(^|[\s,'""])(?:\.[\\/]|[\\/])?Fonts[\\/]", RegexOptions.IgnoreCase)]
+    private static partial Regex FontsRelativeRegex();
+
+    [GeneratedRegex(@"(^|[\s,'""])(?:\.[\\/]|[\\/])?Images[\\/]", RegexOptions.IgnoreCase)]
+    private static partial Regex ImagesRelativeRegex();
 
     public ThemeProvider(ILauncherPathsService pathsService, IXamlSecurityValidator xamlValidator)
     {
@@ -35,284 +43,287 @@ public class ThemeProvider : IThemeProvider
         Directory.CreateDirectory(_cacheRoot);
     }
 
-    public List<ThemeModel> GetAllThemes()
+    public async Task<IReadOnlyList<ThemePackage>> GetAllThemesAsync(CancellationToken ct = default)
     {
-        var list = new List<ThemeModel>();
         if (!Directory.Exists(_themesRoot))
         {
-            return list;
+            _cachedThemes = [];
+            return _cachedThemes;
         }
 
         Directory.CreateDirectory(_cacheRoot);
 
         var zipFiles = Directory.GetFiles(_themesRoot, "*.zip");
+        var list = new List<ThemePackage>(zipFiles.Length);
         var activeThemeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var zipPath in zipFiles)
         {
+            ct.ThrowIfCancellationRequested();
             try
             {
-                var model = ExtractAndProcessTheme(zipPath);
-                if (model != null)
+                var package = await ProcessThemeArchiveAsync(zipPath, ct).ConfigureAwait(false);
+                if (package != null)
                 {
-                    list.Add(model);
-                    activeThemeIds.Add(Path.GetFileNameWithoutExtension(zipPath));
+                    list.Add(package);
+                    activeThemeIds.Add(package.Metadata.Id);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                Debug.WriteLine($"[ThemeProvider] Error loading theme from '{zipPath}': {ex.Message}");
+                Debug.WriteLine($"[{LogPrefix}] Error loading theme from '{zipPath}': {ex.Message}");
             }
         }
 
-        // Granular cleanup of orphaned caches for deleted themes (non-blocking for in-use files)
-        CleanupOrphanedThemeCaches(activeThemeIds);
+        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeThemeIds, LogPrefix);
 
         var sortedThemes = list.OrderBy(t =>
             {
-                var fName = Path.GetFileName(t.ZipPath);
-                int index = Array.IndexOf(_defaultThemeFiles, fName);
+                int index = Array.IndexOf(_defaultThemeFiles, t.FileName);
                 return index >= 0 ? index : int.MaxValue;
             })
-            .ThenBy(t => t.Name)
+            .ThenBy(t => t.Metadata.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         _cachedThemes = sortedThemes;
         return sortedThemes;
     }
 
-    public ThemeModel? GetThemeByFileName(string fileName)
+    public async Task<ThemePackage?> ResolveThemeAsync(string fileNameOrPath, CancellationToken ct = default)
     {
-        return _cachedThemes.FirstOrDefault(t => t.ZipPath.Equals(fileName, StringComparison.OrdinalIgnoreCase));
-    }
+        if (string.IsNullOrWhiteSpace(fileNameOrPath))
+            return null;
 
-    public Task<ImportResult> ImportThemeAsync(string themeFilePath)
-    {
-        if (string.IsNullOrEmpty(themeFilePath) || !File.Exists(themeFilePath))
-            return Task.FromResult(ImportResult.Fail("Selected file does not exist."));
-
-        if (!Path.GetExtension(themeFilePath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
-            return Task.FromResult(ImportResult.Fail("Theme archive must be a .zip file."));
-
-        try
-        {
-            using var archive = ZipFile.OpenRead(themeFilePath);
-
-            var themeEntry = archive.Entries.FirstOrDefault(e =>
-                e.FullName.Replace('\\', '/').Equals("theme.xaml", StringComparison.OrdinalIgnoreCase) ||
-                e.FullName.Replace('\\', '/').EndsWith("/theme.xaml", StringComparison.OrdinalIgnoreCase));
-
-            if (themeEntry == null)
-                return Task.FromResult(ImportResult.Fail("Theme.xaml was not found in the archive."));
-
-            string themeContent;
-            using (var reader = new StreamReader(themeEntry.Open(), Encoding.UTF8))
-            {
-                themeContent = reader.ReadToEnd();
-            }
-
-            var themeValidation = _xamlValidator.Validate(themeContent);
-            if (!themeValidation.IsValid)
-                return Task.FromResult(ImportResult.Fail(themeValidation.Error ?? "Theme.xaml failed security validation."));
-
-            var iconsEntry = archive.Entries.FirstOrDefault(e =>
-                e.FullName.Replace('\\', '/').Equals("icons.xaml", StringComparison.OrdinalIgnoreCase) ||
-                e.FullName.Replace('\\', '/').EndsWith("/icons.xaml", StringComparison.OrdinalIgnoreCase));
-
-            if (iconsEntry != null)
-            {
-                using var iconsReader = new StreamReader(iconsEntry.Open(), Encoding.UTF8);
-                var iconsValidation = _xamlValidator.ValidateIconPack(iconsReader.ReadToEnd());
-                if (!iconsValidation.IsValid)
-                    return Task.FromResult(ImportResult.Fail(iconsValidation.Error ?? "Bundled Icons.xaml failed security validation."));
-            }
-
-            Directory.CreateDirectory(_themesRoot);
-            var destPath = Path.Combine(_themesRoot, Path.GetFileName(themeFilePath));
-            File.Copy(themeFilePath, destPath, overwrite: true);
-
-            return Task.FromResult(ImportResult.Success);
-        }
-        catch (InvalidDataException)
-        {
-            return Task.FromResult(ImportResult.Fail("File is not a valid ZIP archive."));
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(ImportResult.Fail(ex.Message));
-        }
-    }
-
-    public ThemeModel? ExtractAndProcessTheme(string themeFileNameOrZipPath)
-    {
-        string zipPath = File.Exists(themeFileNameOrZipPath)
-            ? themeFileNameOrZipPath
-            : Path.Combine(_themesRoot, themeFileNameOrZipPath);
+        string zipPath = File.Exists(fileNameOrPath)
+            ? fileNameOrPath
+            : Path.Combine(_themesRoot, fileNameOrPath);
 
         if (!File.Exists(zipPath))
-        {
             return null;
-        }
 
+        string fileName = Path.GetFileName(zipPath);
+        string currentHash = await PackageArchiveStore.ComputeFileSha256Async(zipPath, ct).ConfigureAwait(false);
+
+        var cached = _cachedThemes.FirstOrDefault(t =>
+            t.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase) &&
+            t.ContentHash.Equals(currentHash, StringComparison.Ordinal) &&
+            File.Exists(t.XamlPath));
+
+        if (cached != null)
+            return cached;
+
+        return await ProcessThemeArchiveAsync(zipPath, ct).ConfigureAwait(false);
+    }
+
+    public async Task<Result> ImportThemeAsync(string themeFilePath, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(themeFilePath) || !File.Exists(themeFilePath))
+            return Result.Fail("Selected file does not exist.");
+
+        if (!Path.GetExtension(themeFilePath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            return Result.Fail("Theme archive must be a .zip file.");
+
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                using var archive = ZipFile.OpenRead(themeFilePath);
+
+                var themeEntry = PackageArchiveStore.FindRootEntry(archive, "Theme.xaml");
+                if (themeEntry == null)
+                    return Result.Fail("Theme.xaml was not found at the root of the archive.");
+
+                string themeContent;
+                using (var reader = new StreamReader(themeEntry.Open(), Encoding.UTF8))
+                {
+                    themeContent = reader.ReadToEnd();
+                }
+
+                var themeValidation = _xamlValidator.Validate(themeContent);
+                if (!themeValidation.IsValid)
+                    return Result.Fail(themeValidation.Error ?? "Theme.xaml failed security validation.");
+
+                var iconsEntry = PackageArchiveStore.FindRootEntry(archive, "Icons.xaml");
+                if (iconsEntry != null)
+                {
+                    using var iconsReader = new StreamReader(iconsEntry.Open(), Encoding.UTF8);
+                    var iconsValidation = _xamlValidator.ValidateIconPack(iconsReader.ReadToEnd());
+                    if (!iconsValidation.IsValid)
+                        return Result.Fail(iconsValidation.Error ?? "Bundled Icons.xaml failed security validation.");
+                }
+
+                Directory.CreateDirectory(_themesRoot);
+                var destPath = Path.Combine(_themesRoot, Path.GetFileName(themeFilePath));
+                File.Copy(themeFilePath, destPath, overwrite: true);
+
+                return Result.Ok();
+            }
+            catch (InvalidDataException)
+            {
+                return Result.Fail("File is not a valid ZIP archive.");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Result.Fail(ex.Message);
+            }
+        }, ct).ConfigureAwait(false);
+    }
+
+    private async Task<ThemePackage?> ProcessThemeArchiveAsync(string zipPath, CancellationToken ct)
+    {
         string themeId = Path.GetFileNameWithoutExtension(zipPath);
-        string themeHash = ComputeFileSha256(zipPath);
+        string fileName = Path.GetFileName(zipPath);
+        string themeHash = await PackageArchiveStore.ComputeFileSha256Async(zipPath, ct).ConfigureAwait(false);
         string themeCacheDir = Path.Combine(_cacheRoot, themeId, themeHash);
         string themeXamlPath = Path.Combine(themeCacheDir, "Theme.xaml");
 
-        // If the cache for this exact version/hash is already unpacked and valid, skip re-extracting
         if (!Directory.Exists(themeCacheDir) || !File.Exists(themeXamlPath))
         {
             try
             {
-                ExtractZipArchiveSafely(zipPath, themeCacheDir);
+                await PackageArchiveStore.ExtractZipSafelyAsync(zipPath, themeCacheDir, LogPrefix, ct).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                Debug.WriteLine($"[ThemeProvider] Failed to safely extract theme '{zipPath}': {ex.Message}");
+                Debug.WriteLine($"[{LogPrefix}] Failed to extract theme '{zipPath}': {ex.Message}");
                 return null;
             }
 
             if (!File.Exists(themeXamlPath))
             {
-                Debug.WriteLine($"[ThemeProvider] Theme.xaml not found in extracted archive '{zipPath}'.");
-                return null;
+                Debug.WriteLine($"[{LogPrefix}] Theme.xaml not found at archive root '{zipPath}'.");
+                return new ThemePackage(
+                    new PackageMetadata(themeId, themeId, "Unknown", string.Empty, "1.0.0"),
+                    fileName,
+                    string.Empty,
+                    null,
+                    themeHash,
+                    XamlValidationResult.Fail("Theme.xaml was not found at the root of the archive."),
+                    ThemePreviewData.Empty);
             }
 
             try
             {
-                string xamlContent = File.ReadAllText(themeXamlPath);
-                var baseUri = new Uri(themeCacheDir + Path.DirectorySeparatorChar).AbsoluteUri;
-
-                xamlContent = Regex.Replace(xamlContent, @"([\""']?)[\\/]?Fonts[\\/]", $"$1{baseUri}Fonts/", RegexOptions.IgnoreCase);
-                xamlContent = Regex.Replace(xamlContent, @"([\""']?)[\\/]?Images[\\/]", $"$1{baseUri}Images/", RegexOptions.IgnoreCase);
-
-                File.WriteAllText(themeXamlPath, xamlContent);
+                string rawXaml = await File.ReadAllTextAsync(themeXamlPath, Encoding.UTF8, ct).ConfigureAwait(false);
+                string baseUri = new Uri(themeCacheDir + Path.DirectorySeparatorChar).AbsoluteUri;
+                string rewritten = RewriteRelativeAssetPaths(rawXaml, baseUri);
+                await File.WriteAllTextAsync(themeXamlPath, rewritten, Encoding.UTF8, ct).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                Debug.WriteLine($"[ThemeProvider] Failed to rewrite relative resource paths in Theme.xaml: {ex.Message}");
-                return null;
+                Debug.WriteLine($"[{LogPrefix}] Failed to rewrite relative asset paths in Theme.xaml: {ex.Message}");
             }
         }
 
-        // Clean up older cache versions of this specific theme (safe against locked in-memory files)
-        CleanupStaleThemeCaches(themeId, themeHash);
+        PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, themeId, themeHash, LogPrefix);
 
-        var manifestPath = Path.Combine(themeCacheDir, "manifest.json");
-        string name = themeId;
-        string author = "Unknown";
-        string description = string.Empty;
-        string version = "1.0.0";
+        var metadata = await PackageArchiveStore.ReadManifestAsync(themeCacheDir, themeId, LogPrefix, ct).ConfigureAwait(false);
+        string? bannerPath = FindBannerPath(themeCacheDir);
+        var (validation, preview) = await ValidateAndExtractPreviewAsync(themeXamlPath, ct).ConfigureAwait(false);
 
-        if (File.Exists(manifestPath))
+        return new ThemePackage(metadata, fileName, themeXamlPath, bannerPath, themeHash, validation, preview);
+    }
+
+    private async Task<(XamlValidationResult Validation, ThemePreviewData Preview)> ValidateAndExtractPreviewAsync(
+        string themeXamlPath,
+        CancellationToken ct)
+    {
+        try
         {
-            try
-            {
-                var json = File.ReadAllText(manifestPath, Encoding.UTF8);
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var manifest = JsonSerializer.Deserialize<ThemeModel>(json, options);
+            string xamlContent = await File.ReadAllTextAsync(themeXamlPath, Encoding.UTF8, ct).ConfigureAwait(false);
+            string contentHash = PackageArchiveStore.ComputeStringSha256(xamlContent);
 
-                if (manifest != null)
-                {
-                    if (!string.IsNullOrWhiteSpace(manifest.Name)) name = manifest.Name;
-                    if (!string.IsNullOrWhiteSpace(manifest.Author)) author = manifest.Author;
-                    if (!string.IsNullOrWhiteSpace(manifest.Description)) description = manifest.Description;
-                    if (!string.IsNullOrWhiteSpace(manifest.Version)) version = manifest.Version;
-                }
-            }
-            catch (Exception ex)
+            var validationResult = _validationCache.GetOrAdd(contentHash, _ => _xamlValidator.Validate(xamlContent));
+            if (!validationResult.IsValid)
             {
-                Debug.WriteLine($"[ThemeProvider] Error deserializing manifest for theme '{themeId}': {ex.Message}");
+                Debug.WriteLine($"[{LogPrefix}] Theme XAML rejected '{themeXamlPath}': {validationResult.Error}");
+                return (validationResult, ThemePreviewData.Empty);
+            }
+
+            var preview = ExtractPreviewMetadata(xamlContent);
+            return (validationResult, preview);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return (XamlValidationResult.Fail(ex.Message), ThemePreviewData.Empty);
+        }
+    }
+
+    private static string RewriteRelativeAssetPaths(string xamlContent, string baseUri)
+    {
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null
+        };
+
+        using var sr = new StringReader(xamlContent);
+        using var xr = XmlReader.Create(sr, settings);
+        var doc = XDocument.Load(xr, LoadOptions.PreserveWhitespace);
+
+        foreach (var element in doc.Descendants())
+        {
+            foreach (var attr in element.Attributes())
+            {
+                if (attr.IsNamespaceDeclaration) continue;
+                string updated = RewriteRelativeValue(attr.Value, baseUri);
+                if (!string.Equals(updated, attr.Value, StringComparison.Ordinal))
+                    attr.Value = updated;
+            }
+
+            foreach (var textNode in element.Nodes().OfType<XText>())
+            {
+                string updated = RewriteRelativeValue(textNode.Value, baseUri);
+                if (!string.Equals(updated, textNode.Value, StringComparison.Ordinal))
+                    textNode.Value = updated;
             }
         }
 
-        string? bannerPath = null;
+        return doc.ToString(SaveOptions.DisableFormatting);
+    }
+
+    private static string RewriteRelativeValue(string value, string baseUri)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Contains("://", StringComparison.Ordinal))
+            return value;
+
+        string result = FontsRelativeRegex().Replace(value, $"$1{baseUri}Fonts/");
+        result = ImagesRelativeRegex().Replace(result, $"$1{baseUri}Images/");
+        return result;
+    }
+
+    private static string? FindBannerPath(string themeCacheDir)
+    {
         var possibleDirs = new[] { themeCacheDir, Path.Combine(themeCacheDir, "Banner") };
 
         foreach (var dir in possibleDirs)
         {
-            if (Directory.Exists(dir))
-            {
-                var file = Directory.GetFiles(dir)
-                    .FirstOrDefault(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-                                         f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                                         f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase));
+            if (!Directory.Exists(dir)) continue;
 
-                if (file != null)
-                {
-                    bannerPath = file;
-                    break;
-                }
-            }
+            var file = Directory.GetFiles(dir)
+                .FirstOrDefault(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                                     f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                                     f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase));
+
+            if (file != null)
+                return file;
         }
 
-        // Validate Theme.xaml with SHA-256 content caching
-        var (isValid, validationError, previewFont, previewColors) = ValidateAndExtractPreview(themeXamlPath);
-
-        return new ThemeModel
-        {
-            ZipPath = Path.GetFileName(zipPath),
-            XamlPath = themeXamlPath,
-            Name = name,
-            Author = author,
-            Description = description,
-            Version = version,
-            BannerPath = bannerPath,
-            IsValid = isValid,
-            ValidationError = validationError,
-            PreviewFont = previewFont,
-            PreviewColors = previewColors
-        };
+        return null;
     }
 
-    private (bool IsValid, string? ValidationError, string? PreviewFont, Dictionary<string, string> PreviewColors)
-        ValidateAndExtractPreview(string themeXamlPath)
+    private static ThemePreviewData ExtractPreviewMetadata(string xamlContent)
     {
         var colors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string? font = null;
 
-        try
-        {
-            string xamlContent = File.ReadAllText(themeXamlPath, Encoding.UTF8);
-            string contentHash = ComputeStringSha256(xamlContent);
-
-            if (!_validationCache.TryGetValue(contentHash, out var validationResult) || !validationResult.IsValid)
-            {
-                validationResult = _xamlValidator.Validate(xamlContent);
-                _validationCache[contentHash] = validationResult;
-            }
-
-            if (!validationResult.IsValid)
-            {
-                Debug.WriteLine($"[ThemeProvider] Theme XAML rejected '{themeXamlPath}': {validationResult.Error}");
-                return (false, validationResult.Error, null, colors);
-            }
-
-            ExtractPreviewMetadata(xamlContent, out font, colors);
-            return (true, null, font, colors);
-        }
-        catch (Exception ex)
-        {
-            return (false, ex.Message, null, colors);
-        }
-    }
-
-    private static void ExtractPreviewMetadata(string xamlContent, out string? font, Dictionary<string, string> colors)
-    {
-        font = null;
-
-        var settings = new XmlReaderSettings
-        {
-            DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null,
-            IgnoreComments = true,
-            IgnoreWhitespace = true
-        };
-
+        var settings = XamlSecurityValidator.CreateSecureXmlReaderSettings();
         using var stringReader = new StringReader(xamlContent);
         using var reader = XmlReader.Create(stringReader, settings);
         var doc = XDocument.Load(reader);
-        if (doc.Root == null) return;
+        if (doc.Root == null)
+            return ThemePreviewData.Empty;
 
         XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
         foreach (var el in doc.Root.Elements())
@@ -333,120 +344,7 @@ public class ThemeProvider : IThemeProvider
                     font = val;
             }
         }
-    }
 
-    private static string ComputeStringSha256(string content)
-    {
-        var bytes = Encoding.UTF8.GetBytes(content);
-        var hashBytes = SHA256.HashData(bytes);
-        return Convert.ToHexString(hashBytes).ToLowerInvariant();
-    }
-
-    private static void ExtractZipArchiveSafely(string zipPath, string targetDir)
-    {
-        string fullTargetDir = Path.GetFullPath(targetDir);
-        string targetWithSeparator = fullTargetDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                                     + Path.DirectorySeparatorChar;
-
-        Directory.CreateDirectory(fullTargetDir);
-
-        using var archive = ZipFile.OpenRead(zipPath);
-        foreach (var entry in archive.Entries)
-        {
-            string destinationPath = Path.GetFullPath(Path.Combine(fullTargetDir, entry.FullName));
-
-            // Zip Slip protection: ensure entry destination resides strictly within targetWithSeparator
-            if (!destinationPath.StartsWith(targetWithSeparator, StringComparison.OrdinalIgnoreCase))
-            {
-                Debug.WriteLine($"[ThemeProvider] Security alert: Skipping Zip Slip entry: '{entry.FullName}'");
-                continue;
-            }
-
-            // Check if entry represents a directory
-            if (string.IsNullOrEmpty(entry.Name) || entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
-            {
-                Directory.CreateDirectory(destinationPath);
-                continue;
-            }
-
-            string? parentDir = Path.GetDirectoryName(destinationPath);
-            if (!string.IsNullOrEmpty(parentDir) && !Directory.Exists(parentDir))
-            {
-                Directory.CreateDirectory(parentDir);
-            }
-
-            entry.ExtractToFile(destinationPath, overwrite: true);
-        }
-    }
-
-    private static string ComputeFileSha256(string filePath)
-    {
-        using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var sha256 = SHA256.Create();
-        var hashBytes = sha256.ComputeHash(stream);
-        return Convert.ToHexString(hashBytes).ToLowerInvariant();
-    }
-
-    private void CleanupStaleThemeCaches(string themeId, string currentHash)
-    {
-        try
-        {
-            var themeFolder = Path.Combine(_cacheRoot, themeId);
-            if (!Directory.Exists(themeFolder))
-            {
-                return;
-            }
-
-            foreach (var subDir in Directory.GetDirectories(themeFolder))
-            {
-                var subDirName = Path.GetFileName(subDir);
-                if (!string.Equals(subDirName, currentHash, StringComparison.OrdinalIgnoreCase))
-                {
-                    try
-                    {
-                        Directory.Delete(subDir, recursive: true);
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        Debug.WriteLine($"[ThemeProvider] Could not delete locked stale cache '{subDir}': {ex.Message}");
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[ThemeProvider] Stale cache cleanup failed for '{themeId}': {ex.Message}");
-        }
-    }
-
-    private void CleanupOrphanedThemeCaches(HashSet<string> activeThemeIds)
-    {
-        try
-        {
-            if (!Directory.Exists(_cacheRoot))
-            {
-                return;
-            }
-
-            foreach (var dir in Directory.GetDirectories(_cacheRoot))
-            {
-                var id = Path.GetFileName(dir);
-                if (!activeThemeIds.Contains(id))
-                {
-                    try
-                    {
-                        Directory.Delete(dir, recursive: true);
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        Debug.WriteLine($"[ThemeProvider] Could not delete locked orphaned cache '{dir}': {ex.Message}");
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[ThemeProvider] Orphaned cache cleanup failed: {ex.Message}");
-        }
+        return new ThemePreviewData(font, colors);
     }
 }

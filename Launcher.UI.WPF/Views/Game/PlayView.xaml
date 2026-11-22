@@ -16,7 +16,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Grid>
-        <Button Style="{DynamicResource PlayView.EditBannerButton.Style}" />
+        <Button Style="{DynamicResource PlayView.EditBannerButton.Style}" Tag="{DynamicResource Icon.EditBanner}" />
         <Border Style="{DynamicResource PlayView.PlayContainer.Style}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <Border Padding="0">
@@ -58,21 +58,25 @@
 
                     </Grid>
                 </Border>
-                <Button
-                    Background="{DynamicResource PlayButtonBackgroundBrush}"
-                    BorderBrush="{DynamicResource PlayButtonBorderBrush}"
-                    BorderThickness="{DynamicResource PlayButtonBorderThickness}"
-                    Command="{Binding LaunchCommand}"
-                    FontSize="18"
-                    Foreground="{DynamicResource PlayButtonForegroundBrush}"
-                    Height="50"
-                    HorizontalAlignment="Center"
-                    Style="{DynamicResource PlayView.PlayButton.Style}"
-                    Width="200"
-                    helpers:ButtonHelper.BalanceText="True"
-                    helpers:ButtonHelper.CornerRadius="{DynamicResource PlayButtonCorner}"
-                    helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}"
-                    x:Name="PlayButton" />
+                <Grid HorizontalAlignment="Center">
+                    <Button
+                        Command="{Binding LaunchCommand}"
+                        Content="{localization:Loc Play_PlayButton}"
+                        Style="{DynamicResource PlayView.PlayButton.Style}"
+                        Tag="{DynamicResource Icon.Play}"
+                        Visibility="{Binding AppStore.IsGameRunning, Converter={StaticResource InverseBoolToVis}}"
+                        helpers:ButtonHelper.BalanceText="True"
+                        helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}"
+                        x:Name="PlayButton" />
+                    <Button
+                        Command="{Binding LaunchCommand}"
+                        Content="{localization:Loc Play_PlayButton_Close}"
+                        Style="{DynamicResource PlayView.PlayButton.Style}"
+                        Tag="{DynamicResource Icon.Close}"
+                        Visibility="{Binding AppStore.IsGameRunning, Converter={StaticResource BoolToVis}}"
+                        helpers:ButtonHelper.BalanceText="True"
+                        helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}" />
+                </Grid>
 
             </StackPanel>
         </Border>

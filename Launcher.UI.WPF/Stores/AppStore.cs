@@ -86,8 +86,7 @@ public partial class AppStore: ObservableObject, IRecipient<ThemeChangedMessage>
 
     public void Receive(ThemeChangedMessage message)
     {
-        var theme = _themeService.GetThemeByFileName(message.ThemeFileName);
-        ThemeBannerPath = theme?.BannerPath ?? string.Empty;
+        ThemeBannerPath = _themeService.CurrentTheme?.BannerPath ?? string.Empty;
     }
 
     //Getters and Setters

@@ -1,0 +1,150 @@
+# 03 — Complete Tokens Reference
+
+All base tokens are defined in `Launcher.UI.WPF/Resources/Styles/Theme.Default.xaml` and bound to brushes in `Brushes.xaml`.
+
+> [!IMPORTANT]
+> **Colors vs. Custom Brushes:**
+> - Overriding a `<Color x:Key="Foo">` automatically updates `<SolidColorBrush x:Key="FooBrush">`.
+> - Overriding a `*Brush` key directly in `Theme.xaml` (e.g., `<LinearGradientBrush x:Key="PlayButtonBackgroundBrush">`) is **preserved**—`ResourceDictionarySlotManager` removes any theme-overridden `*Brush` keys from the re-instantiated `Brushes.xaml`.
+
+---
+
+## 1. UI Anatomy Map
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ CustomTitleBar (AppBackground + BackgroundTransparent)                  │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Header (HeaderBackdrop: AppBackground + Header: BackgroundTransparent)  │
+│  [NavButtons: HoverBackgroundNav]          [LoginButton: Accent]        │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Main (BannerContainer + BannerScrim)                                    │
+│   ├─ Installations: SearchBox (BackgroundSurface), VersionElement       │
+│   │                 (BackgroundCard, BorderPrimary)                     │
+│   ├─ Play: PlayContainer & PlayButton (PlayButton* tokens)              │
+│   └─ Modals: OverlayBackdrop (ModalBackdropScrim)                       │
+│              └─ OverlayCard (OverlayBackgroundPrimary, OverlayBorder)   │
+│                 ├─ Inputs (InputBackground, BorderSecondary/Accent)     │
+│                 └─ Dropdowns & ContextMenu (SurfacePopup)               │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Footer (BackgroundTransparent, BorderPrimary)                           │
+│  [InstanceComboBox -> SurfacePopup]  [Play]  [Folder] [Settings]        │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. Color & Brush Tokens (40 Tokens)
+
+### 2.1. Base Surfaces (5)
+
+| Color Key | Brush Key | Default Dark | Primary Paired Foreground | UI Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `AppBackground` | `AppBackgroundBrush` | `#0A0A0A` | `ForegroundPrimary` | Window backdrop, titlebar/header backing, DWM caption/dark-mode detection |
+| `BackgroundSurface` | `BackgroundSurfaceBrush` | `#90171717` | `ForegroundPrimary` | Default buttons, search box, default combo boxes, drag-drop card |
+| `BackgroundCard` | `BackgroundCardBrush` | `#171717` | `ForegroundPrimary`, `ForegroundSecondary` | `VersionElement`, `SkinsView.Card`, `NotificationCard` |
+| `BackgroundTransparent` | `BackgroundTransparentBrush` | `#70000000` | `ForegroundPrimary` | Header/footer/titlebar translucent strip, `SkinCard`, stacktrace box |
+| `BackgroundAccent` | `BackgroundAccentBrush` | `#FFFFFF` | `ForegroundOnAccent`, `BadgeIconForeground` | Accent buttons, active segmented tabs, selected indicators |
+
+### 2.2. Overlays & Popups (8)
+
+| Color Key | Brush Key | Default Dark | Primary Paired Foreground | UI Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `OverlayBackgroundPrimary` | `OverlayBackgroundPrimaryBrush` | `#171717` | `ForegroundPrimary`, `ForegroundSecondary` | Modal `OverlayCard` container & shadow backing, icon pack preview grid |
+| `OverlayBackgroundSurface` | `OverlayBackgroundSurfaceBrush` | `#404040` | `ForegroundPrimary`, `OverlaySelection` | Nested overlay containers, tab bar track, switch/slider/progress tracks, skeletons |
+| `OverlayBorderPrimary` | `OverlayBorderPrimaryBrush` | `#404040` | — | Borders inside modal cards & overlay buttons |
+| `OverlaySelection` | `OverlaySelectionBrush` | `#A1A1A1` | — | Unchecked segmented tab text, toggle switch thumb, slider thumb |
+| `OverlayButtonBackground` | `OverlayButtonBackgroundBrush` | `#0DFFFFFF` | `ForegroundPrimary` | `OverlayDefaultButtonStyle`, account/isolation cards inside modals |
+| `OverlayHoverButtonBackground` | `OverlayHoverButtonBackgroundBrush` | `#16FFFFFF` | `ForegroundPrimary` | Hover state for overlay buttons and list items |
+| `SurfacePopup` | `SurfacePopupBrush` | `#F51C1C1C` | `ForegroundPrimary` | **Floating `ComboBox` popups and `ContextMenu`s** (keep `>= 95%` opaque!) |
+| `ModalBackdropScrim` | `ModalBackdropScrimBrush` | `#66000000` | — | Click-to-close backdrop behind open modal overlays |
+
+### 2.3. Typography & Foregrounds (5)
+
+| Color Key | Brush Key | Default Dark | UI Purpose |
+| :--- | :--- | :--- | :--- |
+| `ForegroundPrimary` | `ForegroundPrimaryBrush` | `#FFFFFF` | Primary text and primary icons |
+| `ForegroundSecondary` | `ForegroundSecondaryBrush` | `#99FFFFFF` | Subtitles, metadata, secondary icons |
+| `ForegroundPlaceholder` | `ForegroundPlaceholderBrush` | `#66FFFFFF` | Input placeholders, modal/toast close icons, subtle hints |
+| `ForegroundOnAccent` | `ForegroundOnAccentBrush` | `#000000` | Text and icons rendered over `BackgroundAccentBrush` |
+| `BadgeIconForeground` | `BadgeIconForegroundBrush` | `#000000` | Icons rendered inside circular badges (`LoginView.SelectedBadgeIcon`, `Notification.BadgeIcon`) |
+
+### 2.4. Borders & Focus (3)
+
+| Color Key | Brush Key | Default Dark | UI Purpose |
+| :--- | :--- | :--- | :--- |
+| `BorderPrimary` | `BorderPrimaryBrush` | `#87262626` | Header/footer dividers, card borders, search box border, context menu border |
+| `BorderSecondary` | `BorderSecondaryBrush` | `#80404040` | Default buttons, combo boxes, text inputs, dashed borders |
+| `BorderAccent` | `BorderAccentBrush` | `#FFFFFF` | Focused text inputs, selected list items, scrollbar thumbs |
+
+### 2.5. Interactive & Inputs (3)
+
+| Color Key | Brush Key | Default Dark | UI Purpose |
+| :--- | :--- | :--- | :--- |
+| `InputBackground` | `InputBackgroundBrush` | `#1AFFFFFF` | `DefaultTextInputStyle` text boxes + `ThemePreviewCard` input swatch |
+| `HoverBackgroundNav` | `HoverBackgroundNavBrush` | `#80171717` | Hover state for top navigation `NavRadioButtonStyle` |
+| `HoverBackgroundDefaultBtn` | `HoverBackgroundDefaultBtnBrush` | `#80303030` | Hover state for `DefaultButtonStyle` and `ComboBoxItem` |
+
+### 2.6. Main Play CTA (3)
+
+| Color Key | Brush Key | Default Dark | Paired With | UI Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `PlayButtonBackground` | `PlayButtonBackgroundBrush` | `#FFFFFF` | `PlayButtonForeground` | Main `PlayView.PlayButton` and `PlayView.PlayContainer` background |
+| `PlayButtonBorder` | `PlayButtonBorderBrush` | `#00000000` | — | Main `PlayView.PlayButton` border |
+| `PlayButtonForeground` | `PlayButtonForegroundBrush` | `#000000` | `PlayButtonBackground` | Main `PlayView.PlayButton` text and icon |
+
+### 2.7. Feedback & Status (12)
+
+| Color Key | Brush Key | Default Dark | UI Purpose |
+| :--- | :--- | :--- | :--- |
+| `AlertBackground` | `AlertBackgroundBrush` | `#33461901` | Warning banner background |
+| `AlertBorder` | `AlertBorderBrush` | `#807B3306` | Warning banner border |
+| `AlertForeground` | `AlertForegroundBrush` | `#FEE685` | Warning text, icon, and notification warning badge |
+| `DangerBackground` | `DangerBackgroundBrush` | `#33FF6467` | Error / crash badge surface background |
+| `DangerBorder` | `DangerBorderBrush` | `#80FF6467` | Error surface border |
+| `DangerForeground` | `DangerForegroundBrush` | `#FF6467` | Error/delete icons, titlebar close hover |
+| `DangerButtonBackground` | `DangerButtonBackgroundBrush` | `#DC2626` | Destructive CTA fill (`Common.ConfirmDialog.DeleteButton`) |
+| `ForegroundOnDanger` | `ForegroundOnDangerBrush` | `#FFFFFF` | Text & icon over `DangerButtonBackground` |
+| `SuccessBackground` | `SuccessBackgroundBrush` | `#334ADE80` | Success surface background |
+| `SuccessBorder` | `SuccessBorderBrush` | `#804ADE80` | Success surface border |
+| `SuccessForeground` | `SuccessForegroundBrush` | `#4ADE80` | Success icon/text accent and notification success badge |
+| `FeaturedForeground` | `FeaturedForegroundBrush` | `#FFD02B` | Recommended badge text in `PointOptionRadioStyle` |
+
+---
+
+## 3. Structural, Effect & Font Tokens (9 Tokens)
+
+| Key | XAML Type | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GlobalFont` | `FontFamily` | `Arial` | Global UI font (`Fonts/#FamilyName` for bundled fonts) |
+| `DefaultCorner` | `CornerRadius` | `6` | Standard buttons, inputs, cards, popups, modals, and Win11 DWM frame rounding |
+| `SecondaryCorner` | `CornerRadius` | `10` | Drag-drop card, confirm dialog alert badge |
+| `PlayButtonCorner` | `CornerRadius` | `6` | Main `PlayView.PlayButton` and `PlayView.PlayContainer` corner radius |
+| `DefaultBorderThickness` | `Thickness` | `1` | Standard 1px borders |
+| `SecondaryBorderThickness` | `Thickness` | `0` | Borderless accent/CTA controls |
+| `PlayButtonBorderThickness` | `Thickness` | `0` | Main `PlayView.PlayButton` border thickness |
+| `ModalBackdropEffect` | `BlurEffect` | `Radius="0"` | Optional `BlurEffect` applied to `MainPanel` while an overlay modal is open (`Radius="12".."20"` for frosted modals) |
+| `NavButtonsCorner` *(Legacy)* | `CornerRadius` | `20` | Deprecated / currently unused (`NavRadioButtonStyle` uses `DefaultCorner`) |
+
+---
+
+## 4. Mandatory `ThemePreviewCard` Colors
+
+`ThemeProvider` statically reads raw `<Color>` literals from root `Theme.xaml` (without running `XamlReader`) to render the Settings theme picker card. Missing keys default to `Transparent`, producing blank swatches. Always define all 9:
+
+1. `AppBackground`
+2. `BorderPrimary`
+3. `BackgroundSurface`
+4. `BorderSecondary`
+5. `InputBackground`
+6. `BackgroundAccent`
+7. `ForegroundOnAccent`
+8. `ForegroundPrimary`
+9. `ForegroundSecondary`
+
+---
+
+## 5. Native Windows DWM Coupling (`MainWindow.xaml.cs`)
+
+- **`AppBackground`:** RGB luminance (`< 128` = dark, `>= 128` = light) sets Windows `DWMWA_USE_IMMERSIVE_DARK_MODE`. Its RGB channels (alpha discarded) paint the native caption color (`DWMWA_CAPTION_COLOR`) and `WM_ERASEBKGND` resize fill.
+- **`DefaultCorner`:** `TopLeft` maps to Windows 11 `DWMWA_WINDOW_CORNER_PREFERENCE`: `0` → square, `<= 4` → small round, `> 4` → standard round.

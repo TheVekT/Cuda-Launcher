@@ -55,62 +55,7 @@
         TargetType="ScrollViewer"
         x:Key="SettingsView.ScrollViewer.Style" />
 
-    <Style
-        TargetType="StackPanel"
-        x:Key="SettingsView.ResolutionPanel.Style">
-        <Setter Property="LayoutTransform">
-            <Setter.Value>
-                <ScaleTransform ScaleY="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Setter Property="RenderTransformOrigin" Value="0.5,0" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Path=(helpers:VisibilityHelper.IsVisible), RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-                <DataTrigger.EnterActions>
-                    <StopStoryboard BeginStoryboardName="HideStoryboard" />
-                    <BeginStoryboard Name="ShowStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="Opacity"
-                                To="1" />
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="1">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
-                            </DoubleAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="ShowStoryboard" />
-                    <BeginStoryboard Name="HideStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="Opacity"
-                                To="0" />
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="0" />
-                            <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
-                            </ObjectAnimationUsingKeyFrames>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="StackPanel" x:Key="SettingsView.ResolutionPanel.Style" />
 
     <Style
         BasedOn="{StaticResource OverlayComboBox}"
@@ -119,62 +64,7 @@
         <Setter Property="Height" Value="35" />
     </Style>
 
-    <Style
-        TargetType="StackPanel"
-        x:Key="SettingsView.BackupPanel.Style">
-        <Setter Property="LayoutTransform">
-            <Setter.Value>
-                <ScaleTransform ScaleY="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Setter Property="RenderTransformOrigin" Value="0.5,0" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Path=(helpers:VisibilityHelper.IsVisible), RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-                <DataTrigger.EnterActions>
-                    <StopStoryboard BeginStoryboardName="HideStoryboard" />
-                    <BeginStoryboard Name="ShowStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="Opacity"
-                                To="1" />
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="1">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
-                            </DoubleAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="ShowStoryboard" />
-                    <BeginStoryboard Name="HideStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="Opacity"
-                                To="0" />
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="0" />
-                            <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
-                            </ObjectAnimationUsingKeyFrames>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="StackPanel" x:Key="SettingsView.BackupPanel.Style" />
 
     <Style
         BasedOn="{StaticResource MoreContentExpanderStyle}"
@@ -215,62 +105,7 @@
         <Setter Property="Height" Value="35" />
     </Style>
 
-    <Style
-        TargetType="StackPanel"
-        x:Key="SettingsView.AlertPanel.Style">
-        <Setter Property="LayoutTransform">
-            <Setter.Value>
-                <ScaleTransform ScaleY="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Setter Property="RenderTransformOrigin" Value="0.5,0" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Path=(helpers:VisibilityHelper.IsVisible), RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-                <DataTrigger.EnterActions>
-                    <StopStoryboard BeginStoryboardName="HideStoryboard" />
-                    <BeginStoryboard Name="ShowStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="Opacity"
-                                To="1" />
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="1">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
-                            </DoubleAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="ShowStoryboard" />
-                    <BeginStoryboard Name="HideStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="Opacity"
-                                To="0" />
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="0" />
-                            <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
-                            </ObjectAnimationUsingKeyFrames>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="StackPanel" x:Key="SettingsView.AlertPanel.Style" />
 
     <Style TargetType="Border" x:Key="SettingsView.AlertBanner.Style">
         <Setter Property="Background" Value="{DynamicResource AlertBackgroundBrush}" />
@@ -282,11 +117,9 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <Style TargetType="Path" x:Key="SettingsView.AlertIcon.Style">
-        <Setter Property="Data" Value="{DynamicResource Icon.Alert}" />
-        <Setter Property="Stroke" Value="{DynamicResource AlertForegroundBrush}" />
-        <Setter Property="StrokeEndLineCap" Value="Round" />
-        <Setter Property="StrokeStartLineCap" Value="Round" />
+    <Style TargetType="controls:IconPresenter" x:Key="SettingsView.AlertIcon.Style">
+        <Setter Property="Foreground" Value="{DynamicResource AlertForegroundBrush}" />
+        <Setter Property="Source" Value="{DynamicResource Icon.Alert}" />
         <Setter Property="StrokeThickness" Value="1.33" />
     </Style>
 
@@ -313,24 +146,6 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="Margin" Value="0,0,0,5" />
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-                <Setter Property="Text">
-                    <Setter.Value>
-                        <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                            <localization:Loc Key="SettingsMenu_About_UpdateAvailableLabel" />
-                            <Binding Path="AppStore.UpdateCheckResult.Value.TargetRelease.Version" />
-                        </MultiBinding>
-                    </Setter.Value>
-                </Setter>
-            </DataTrigger>
-            <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="False">
-                <Setter Property="Visibility" Value="Visible" />
-                <Setter Property="Text" Value="{localization:Loc Key=SettingsMenu_About_UpdateNotAvailableLabel}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style
@@ -355,15 +170,9 @@
     <!--  ====================================================================  -->
 
     <Style TargetType="Border" x:Key="ThemePreviewCard.Container.Style">
-        <Setter Property="BorderBrush" Value="{Binding P_BorderPrimary, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
         <Setter Property="Padding" Value="10" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource BackgroundAccentBrush}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style TargetType="Border" x:Key="ThemePreviewCard.PreviewSurface.Style">
@@ -409,11 +218,6 @@
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
         <Setter Property="Padding" Value="10" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource BackgroundAccentBrush}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style TargetType="Border" x:Key="IconPackPreviewCard.PreviewGridBorder.Style">
@@ -430,12 +234,6 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="Margin" Value="0,2" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        <Setter Property="Text" Value="{Binding PackName, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsAuto, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                <Setter Property="Text" Value="{localization:Loc IconPackPreviewCard_AutoName}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style TargetType="TextBlock" x:Key="IconPackPreviewCard.Author.Style">
@@ -443,19 +241,6 @@
         <Setter Property="FontSize" Value="10" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        <Setter Property="Text">
-            <Setter.Value>
-                <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                    <localization:Loc Key="IconPackPreviewCard_CreatedByLabel" />
-                    <Binding Path="PackAuthor" RelativeSource="{RelativeSource AncestorType=UserControl}" />
-                </MultiBinding>
-            </Setter.Value>
-        </Setter>
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsAuto, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                <Setter Property="Text" Value="{localization:Loc IconPackPreviewCard_AutoAuthor}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
 </ResourceDictionary>

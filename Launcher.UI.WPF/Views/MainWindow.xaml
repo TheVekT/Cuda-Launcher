@@ -21,6 +21,7 @@
     xmlns:components="clr-namespace:Launcher.UI.WPF.Views.Common.Components"
     xmlns:config="clr-namespace:Launcher.UI.WPF.ViewModels.Config"
     xmlns:config1="clr-namespace:Launcher.UI.WPF.Views.Config"
+    xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enums="clr-namespace:Launcher.UI.WPF.Helpers.Enums"
     xmlns:game="clr-namespace:Launcher.UI.WPF.ViewModels.Game"
@@ -102,6 +103,15 @@
                 PreviewDragLeave="UIElement_OnDragLeave"
                 PreviewDrop="UIElement_OnDrop"
                 x:Name="MainPanel">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AppStore.IsOverlayVisible}" Value="True">
+                                <Setter Property="Effect" Value="{DynamicResource ModalBackdropEffect}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
 
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -173,7 +183,16 @@
                                     Style="{DynamicResource MainWindow.LoginButton.Style}"
                                     Tag="{DynamicResource Icon.Account}"
                                     helpers:ButtonHelper.IconSize="14"
-                                    x:Name="LoginButton" />
+                                    x:Name="LoginButton">
+                                    <Grid>
+                                        <TextBlock
+                                            Text="{Binding IdentityStore.CurrentAccount.Username}"
+                                            Visibility="{Binding IdentityStore.IsLoggedIn, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock
+                                            Text="{localization:Loc MainWindow_Header_LoginButton}"
+                                            Visibility="{Binding IdentityStore.IsLoggedIn, Converter={StaticResource InverseBoolToVis}}" />
+                                    </Grid>
+                                </Button>
 
                             </Grid>
                         </Grid>
@@ -213,23 +232,38 @@
                                             Style="{DynamicResource MainWindow.InstanceComboBox.Style}"
                                             Width="300"
                                             helpers:ComboBoxHelper.PopupPlacement="Top" />
-                                        <Button
-                                            Command="{Binding LaunchCommand}"
-                                            FontSize="16"
-                                            Height="35"
-                                            HorizontalAlignment="Center"
-                                            Margin="6,0,0,0"
-                                            Style="{DynamicResource MainWindow.PlayButtonCompact.Style}"
-                                            Visibility="{Binding AppStore.ShowCompactPlayButton, Converter={StaticResource BoolToVis}}"
-                                            Width="35"
-                                            helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}"
-                                            x:Name="PlayButtonCompact" />
+                                        <Grid Visibility="{Binding AppStore.ShowCompactPlayButton, Converter={StaticResource BoolToVis}}">
+                                            <Button
+                                                Command="{Binding LaunchCommand}"
+                                                FontSize="16"
+                                                Height="35"
+                                                HorizontalAlignment="Center"
+                                                Margin="6,0,0,0"
+                                                Style="{DynamicResource MainWindow.PlayButtonCompact.Style}"
+                                                Tag="{DynamicResource Icon.Play}"
+                                                Visibility="{Binding AppStore.IsGameRunning, Converter={StaticResource InverseBoolToVis}}"
+                                                Width="35"
+                                                helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}"
+                                                x:Name="PlayButtonCompact" />
+                                            <Button
+                                                Command="{Binding LaunchCommand}"
+                                                FontSize="16"
+                                                Height="35"
+                                                HorizontalAlignment="Center"
+                                                Margin="6,0,0,0"
+                                                Style="{DynamicResource MainWindow.PlayButtonCompact.Style}"
+                                                Tag="{DynamicResource Icon.Close}"
+                                                Visibility="{Binding AppStore.IsGameRunning, Converter={StaticResource BoolToVis}}"
+                                                Width="35"
+                                                helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}" />
+                                        </Grid>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" />
                                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                                         <Button
                                             Command="{Binding InstallationsVm.OpenInstanceFolderCommand}"
                                             Style="{DynamicResource MainWindow.OpenFolderButton.Style}"
+                                            Tag="{DynamicResource Icon.Folder}"
                                             x:Name="OpenFolderButton">
                                             <Button.ContextMenu>
                                                 <ContextMenu Style="{DynamicResource MainWindow.FolderContextMenu.Style}">
@@ -245,17 +279,54 @@
                                         <Button
                                             Command="{Binding OpenSettingsCommand}"
                                             Style="{DynamicResource MainWindow.SettingsButton.Style}"
+                                            Tag="{DynamicResource Icon.Settings}"
                                             x:Name="SettingsButton" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
                         </Grid>
                         <Grid Grid.Row="0" x:Name="TabsContainer">
-                            <instances1:InstallationsView DataContext="{Binding InstallationsVm}" Style="{DynamicResource MainWindow.InstallationsTab.Style}" />
+                            <Grid>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=InstallationsViewModel}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <instances1:InstallationsView DataContext="{Binding InstallationsVm}" Style="{DynamicResource MainWindow.InstallationsTab.Style}" />
+                            </Grid>
 
-                            <game1:PlayView DataContext="{Binding PlayVm}" Style="{DynamicResource MainWindow.PlayTab.Style}" />
+                            <Grid>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=PlayViewModel}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <game1:PlayView DataContext="{Binding PlayVm}" Style="{DynamicResource MainWindow.PlayTab.Style}" />
+                            </Grid>
 
-                            <game1:SkinsView DataContext="{Binding SkinsVm}" Style="{DynamicResource MainWindow.SkinsTab.Style}" />
+                            <Grid>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=SkinsViewModel}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <game1:SkinsView DataContext="{Binding SkinsVm}" Style="{DynamicResource MainWindow.SkinsTab.Style}" />
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Grid>
@@ -328,13 +399,11 @@
                         <Border Style="{DynamicResource MainWindow.DragDropCard.Style}">
 
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Viewbox
+                                <controls:IconPresenter
                                     Height="40"
                                     Margin="0,0,0,10"
-                                    Stretch="Uniform"
-                                    Width="40">
-                                    <Path Style="{DynamicResource MainWindow.DragDropIcon.Style}" />
-                                </Viewbox>
+                                    Style="{DynamicResource MainWindow.DragDropIcon.Style}"
+                                    Width="40" />
                                 <TextBlock Style="{DynamicResource MainWindow.DragDropTitle.Style}" Text="{localization:Loc MainWindow_DragDropOverlay_Title}" />
                                 <TextBlock Style="{DynamicResource MainWindow.DragDropSubtitle.Style}" Text="{localization:Loc MainWindow_DragDropOverlay_Subtitle}" />
                             </StackPanel>

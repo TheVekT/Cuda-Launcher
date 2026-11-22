@@ -1,4 +1,6 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--  Typography  -->
     <FontFamily x:Key="GlobalFont">Arial</FontFamily>
@@ -10,19 +12,23 @@
     <Color x:Key="BackgroundTransparent">#70000000</Color>
     <Color x:Key="BackgroundAccent">#FFFFFF</Color>
 
-    <!--  Overlays  -->
+    <!--  Overlays & Popups  -->
     <Color x:Key="OverlayBackgroundPrimary">#171717</Color>
     <Color x:Key="OverlayBackgroundSurface">#404040</Color>
     <Color x:Key="OverlayBorderPrimary">#404040</Color>
     <Color x:Key="OverlaySelection">#A1A1A1</Color>
     <Color x:Key="OverlayButtonBackground">#0DFFFFFF</Color>
     <Color x:Key="OverlayHoverButtonBackground">#16FFFFFF</Color>
+    <Color x:Key="SurfacePopup">#F51C1C1C</Color>
+    <Color x:Key="ModalBackdropScrim">#66000000</Color>
+    <BlurEffect Radius="0" RenderingBias="Performance" x:Key="ModalBackdropEffect" />
 
     <!--  Text & Content  -->
     <Color x:Key="ForegroundPrimary">#FFFFFF</Color>
     <Color x:Key="ForegroundSecondary">#99FFFFFF</Color>
     <Color x:Key="ForegroundPlaceholder">#66FFFFFF</Color>
     <Color x:Key="ForegroundOnAccent">#000000</Color>
+    <Color x:Key="BadgeIconForeground">#000000</Color>
 
     <!--  Borders  -->
     <Color x:Key="BorderPrimary">#87262626</Color>
@@ -48,6 +54,8 @@
     <Color x:Key="DangerBackground">#33FF6467</Color>
     <Color x:Key="DangerBorder">#80FF6467</Color>
     <Color x:Key="DangerForeground">#FF6467</Color>
+    <Color x:Key="DangerButtonBackground">#DC2626</Color>
+    <Color x:Key="ForegroundOnDanger">#FFFFFF</Color>
     <Color x:Key="SuccessBackground">#334ADE80</Color>
     <Color x:Key="SuccessBorder">#804ADE80</Color>
     <Color x:Key="SuccessForeground">#4ADE80</Color>
@@ -56,6 +64,7 @@
     <!--  Dimensions & Metrics  -->
     <CornerRadius x:Key="DefaultCorner">6</CornerRadius>
     <CornerRadius x:Key="SecondaryCorner">10</CornerRadius>
+    <!--  Legacy / Deprecated: retained for backwards compatibility  -->
     <CornerRadius x:Key="NavButtonsCorner">20</CornerRadius>
     <Thickness x:Key="DefaultBorderThickness">1</Thickness>
     <Thickness x:Key="SecondaryBorderThickness">0</Thickness>

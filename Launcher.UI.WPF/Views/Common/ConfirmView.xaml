@@ -35,12 +35,14 @@
                         Command="{Binding CancelCommand}"
                         Content="{localization:Loc Confirmation_CancelButtonText}"
                         Grid.Column="0"
-                        Style="{DynamicResource Common.ConfirmDialog.CancelButton.Style}" />
+                        Style="{DynamicResource Common.ConfirmDialog.CancelButton.Style}"
+                        Tag="{DynamicResource Icon.Close}" />
                     <Button
                         Command="{Binding ConfirmCommand}"
                         Content="{localization:Loc Confirmation_DeleteButtonText}"
                         Grid.Column="1"
                         Style="{DynamicResource Common.ConfirmDialog.DeleteButton.Style}"
+                        Tag="{DynamicResource Icon.Trash}"
                         Visibility="{Binding Path=(helpers:ConfirmViewHelper.VisibleButtons), RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ButtonVisConverter}, ConverterParameter={x:Static enums:ConfirmButtons.Delete}}"
                         x:Name="DeleteButton" />
                     <Button
@@ -49,20 +51,20 @@
                         Grid.Column="1"
                         IsDefault="True"
                         Style="{DynamicResource Common.ConfirmDialog.ConfirmButton.Style}"
+                        Tag="{DynamicResource Icon.Accept}"
                         Visibility="{Binding Path=(helpers:ConfirmViewHelper.VisibleButtons), RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ButtonVisConverter}, ConverterParameter={x:Static enums:ConfirmButtons.Confirm}}"
                         x:Name="ConfirmButton" />
                 </Grid>
             </StackPanel>
         </controls:OverlayCard>
         <Border Style="{DynamicResource Common.ConfirmDialog.AlertBadge.Style}">
-            <Viewbox
+            <controls:IconPresenter
                 Height="24"
                 HorizontalAlignment="Center"
                 Margin="5"
+                Style="{DynamicResource Common.ConfirmDialog.AlertIcon.Style}"
                 VerticalAlignment="Center"
-                Width="24">
-                <Path Style="{DynamicResource Common.ConfirmDialog.AlertIcon.Style}" />
-            </Viewbox>
+                Width="24" />
         </Border>
     </Grid>
 </UserControl>

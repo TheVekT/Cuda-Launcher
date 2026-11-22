@@ -59,9 +59,7 @@
                             Command="{TemplateBinding CloseCommand}"
                             Style="{DynamicResource OverlayCard.CloseButton.Style}"
                             x:Name="PART_CloseButton">
-                            <Viewbox Stretch="Uniform">
-                                <Path Style="{DynamicResource OverlayCard.CloseIcon.Style}" />
-                            </Viewbox>
+                            <controls:IconPresenter Style="{DynamicResource OverlayCard.CloseIcon.Style}" />
                         </Button>
                     </Grid>
 

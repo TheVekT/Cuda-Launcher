@@ -58,11 +58,13 @@
                                 Source="{Binding TempSkinFilePath}"
                                 Stretch="Uniform"
                                 Style="{DynamicResource SkinEditorView.PreviewImage.Style}"
+                                Visibility="{Binding TempSkinFilePath, Converter={StaticResource NotNullToVisibilityConverter}}"
                                 Width="40" />
                             <Button
                                 Command="{Binding ImportSkinFileCommand}"
                                 Content="{localization:Loc SkinEditorMenu_UploadButtonText}"
-                                Style="{DynamicResource SkinEditorView.UploadButton.Style}" />
+                                Style="{DynamicResource SkinEditorView.UploadButton.Style}"
+                                Tag="{DynamicResource Icon.Upload}" />
                             <TextBlock
                                 Style="{DynamicResource SkinEditorView.ValidationText.Style}"
                                 Text="{Binding SkinValidationResult}"
@@ -118,12 +120,11 @@
                                                         VerticalAlignment="Center"
                                                         Visibility="Collapsed"
                                                         x:Name="NoneContent">
-                                                        <Path
-                                                            Data="{DynamicResource Icon.Close}"
+                                                        <controls:IconPresenter
+                                                            Foreground="{DynamicResource ForegroundPrimaryBrush}"
                                                             Height="20"
                                                             Margin="0,0,0,5"
-                                                            Stretch="Uniform"
-                                                            Stroke="{DynamicResource ForegroundPrimaryBrush}"
+                                                            Source="{DynamicResource Icon.Close}"
                                                             StrokeThickness="1.33"
                                                             Width="20" />
 
@@ -170,6 +171,7 @@
                         Content="{localization:Loc SkinEditorMenu_CancelButton}"
                         Grid.Column="0"
                         Style="{DynamicResource SkinEditorView.CancelButton.Style}"
+                        Tag="{DynamicResource Icon.Close}"
                         x:Name="CancelButton" />
                     <Button
                         Command="{Binding SaveCommand}"
@@ -177,6 +179,7 @@
                         Grid.Column="1"
                         IsDefault="True"
                         Style="{DynamicResource SkinEditorView.SaveButton.Style}"
+                        Tag="{DynamicResource Icon.Accept}"
                         x:Name="SaveButton" />
                 </Grid>
             </controls:OverlayCard.FooterContent>

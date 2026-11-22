@@ -2,25 +2,22 @@
     Cursor="Hand"
     Height="140"
     Margin="0,0,15,0"
+    Opacity="{Binding CardOpacity}"
+    ToolTip="{Binding ValidationError}"
     Width="226"
     mc:Ignorable="d"
     x:Class="Launcher.UI.WPF.Views.Config.Components.IconPackPreviewCard"
-    x:Name="CardRoot"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UserControl.Resources>
-        <helpers:StringFormatConverter x:Key="StringFormatConverter" />
-    </UserControl.Resources>
     <Grid>
         <Border Style="{DynamicResource IconPackPreviewCard.Container.Style}">
-
             <StackPanel Orientation="Vertical">
                 <Border Style="{DynamicResource IconPackPreviewCard.PreviewGridBorder.Style}">
-                    <ItemsControl ItemsSource="{Binding PreviewGeometries, ElementName=CardRoot}">
+                    <ItemsControl ItemsSource="{Binding PreviewVisuals}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Columns="3" Rows="2" />
@@ -28,29 +25,49 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Viewbox
+                                <controls:IconPresenter
+                                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
                                     Height="18"
                                     HorizontalAlignment="Center"
-                                    Stretch="Uniform"
+                                    Source="{Binding}"
                                     VerticalAlignment="Center"
-                                    Width="18">
-                                    <Grid Height="16" Width="16">
-                                        <Path
-                                            Data="{Binding}"
-                                            Stretch="Uniform"
-                                            Stroke="{DynamicResource ForegroundPrimaryBrush}"
-                                            StrokeThickness="1.33" />
-                                    </Grid>
-                                </Viewbox>
+                                    Width="18" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Border>
 
-                <TextBlock Style="{DynamicResource IconPackPreviewCard.Title.Style}" />
+                <TextBlock
+                    Style="{DynamicResource IconPackPreviewCard.Title.Style}"
+                    Text="{Binding DisplayName}"
+                    Visibility="{Binding IsAuto, Converter={StaticResource InverseBoolToVis}}" />
+                <TextBlock
+                    Style="{DynamicResource IconPackPreviewCard.Title.Style}"
+                    Text="{localization:Loc IconPackPreviewCard_AutoName}"
+                    Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}" />
 
-                <TextBlock Style="{DynamicResource IconPackPreviewCard.Author.Style}" />
+                <TextBlock
+                    Style="{DynamicResource IconPackPreviewCard.Author.Style}"
+                    Visibility="{Binding IsAuto, Converter={StaticResource InverseBoolToVis}}">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                            <localization:Loc Key="IconPackPreviewCard_CreatedByLabel" />
+                            <Binding Path="Author" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+                <TextBlock
+                    Style="{DynamicResource IconPackPreviewCard.Author.Style}"
+                    Text="{localization:Loc IconPackPreviewCard_AutoAuthor}"
+                    Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}" />
             </StackPanel>
         </Border>
+
+        <Border
+            BorderBrush="{DynamicResource BackgroundAccentBrush}"
+            BorderThickness="2"
+            CornerRadius="{DynamicResource DefaultCorner}"
+            IsHitTestVisible="False"
+            Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}" />
     </Grid>
 </UserControl>

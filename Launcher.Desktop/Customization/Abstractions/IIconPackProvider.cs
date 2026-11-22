@@ -1,12 +1,13 @@
+using FluentResults;
 using Launcher.Desktop.Customization.Models;
 
 namespace Launcher.Desktop.Customization.Abstractions;
 
 public interface IIconPackProvider
 {
-    Task<List<IconPackModel>> GetAllIconPacksAsync();
+    Task<IReadOnlyList<IconPackPackage>> GetAllIconPacksAsync(CancellationToken ct = default);
 
-    Task<ImportResult> ImportIconPackAsync(string sourceArchiveOrXamlPath);
+    Task<IconPackPackage?> ResolveIconPackAsync(string fileNameOrId, CancellationToken ct = default);
 
-    Task<IconPackModel?> ResolveIconPackAsync(string fileNameOrId);
+    Task<Result> ImportIconPackAsync(string sourceArchiveOrXamlPath, CancellationToken ct = default);
 }

@@ -15,13 +15,16 @@ public interface IXamlSecurityValidator
 }
 
 /// <summary>
-/// Validates untrusted theme XAML using XmlReader without instantiating .NET types.
+/// Validates untrusted theme and icon pack XAML using XmlReader without instantiating .NET types.
 /// </summary>
-public sealed class XamlSecurityValidator : IXamlSecurityValidator
+public sealed class XamlSecurityValidator(XamlSecurityOptions? options = null) : IXamlSecurityValidator
 {
-    private const string InternalUiNamespacePrefix = "clr-namespace:Launcher.UI.WPF.";
+    private const string ClrNamespacePrefix = "clr-namespace:";
+    private const string AssemblyDirectivePrefix = "assembly=";
 
-    private static readonly HashSet<string> AllowedNamespaces = new(StringComparer.Ordinal)
+    private readonly XamlSecurityOptions _options = options ?? new XamlSecurityOptions();
+
+    private static readonly HashSet<string> AllowedStandardNamespaces = new(StringComparer.Ordinal)
     {
         "http://schemas.microsoft.com/winfx/2006/xaml/presentation",
         "http://schemas.microsoft.com/winfx/2006/xaml",
@@ -40,15 +43,6 @@ public sealed class XamlSecurityValidator : IXamlSecurityValidator
         "WebBrowser",
         "WebView2",
         "MediaElement"
-    };
-
-    private static readonly HashSet<string> PathAttributeNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Source",
-        "UriSource",
-        "ImageSource",
-        "FontFamily",
-        "BasedOn"
     };
 
     private static readonly HashSet<string> AllowedIconPackElements = new(StringComparer.Ordinal)
@@ -87,55 +81,42 @@ public sealed class XamlSecurityValidator : IXamlSecurityValidator
         "TransformGroup"
     };
 
-    public XamlValidationResult ValidateIconPack(string xamlContent)
+    private static readonly HashSet<string> AllowedIconPackPropertyNames = new(StringComparer.Ordinal)
     {
-        var baseResult = Validate(xamlContent);
-        if (!baseResult.IsValid)
-            return baseResult;
+        "Pen",
+        "Brush",
+        "Geometry",
+        "Children",
+        "Figures",
+        "Segments",
+        "Transform",
+        "ClipGeometry",
+        "Opacity",
+        "Geometry1",
+        "Geometry2",
+        "Drawing"
+    };
 
-        var settings = new XmlReaderSettings
-        {
-            DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null,
-            IgnoreComments = true,
-            IgnoreWhitespace = true
-        };
+    public static XmlReaderSettings CreateSecureXmlReaderSettings() => new()
+    {
+        DtdProcessing = DtdProcessing.Prohibit,
+        XmlResolver = null,
+        IgnoreComments = true,
+        IgnoreWhitespace = true
+    };
 
-        try
-        {
-            using var stringReader = new StringReader(xamlContent);
-            using var reader = XmlReader.Create(stringReader, settings);
+    public XamlValidationResult Validate(string xamlContent) =>
+        ValidateCore(xamlContent, isIconPack: false);
 
-            while (reader.Read())
-            {
-                if (reader.NodeType == XmlNodeType.Element &&
-                    !AllowedIconPackElements.Contains(reader.LocalName))
-                {
-                    return XamlValidationResult.Fail(
-                        $"Forbidden element '{reader.LocalName}' in icon pack. Only geometry/drawing primitives and SolidColorBrush are allowed.");
-                }
-            }
+    public XamlValidationResult ValidateIconPack(string xamlContent) =>
+        ValidateCore(xamlContent, isIconPack: true);
 
-            return XamlValidationResult.Success;
-        }
-        catch (XmlException ex)
-        {
-            return XamlValidationResult.Fail($"Invalid XML structure: {ex.Message}");
-        }
-    }
-
-    public XamlValidationResult Validate(string xamlContent)
+    private XamlValidationResult ValidateCore(string xamlContent, bool isIconPack)
     {
         if (string.IsNullOrWhiteSpace(xamlContent))
             return XamlValidationResult.Fail("XAML content is empty.");
 
-        var settings = new XmlReaderSettings
-        {
-            DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null,
-            IgnoreComments = true,
-            IgnoreWhitespace = true
-        };
+        var settings = CreateSecureXmlReaderSettings();
 
         try
         {
@@ -149,7 +130,13 @@ public sealed class XamlSecurityValidator : IXamlSecurityValidator
                     if (BlacklistedTags.Contains(reader.LocalName))
                         return XamlValidationResult.Fail($"Forbidden XAML element: '{reader.LocalName}'.");
 
-                    var nsCheck = ValidateNamespaceUri(reader.NamespaceURI);
+                    if (isIconPack && !IsAllowedIconPackElement(reader.LocalName))
+                    {
+                        return XamlValidationResult.Fail(
+                            $"Forbidden element '{reader.LocalName}' in icon pack. Only geometry/drawing primitives and SolidColorBrush are allowed.");
+                    }
+
+                    var nsCheck = ValidateNamespaceUri(reader.NamespaceURI, allowConfiguredClr: !isIconPack);
                     if (!nsCheck.IsValid)
                         return nsCheck;
 
@@ -160,15 +147,13 @@ public sealed class XamlSecurityValidator : IXamlSecurityValidator
                             if (reader.Name.Equals("xmlns", StringComparison.Ordinal) ||
                                 reader.Name.StartsWith("xmlns:", StringComparison.Ordinal))
                             {
-                                var attrNsCheck = ValidateNamespaceUri(reader.Value);
+                                var attrNsCheck = ValidateNamespaceUri(reader.Value, allowConfiguredClr: !isIconPack);
                                 if (!attrNsCheck.IsValid)
                                     return attrNsCheck;
                             }
-                            else if (PathAttributeNames.Contains(reader.LocalName) ||
-                                     ContainsPathTraversal(reader.Value))
+                            else if (ContainsPathTraversal(reader.Value))
                             {
-                                if (ContainsPathTraversal(reader.Value))
-                                    return XamlValidationResult.Fail($"Forbidden path traversal ('..') in attribute '{reader.Name}'.");
+                                return XamlValidationResult.Fail($"Forbidden path traversal ('..') in attribute '{reader.Name}'.");
                             }
                         }
 
@@ -190,27 +175,63 @@ public sealed class XamlSecurityValidator : IXamlSecurityValidator
         }
     }
 
-    private static XamlValidationResult ValidateNamespaceUri(string? namespaceUri)
+    private static bool IsAllowedIconPackElement(string localName)
+    {
+        if (AllowedIconPackElements.Contains(localName))
+            return true;
+
+        int dotIndex = localName.IndexOf('.');
+        if (dotIndex <= 0 || dotIndex >= localName.Length - 1 || localName.IndexOf('.', dotIndex + 1) >= 0)
+            return false;
+
+        string ownerType = localName[..dotIndex];
+        string propertyName = localName[(dotIndex + 1)..];
+
+        return AllowedIconPackElements.Contains(ownerType) &&
+               AllowedIconPackPropertyNames.Contains(propertyName);
+    }
+
+    private XamlValidationResult ValidateNamespaceUri(string? namespaceUri, bool allowConfiguredClr)
     {
         if (string.IsNullOrEmpty(namespaceUri))
             return XamlValidationResult.Success;
 
-        if (AllowedNamespaces.Contains(namespaceUri))
+        if (AllowedStandardNamespaces.Contains(namespaceUri))
             return XamlValidationResult.Success;
 
-        if (namespaceUri.Contains("assembly=", StringComparison.OrdinalIgnoreCase))
-            return XamlValidationResult.Fail($"Forbidden 'assembly=' in XML namespace: '{namespaceUri}'.");
-
-        if (namespaceUri.StartsWith("clr-namespace:", StringComparison.OrdinalIgnoreCase))
+        if (namespaceUri.StartsWith(ClrNamespacePrefix, StringComparison.OrdinalIgnoreCase))
         {
-            if (namespaceUri.StartsWith(InternalUiNamespacePrefix, StringComparison.Ordinal) &&
-                !namespaceUri.Contains(';'))
-            {
+            if (!allowConfiguredClr)
+                return XamlValidationResult.Fail($"Forbidden CLR namespace in icon pack: '{namespaceUri}'.");
+
+            string[] parts = namespaceUri.Split(';');
+            string rawClrPart = parts[0].Trim();
+            if (rawClrPart.Length <= ClrNamespacePrefix.Length)
+                return XamlValidationResult.Fail($"Forbidden CLR namespace: '{namespaceUri}'.");
+
+            string clrNamespace = rawClrPart[ClrNamespacePrefix.Length..];
+            if (!_options.AllowedClrNamespaces.Contains(clrNamespace))
+                return XamlValidationResult.Fail($"Forbidden CLR namespace: '{namespaceUri}'.");
+
+            if (parts.Length == 1)
                 return XamlValidationResult.Success;
+
+            if (parts.Length == 2)
+            {
+                string directive = parts[1].Trim();
+                if (directive.StartsWith(AssemblyDirectivePrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    string assemblyName = directive[AssemblyDirectivePrefix.Length..].Trim();
+                    if (_options.AllowedClrAssemblies.Contains(assemblyName))
+                        return XamlValidationResult.Success;
+                }
             }
 
-            return XamlValidationResult.Fail($"Forbidden CLR namespace: '{namespaceUri}'.");
+            return XamlValidationResult.Fail($"Forbidden 'assembly=' or directive in XML namespace: '{namespaceUri}'.");
         }
+
+        if (namespaceUri.Contains(AssemblyDirectivePrefix, StringComparison.OrdinalIgnoreCase))
+            return XamlValidationResult.Fail($"Forbidden 'assembly=' in XML namespace: '{namespaceUri}'.");
 
         return XamlValidationResult.Fail($"Disallowed XML namespace: '{namespaceUri}'.");
     }

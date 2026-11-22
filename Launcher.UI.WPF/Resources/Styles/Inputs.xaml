@@ -208,14 +208,6 @@
                         Padding="{TemplateBinding Padding}"
                         x:Name="PART_Border">
 
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True" />
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
 
@@ -245,7 +237,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderSecondaryBrush}" />
-        <Setter Property="Background" Value="{DynamicResource OverlayButtonBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundPrimaryBrush}" />
@@ -284,6 +276,9 @@
                             </MultiTrigger.Conditions>
                             <Setter Property="Visibility" TargetName="PlaceholderText" Value="Visible" />
                         </MultiTrigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter Property="BorderBrush" TargetName="border" Value="{DynamicResource BorderAccentBrush}" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -392,13 +387,8 @@
                 <ControlTemplate TargetType="{x:Type Thumb}">
                     <Grid>
                         <Grid.RenderTransform>
-                            <ScaleTransform CenterX="10" CenterY="10" ScaleX="1" ScaleY="1" x:Name="Scale" />
+                            <ScaleTransform CenterX="7" CenterY="7" ScaleX="1" ScaleY="1" x:Name="Scale" />
                         </Grid.RenderTransform>
-                        <Ellipse
-                            Fill="#40000000"
-                            Margin="1,1,-1,-1"
-                            Opacity="0"
-                            x:Name="Shadow" />
 
                         <Ellipse
                             Fill="{DynamicResource OverlaySelectionBrush}"

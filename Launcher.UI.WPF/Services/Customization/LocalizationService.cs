@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Desktop.Customization.Models;
+using FluentResults;
 using Launcher.Desktop.Localization.Abstractions;
 using Launcher.Desktop.Localization.Models;
 using Launcher.UI.WPF.Helpers.Localization;
@@ -43,24 +43,14 @@ public class LocalizationService : ILocalizationService
 
     public string this[LocKey key] => this[key.ToKeyString()];
 
-    public async Task<ImportResult> ImportLocalization(string filePath)
-    {
-        var result = await _localizationProvider.ImportLanguageAsync(filePath);
-        if (result.IsSuccess)
-            WeakReferenceMessenger.Default.Send(new LanguageImportedMessage());
+    public Task<Result> ImportLocalizationAsync(string filePath) =>
+        _localizationProvider.ImportLanguageAsync(filePath);
 
-        return result;
-    }
+    public List<LanguageModel> GetAvailableLanguages() =>
+        _localizationProvider.GetAvailableLanguages();
 
-    public List<LanguageModel> GetAvailableLanguages()
-    {
-        return _localizationProvider.GetAvailableLanguages();
-    }
-
-    public string GetCodeByName(string name)
-    {
-        return _localizationProvider.GetCodeByName(name);
-    }
+    public string GetCodeByName(string name) =>
+        _localizationProvider.GetCodeByName(name);
 
     public void LoadLanguage(string langCode)
     {

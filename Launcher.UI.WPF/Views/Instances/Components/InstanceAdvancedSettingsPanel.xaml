@@ -8,10 +8,6 @@
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UserControl.Resources>
-        <helpers:StringFormatConverter x:Key="StringFormatConverter" />
-    </UserControl.Resources>
-
     <StackPanel Orientation="Vertical">
         <CheckBox
             Content="{localization:Loc InstallationSettings_InheritGameSettings}"
@@ -47,31 +43,34 @@
                     IsChecked="{Binding IsGameFullscreen}"
                     Style="{DynamicResource InstanceSettings.FullscreenToggle.Style}"
                     x:Name="FullscreenModeCheckbox" />
-                <StackPanel
-                    Margin="0,5"
-                    Orientation="Vertical"
-                    Style="{DynamicResource InstanceSettings.ResolutionPanel.Style}"
+                <Grid
+                    Style="{StaticResource AnimatedVisibilityStyle}"
                     helpers:VisibilityHelper.IsVisible="{Binding Path=IsChecked, ElementName=FullscreenModeCheckbox, Converter={StaticResource EqualConverter}, ConverterParameter=False}">
-                    <TextBlock
-                        Margin="0,0,0,5"
-                        Style="{DynamicResource InstanceSettings.SectionTitle.Style}"
-                        Text="{localization:Loc InstallationSettings_WindowResolutionLabel}" />
-                    <ComboBox
-                        ItemsSource="{Binding SettingsStore.AvailableResolutions}"
-                        SelectedItem="{Binding SelectedResolution}"
-                        Style="{DynamicResource InstanceSettings.ComboBox.Style}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}" x:Name="ResolutionText" />
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding}" Value="Auto">
-                                        <Setter Property="Text" TargetName="ResolutionText" Value="{localization:Loc InstallationSettings_Resolution_Auto}" />
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
+                    <StackPanel
+                        Margin="0,5"
+                        Orientation="Vertical"
+                        Style="{DynamicResource InstanceSettings.ResolutionPanel.Style}">
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            Style="{DynamicResource InstanceSettings.SectionTitle.Style}"
+                            Text="{localization:Loc InstallationSettings_WindowResolutionLabel}" />
+                        <ComboBox
+                            ItemsSource="{Binding SettingsStore.AvailableResolutions}"
+                            SelectedItem="{Binding SelectedResolution}"
+                            Style="{DynamicResource InstanceSettings.ComboBox.Style}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" x:Name="ResolutionText" />
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding}" Value="Auto">
+                                            <Setter Property="Text" TargetName="ResolutionText" Value="{localization:Loc InstallationSettings_Resolution_Auto}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
                 <TextBlock
                     Margin="0,5,0,0"
                     Style="{DynamicResource InstanceSettings.SectionTitle.Style}"

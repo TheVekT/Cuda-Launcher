@@ -2,62 +2,67 @@
     Cursor="Hand"
     Height="140"
     Margin="0,0,15,0"
+    Opacity="{Binding CardOpacity}"
+    ToolTip="{Binding ValidationError}"
     Width="226"
     mc:Ignorable="d"
     x:Class="Launcher.UI.WPF.Views.Config.Components.ThemePreviewCard"
-    x:Name="CardRoot"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UserControl.Resources>
-        <helpers:StringFormatConverter x:Key="StringFormatConverter" />
-    </UserControl.Resources>
     <Grid>
         <Border
-            Background="{Binding P_AppBackground, ElementName=CardRoot}"
+            Background="{Binding AppBackgroundBrush}"
+            BorderBrush="{Binding BorderPrimaryBrush}"
             Style="{DynamicResource ThemePreviewCard.Container.Style}">
             <StackPanel Orientation="Vertical">
 
                 <Border
-                    Background="{Binding P_BackgroundSurface, ElementName=CardRoot}"
-                    BorderBrush="{Binding P_BorderSecondary, ElementName=CardRoot}"
+                    Background="{Binding BackgroundSurfaceBrush}"
+                    BorderBrush="{Binding BorderSecondaryBrush}"
                     Style="{DynamicResource ThemePreviewCard.PreviewSurface.Style}" />
 
                 <Border
-                    Background="{Binding P_InputBackground, ElementName=CardRoot}"
+                    Background="{Binding InputBackgroundBrush}"
                     Style="{DynamicResource ThemePreviewCard.PreviewInput.Style}" />
 
                 <Border
-                    Background="{Binding P_BackgroundAccent, ElementName=CardRoot}"
+                    Background="{Binding BackgroundAccentBrush}"
                     Style="{DynamicResource ThemePreviewCard.PreviewAccent.Style}">
                     <TextBlock
-                        FontFamily="{Binding P_GlobalFont, ElementName=CardRoot}"
-                        Foreground="{Binding P_ForegroundOnAccent, ElementName=CardRoot}"
+                        FontFamily="{Binding PreviewFont}"
+                        Foreground="{Binding ForegroundOnAccentBrush}"
                         Style="{DynamicResource ThemePreviewCard.PreviewAccentText.Style}"
                         Text="{localization:Loc ThemePreviewCard_ButtonLabel}" />
                 </Border>
 
                 <TextBlock
-                    FontFamily="{Binding P_GlobalFont, ElementName=CardRoot}"
-                    Foreground="{Binding P_ForegroundPrimary, ElementName=CardRoot}"
+                    FontFamily="{Binding PreviewFont}"
+                    Foreground="{Binding ForegroundPrimaryBrush}"
                     Style="{DynamicResource ThemePreviewCard.Title.Style}"
-                    Text="{Binding ThemeName, ElementName=CardRoot}" />
+                    Text="{Binding DisplayName}" />
 
                 <TextBlock
-                    FontFamily="{Binding P_GlobalFont, ElementName=CardRoot}"
-                    Foreground="{Binding P_ForegroundSecondary, ElementName=CardRoot}"
+                    FontFamily="{Binding PreviewFont}"
+                    Foreground="{Binding ForegroundSecondaryBrush}"
                     Style="{DynamicResource ThemePreviewCard.Author.Style}">
                     <TextBlock.Text>
                         <MultiBinding Converter="{StaticResource StringFormatConverter}">
                             <localization:Loc Key="ThemePreviewCard_CreatedByLabel" />
-                            <Binding ElementName="CardRoot" Path="ThemeAuthor" />
+                            <Binding Path="Author" />
                         </MultiBinding>
                     </TextBlock.Text>
                 </TextBlock>
             </StackPanel>
         </Border>
+
+        <Border
+            BorderBrush="{DynamicResource BackgroundAccentBrush}"
+            BorderThickness="2"
+            CornerRadius="{DynamicResource DefaultCorner}"
+            IsHitTestVisible="False"
+            Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}" />
     </Grid>
 </UserControl>

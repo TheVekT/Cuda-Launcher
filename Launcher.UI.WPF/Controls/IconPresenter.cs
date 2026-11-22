@@ -24,13 +24,15 @@ public class IconPresenter : Control
 {
     private readonly Viewbox _viewbox;
     private readonly Grid _canvasGrid;
+    private Path? _activePath;
+    private bool _activeUseFill;
 
     public static readonly DependencyProperty SourceProperty =
         DependencyProperty.Register(
             nameof(Source),
             typeof(object),
             typeof(IconPresenter),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnVisualPropertyChanged));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender, OnStructurePropertyChanged));
 
     public object? Source
     {
@@ -43,7 +45,7 @@ public class IconPresenter : Control
             nameof(StrokeThickness),
             typeof(double),
             typeof(IconPresenter),
-            new FrameworkPropertyMetadata(1.33, FrameworkPropertyMetadataOptions.AffectsRender, OnVisualPropertyChanged));
+            new FrameworkPropertyMetadata(1.33, FrameworkPropertyMetadataOptions.AffectsRender, OnAppearancePropertyChanged));
 
     public double StrokeThickness
     {
@@ -56,7 +58,7 @@ public class IconPresenter : Control
             nameof(RenderMode),
             typeof(IconRenderMode),
             typeof(IconPresenter),
-            new FrameworkPropertyMetadata(IconRenderMode.Auto, FrameworkPropertyMetadataOptions.AffectsRender, OnVisualPropertyChanged));
+            new FrameworkPropertyMetadata(IconRenderMode.Auto, FrameworkPropertyMetadataOptions.AffectsRender, OnStructurePropertyChanged));
 
     public IconRenderMode RenderMode
     {
@@ -70,7 +72,7 @@ public class IconPresenter : Control
         IsHitTestVisibleProperty.OverrideMetadata(typeof(IconPresenter), new FrameworkPropertyMetadata(false));
         ForegroundProperty.OverrideMetadata(
             typeof(IconPresenter),
-            new FrameworkPropertyMetadata(SystemColors.ControlTextBrush, FrameworkPropertyMetadataOptions.AffectsRender, OnVisualPropertyChanged));
+            new FrameworkPropertyMetadata(SystemColors.ControlTextBrush, FrameworkPropertyMetadataOptions.AffectsRender, OnAppearancePropertyChanged));
     }
 
     public IconPresenter()
@@ -115,10 +117,34 @@ public class IconPresenter : Control
         return arrangeBounds;
     }
 
-    private static void OnVisualPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    private static void OnStructurePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is IconPresenter presenter)
             presenter.RebuildVisual();
+    }
+
+    private static void OnAppearancePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is IconPresenter presenter)
+            presenter.UpdatePathAppearance();
+    }
+
+    private void UpdatePathAppearance()
+    {
+        if (_activePath == null)
+            return;
+
+        if (_activeUseFill)
+        {
+            _activePath.Fill = Foreground;
+            _activePath.Stroke = null;
+        }
+        else
+        {
+            _activePath.Fill = Brushes.Transparent;
+            _activePath.Stroke = Foreground;
+            _activePath.StrokeThickness = StrokeThickness;
+        }
     }
 
     private void RebuildVisual()
@@ -126,6 +152,8 @@ public class IconPresenter : Control
         _canvasGrid.Children.Clear();
         _canvasGrid.ClearValue(WidthProperty);
         _canvasGrid.ClearValue(HeightProperty);
+        _activePath = null;
+        _activeUseFill = false;
 
         switch (Source)
         {
@@ -161,7 +189,7 @@ public class IconPresenter : Control
     private void RenderGeometry(Geometry geometry)
     {
         Rect bounds = geometry.Bounds;
-        bool useFill = ResolveUseFill(geometry);
+        _activeUseFill = ResolveUseFill(geometry);
 
         var path = new Path
         {
@@ -171,19 +199,9 @@ public class IconPresenter : Control
             StrokeLineJoin = PenLineJoin.Round
         };
 
-        if (useFill)
-        {
-            path.Fill = Foreground;
-        }
-        else
-        {
-            path.Fill = Brushes.Transparent;
-            path.Stroke = Foreground;
-            path.StrokeThickness = StrokeThickness;
-        }
+        _activePath = path;
+        UpdatePathAppearance();
 
-        // Standard icon grids (16x16, 20x20, 24x24) keep Stretch=None inside a calibrated
-        // container so narrow glyphs (arrows, crosses, dots) preserve their optical size.
         if (!bounds.IsEmpty && bounds.Left >= -0.5 && bounds.Top >= -0.5 && bounds.Right <= 24.5 && bounds.Bottom <= 24.5)
         {
             double gridSize = ResolveCalibratedGridSize(bounds);
@@ -193,8 +211,6 @@ public class IconPresenter : Control
         }
         else
         {
-            // External icon packs with arbitrary viewboxes (e.g., 0..512) are scaled cleanly
-            // into a 24x24 base box without clipping.
             _canvasGrid.Width = 24;
             _canvasGrid.Height = 24;
             path.Stretch = Stretch.Uniform;
@@ -225,65 +241,35 @@ public class IconPresenter : Control
 
     private static bool IsFilledGeometryHeuristic(Geometry geometry)
     {
-        // GeometryGroup with multiple sub-geometries (e.g., Settings, Dots, Alert, Trash)
-        // represents multi-stroke line icons unless every sub-geometry is a compound filled path.
         if (geometry is GeometryGroup group)
         {
-            foreach (Geometry child in group.Children)
-            {
-                if (HasOpenFigure(child))
-                    return false;
-            }
+            if (group.Children.Count != 1)
+                return false;
 
-            // Single-child groups follow single-geometry logic; multi-child closed groups
-            // like Icon.Settings or Icon.Dots are stroked icons in this icon set.
-            return group.Children.Count == 1 && IsSinglePathFilled(group.Children[0]);
+            return IsClosedFilledPath(group.Children[0]);
         }
 
-        if (HasOpenFigure(geometry))
-            return false;
-
-        return IsSinglePathFilled(geometry);
+        return IsClosedFilledPath(geometry);
     }
 
-    private static bool IsSinglePathFilled(Geometry geometry)
+    private static bool IsClosedFilledPath(Geometry geometry)
     {
+        if (geometry is GeometryGroup nestedGroup)
+            return nestedGroup.Children.Count == 1 && IsClosedFilledPath(nestedGroup.Children[0]);
+
         PathGeometry pathGeo = geometry as PathGeometry ?? PathGeometry.CreateFromGeometry(geometry);
-
-        // Compound closed paths (e.g., Icon.Info, Icon.EditBanner) have >= 2 closed sub-figures.
-        if (pathGeo.Figures.Count >= 2)
-            return true;
-
-        if (pathGeo.Figures.Count == 1)
-        {
-            // Simple closed shapes (e.g., Icon.Play triangle, Icon.Skin shirt) are stroked;
-            // complex silhouettes with many segments (e.g., Icon.GitHub) are filled.
-            return pathGeo.Figures[0].Segments.Count > 22;
-        }
-
-        return false;
-    }
-
-    private static bool HasOpenFigure(Geometry geometry)
-    {
-        if (geometry is GeometryGroup group)
-        {
-            foreach (Geometry child in group.Children)
-            {
-                if (HasOpenFigure(child))
-                    return true;
-            }
-
+        if (pathGeo.Figures.Count == 0)
             return false;
-        }
 
-        PathGeometry pathGeo = geometry as PathGeometry ?? PathGeometry.CreateFromGeometry(geometry);
         foreach (PathFigure figure in pathGeo.Figures)
         {
             if (!figure.IsClosed)
-                return true;
+                return false;
         }
 
-        return false;
+        if (pathGeo.Figures.Count >= 2)
+            return true;
+
+        return pathGeo.Figures[0].Segments.Count > 22;
     }
 }

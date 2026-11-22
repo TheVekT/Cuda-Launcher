@@ -18,11 +18,9 @@
     xmlns:skeletons="clr-namespace:Launcher.UI.WPF.Views.Instances.Skeletons"
     xmlns:viewModels="clr-namespace:Launcher.UI.WPF.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UserControl.Resources>
-        <helpers:StringFormatConverter x:Key="StringFormatConverter" />
-    </UserControl.Resources>
     <controls:OverlayCard
         CloseCommand="{Binding CloseSelfCommand}"
+        IsSkeletonVisible="{Binding IsViewReady, Converter={StaticResource EqualConverter}, ConverterParameter=False}"
         Style="{DynamicResource EditInstanceView.OverlayCard.Style}"
         Subtitle="{localization:Loc InstallationSettings_Subtitle}"
         Title="{localization:Loc InstallationSettings_Title}"
@@ -98,15 +96,27 @@
                                         x:Name="SelectVersionComboBox">
                                         <ComboBoxItem Content="{Binding SelectedGameVersion}" />
                                     </ComboBox>
-                                    <Expander
-                                        Header="{localization:Loc InstallationSettings_LoaderVersionLabel}"
-                                        Style="{DynamicResource EditInstanceView.LoaderExpander.Style}">
-                                        <ComboBox
-                                            ItemsSource="{Binding LoaderVersions}"
-                                            MaxDropDownHeight="230"
-                                            SelectedItem="{Binding SelectedLoaderVersion}"
-                                            Style="{DynamicResource EditInstanceView.VersionComboBox.Style}" />
-                                    </Expander>
+                                    <Grid>
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedModLoader.Name}" Value="Vanilla">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <Expander
+                                            Header="{localization:Loc InstallationSettings_LoaderVersionLabel}"
+                                            Style="{DynamicResource EditInstanceView.LoaderExpander.Style}">
+                                            <ComboBox
+                                                ItemsSource="{Binding LoaderVersions}"
+                                                MaxDropDownHeight="230"
+                                                SelectedItem="{Binding SelectedLoaderVersion}"
+                                                Style="{DynamicResource EditInstanceView.VersionComboBox.Style}" />
+                                        </Expander>
+                                    </Grid>
                                 </StackPanel>
                                 <components:InstanceIconPickerControl
                                     Grid.Row="3"
@@ -135,6 +145,7 @@
                     Content="{localization:Loc InstallationSettings_Cancel}"
                     Grid.Column="0"
                     Style="{DynamicResource EditInstanceView.CancelButton.Style}"
+                    Tag="{DynamicResource Icon.Close}"
                     x:Name="CancelButton" />
                 <Button
                     Command="{Binding SaveCommand}"
@@ -142,6 +153,7 @@
                     Grid.Column="1"
                     IsDefault="True"
                     Style="{DynamicResource EditInstanceView.SaveButton.Style}"
+                    Tag="{DynamicResource Icon.Accept}"
                     x:Name="SaveButton" />
             </Grid>
         </controls:OverlayCard.FooterContent>

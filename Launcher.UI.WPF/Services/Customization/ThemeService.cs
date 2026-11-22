@@ -1,356 +1,152 @@
+using System.Diagnostics;
 using System.IO;
-using System.Text;
 using System.Windows;
-using System.Windows.Markup;
-using System.Windows.Media;
 using CommunityToolkit.Mvvm.Messaging;
+using FluentResults;
 using Launcher.Desktop.Customization.Abstractions;
 using Launcher.Desktop.Customization.Models;
-using Launcher.Desktop.Customization.Security;
-using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
-using Launcher.UI.WPF.Models.Shell;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
-using Launcher.UI.WPF.Services.Shell.Abstractions;
 
 namespace Launcher.UI.WPF.Services.Customization;
 
-public class ThemeService(
+public sealed class ThemeService(
     IThemeProvider themeProvider,
     IIconPackProvider iconPackProvider,
-    IXamlSecurityValidator xamlValidator,
-    INotificationService notificationService) : IThemeService
+    ThemeXamlLoader xamlLoader,
+    ResourceDictionarySlotManager slotManager) : IThemeService
 {
-    private static readonly string[] PreviewIconKeys =
-    [
-        "Icon.Play",
-        "Icon.Settings",
-        "Icon.Skin",
-        "Icon.Folder",
-        "Icon.Search",
-        "Icon.Add"
-    ];
+    private ThemePackage? _currentTheme;
 
-    private List<ThemeModel> _availableThemes = [];
-    private ThemeModel? _currentTheme;
+    public ThemePackage? CurrentTheme => _currentTheme;
 
-    private ResourceDictionary? _themeSlot;
-    private ResourceDictionary? _brushesSlot;
-    private ResourceDictionary? _themeIconsSlot;
-    private ResourceDictionary? _iconPackSlot;
+    public Task<IReadOnlyList<ThemePackage>> GetAllThemesAsync(CancellationToken ct = default) =>
+        themeProvider.GetAllThemesAsync(ct);
 
-    public ThemeModel? CurrentTheme => _currentTheme;
+    public Task<IReadOnlyList<IconPackPackage>> GetAllIconPacksAsync(CancellationToken ct = default) =>
+        iconPackProvider.GetAllIconPacksAsync(ct);
 
-    public ThemeModel? GetThemeByFileName(string fileName)
+    public Task<ThemePackage?> ResolveThemeAsync(string fileName, CancellationToken ct = default) =>
+        themeProvider.ResolveThemeAsync(fileName, ct);
+
+    public Task<Result> ImportThemeAsync(string themeFilePath, CancellationToken ct = default) =>
+        themeProvider.ImportThemeAsync(themeFilePath, ct);
+
+    public Task<Result> ImportIconPackAsync(string iconPackFilePath, CancellationToken ct = default) =>
+        iconPackProvider.ImportIconPackAsync(iconPackFilePath, ct);
+
+    public async Task<Result<ThemePackage>> ApplyThemeAsync(string themeFileName, CancellationToken ct = default)
     {
-        return themeProvider.GetThemeByFileName(fileName)
-               ?? _availableThemes.FirstOrDefault(t => t.ZipPath.Equals(fileName, StringComparison.OrdinalIgnoreCase));
-    }
+        if (string.IsNullOrWhiteSpace(themeFileName))
+            return Result.Fail<ThemePackage>("Theme file name is empty.");
 
-    public async Task<bool> ImportTheme(string themeFilePath)
-    {
-        if (string.IsNullOrEmpty(themeFilePath) || !File.Exists(themeFilePath)) return false;
+        var result = await TryApplySpecificThemeAsync(themeFileName, ct);
+        if (result.IsSuccess)
+            return result;
 
-        var result = await themeProvider.ImportThemeAsync(themeFilePath);
-        if (!result.IsSuccess)
+        // If no theme is active yet (e.g. startup with broken/deleted theme), fall back to default-dark.zip.
+        if (_currentTheme == null &&
+            !themeFileName.Equals(IconPackConstants.DefaultDarkThemeFile, StringComparison.OrdinalIgnoreCase))
         {
-            notificationService.ShowError(
-                LocalizableText.Key(LocKey.Errors_ImportTheme_Title),
-                LocalizableText.Key(LocKey.Errors_ImportTheme_Desc, result.Error ?? "Unknown error"));
-            return false;
-        }
-
-        WeakReferenceMessenger.Default.Send(new ThemeImportedMessage());
-        return true;
-    }
-
-    public async Task<bool> ImportIconPackAsync(string iconPackFilePath)
-    {
-        if (string.IsNullOrEmpty(iconPackFilePath) || !File.Exists(iconPackFilePath)) return false;
-
-        var result = await iconPackProvider.ImportIconPackAsync(iconPackFilePath);
-        if (!result.IsSuccess)
-        {
-            notificationService.ShowError(
-                LocalizableText.Key(LocKey.Errors_ImportIconPack_Title),
-                LocalizableText.Key(LocKey.Errors_ImportIconPack_Desc, result.Error ?? "Unknown error"));
-            return false;
-        }
-
-        WeakReferenceMessenger.Default.Send(new IconPackImportedMessage());
-        return true;
-    }
-
-    public List<ThemeModel> ReloadThemes()
-    {
-        _availableThemes = themeProvider.GetAllThemes();
-        return _availableThemes;
-    }
-
-    public void ChangeTheme(string themeFileName)
-    {
-        if (string.IsNullOrEmpty(themeFileName)) return;
-
-        var theme = GetThemeByFileName(themeFileName);
-        if (theme == null || !File.Exists(theme.XamlPath))
-        {
-            theme = themeProvider.ExtractAndProcessTheme(themeFileName);
-        }
-
-        if (theme == null || !File.Exists(theme.XamlPath)) return;
-
-        if (!theme.IsValid)
-        {
-            notificationService.ShowError(
-                LocalizableText.Key(LocKey.Errors_ThemeValidation_Title),
-                LocalizableText.Key(LocKey.Errors_ThemeValidation_Desc, theme.Name, theme.ValidationError ?? "Invalid XAML"));
-            return;
-        }
-
-        try
-        {
-            var newThemeDict = LoadValidatedDictionary(theme.XamlPath);
-            if (newThemeDict == null)
-            {
-                theme.IsValid = false;
-                theme.ValidationError ??= "Theme XAML failed security validation.";
-                notificationService.ShowError(
-                    LocalizableText.Key(LocKey.Errors_ThemeValidation_Title),
-                    LocalizableText.Key(LocKey.Errors_ThemeValidation_Desc, theme.Name, theme.ValidationError));
-                return;
-            }
-
-            ResourceDictionary? newThemeIconsDict = null;
-            string? themeDir = Path.GetDirectoryName(theme.XamlPath);
-            if (!string.IsNullOrEmpty(themeDir))
-            {
-                string themeIconsPath = Path.Combine(themeDir, "Icons.xaml");
-                if (File.Exists(themeIconsPath))
-                {
-                    newThemeIconsDict = LoadValidatedDictionary(themeIconsPath, isIconPack: true);
-                }
-            }
-
-            ApplySlotsOnUiThread(newThemeDict, newThemeIconsDict);
-
-            _currentTheme = theme;
-            WeakReferenceMessenger.Default.Send(new ThemeChangedMessage(themeFileName));
-        }
-        catch (Exception ex)
-        {
-            notificationService.ShowError(
-                LocalizableText.Key(LocKey.Errors_ThemeApply_Title),
-                LocalizableText.Key(LocKey.Errors_ThemeApply_Desc, ex.Message));
-        }
-    }
-
-    public Task ApplyIconPackAsync(IconPackModel iconPack)
-    {
-        if (iconPack == null ||
-            iconPack.IsAuto ||
-            iconPack.Id.Equals("auto", StringComparison.OrdinalIgnoreCase) ||
-            iconPack.FilePath.Equals("auto", StringComparison.OrdinalIgnoreCase) ||
-            iconPack.FilePath.Equals("theme-default", StringComparison.OrdinalIgnoreCase))
-        {
-            ResetIconPack();
-            return Task.CompletedTask;
-        }
-
-        if (!iconPack.IsValid || string.IsNullOrEmpty(iconPack.ExtractedPath) || !File.Exists(iconPack.ExtractedPath))
-        {
-            notificationService.ShowError(
-                LocalizableText.Key(LocKey.Errors_IconPackValidation_Title),
-                LocalizableText.Key(LocKey.Errors_IconPackValidation_Desc, iconPack.Name, iconPack.ValidationError ?? "Invalid XAML"));
-            return Task.CompletedTask;
-        }
-
-        try
-        {
-            var dict = LoadValidatedDictionary(iconPack.ExtractedPath, isIconPack: true);
-            if (dict == null)
-            {
-                iconPack.IsValid = false;
-                iconPack.ValidationError ??= "Icon pack XAML failed security validation.";
-                notificationService.ShowError(
-                    LocalizableText.Key(LocKey.Errors_IconPackValidation_Title),
-                    LocalizableText.Key(LocKey.Errors_IconPackValidation_Desc, iconPack.Name, iconPack.ValidationError));
-                return Task.CompletedTask;
-            }
-
-            SetIconPackSlot(dict);
-            WeakReferenceMessenger.Default.Send(new IconPackChangedMessage(iconPack.FilePath));
-        }
-        catch (Exception ex)
-        {
-            notificationService.ShowError(
-                LocalizableText.Key(LocKey.Errors_IconPackApply_Title),
-                LocalizableText.Key(LocKey.Errors_IconPackApply_Desc, ex.Message));
-        }
-
-        return Task.CompletedTask;
-    }
-
-    public void ResetIconPack()
-    {
-        SetIconPackSlot(null);
-        WeakReferenceMessenger.Default.Send(new IconPackChangedMessage("auto"));
-    }
-
-    public IReadOnlyList<Geometry> GetAutoPreviewGeometries()
-    {
-        var result = new List<Geometry>(PreviewIconKeys.Length);
-
-        foreach (var key in PreviewIconKeys)
-        {
-            Geometry? geo = null;
-
-            if (_themeIconsSlot != null && _themeIconsSlot.Contains(key) && _themeIconsSlot[key] is Geometry themeGeo)
-            {
-                geo = themeGeo;
-            }
-            else if (Application.Current?.Resources != null)
-            {
-                foreach (var dict in Application.Current.Resources.MergedDictionaries)
-                {
-                    if (ReferenceEquals(dict, _iconPackSlot))
-                        continue;
-
-                    var found = FindGeometryInDictionary(dict, key);
-                    if (found != null)
-                        geo = found;
-                }
-            }
-
-            if (geo != null)
-                result.Add(geo);
+            var fallback = await TryApplySpecificThemeAsync(IconPackConstants.DefaultDarkThemeFile, ct);
+            if (fallback.IsSuccess)
+                return fallback;
         }
 
         return result;
     }
 
-    private static Geometry? FindGeometryInDictionary(ResourceDictionary dict, string key)
+    public async Task<Result> ApplyIconPackAsync(string iconPackFileNameOrId, CancellationToken ct = default)
     {
-        if (dict.Contains(key) && dict[key] is Geometry g)
-            return g;
-
-        Geometry? match = null;
-        foreach (var merged in dict.MergedDictionaries)
+        if (string.IsNullOrWhiteSpace(iconPackFileNameOrId) ||
+            iconPackFileNameOrId.Equals(IconPackConstants.AutoPackId, StringComparison.OrdinalIgnoreCase) ||
+            iconPackFileNameOrId.Equals(IconPackConstants.LegacyAutoPackId, StringComparison.OrdinalIgnoreCase))
         {
-            var found = FindGeometryInDictionary(merged, key);
-            if (found != null)
-                match = found;
+            ResetIconPack();
+            return Result.Ok();
         }
 
-        return match;
+        var iconPack = await iconPackProvider.ResolveIconPackAsync(iconPackFileNameOrId, ct);
+        if (iconPack == null)
+        {
+            ResetIconPack();
+            return Result.Fail($"Icon pack '{iconPackFileNameOrId}' could not be found.");
+        }
+
+        if (!iconPack.IsValid || string.IsNullOrEmpty(iconPack.XamlPath) || !File.Exists(iconPack.XamlPath))
+        {
+            return Result.Fail(iconPack.ValidationError ?? "Icon pack XAML failed security validation.");
+        }
+
+        var dictResult = xamlLoader.LoadDictionaryFromFile(iconPack.XamlPath, isIconPack: true);
+        if (dictResult.IsFailed)
+        {
+            return Result.Fail(dictResult.Errors);
+        }
+
+        slotManager.SetIconPackSlot(dictResult.Value);
+        WeakReferenceMessenger.Default.Send(new IconPackChangedMessage(iconPack.FileName));
+        return Result.Ok();
     }
 
-    public void SetIconPackSlot(ResourceDictionary? iconPackDict)
+    public void ResetIconPack()
     {
-        var dispatcher = Application.Current.Dispatcher;
-        if (dispatcher.CheckAccess())
-        {
-            ReplaceIconPackSlot(iconPackDict);
-        }
-        else
-        {
-            dispatcher.Invoke(() => ReplaceIconPackSlot(iconPackDict));
-        }
+        slotManager.SetIconPackSlot(null);
+        WeakReferenceMessenger.Default.Send(new IconPackChangedMessage(IconPackConstants.AutoPackId));
     }
 
-    private void ReplaceIconPackSlot(ResourceDictionary? iconPackDict)
+    private async Task<Result<ThemePackage>> TryApplySpecificThemeAsync(string themeFileName, CancellationToken ct)
     {
-        var dicts = Application.Current.Resources.MergedDictionaries;
-        if (_iconPackSlot != null)
+        var theme = await themeProvider.ResolveThemeAsync(themeFileName, ct);
+        if (theme == null)
+            return Result.Fail<ThemePackage>($"Theme '{themeFileName}' was not found.");
+
+        if (!theme.IsValid || string.IsNullOrEmpty(theme.XamlPath) || !File.Exists(theme.XamlPath))
+            return Result.Fail<ThemePackage>(theme.ValidationError ?? "Theme XAML failed security validation.");
+
+        string? themeDir = Path.GetDirectoryName(theme.XamlPath);
+        string? themeIconsPath = !string.IsNullOrEmpty(themeDir) ? Path.Combine(themeDir, "Icons.xaml") : null;
+        bool hasBundledIcons = !string.IsNullOrEmpty(themeIconsPath) && File.Exists(themeIconsPath);
+
+        try
         {
-            dicts.Remove(_iconPackSlot);
-            _iconPackSlot = null;
-        }
+            var loadResult = slotManager.ExecuteThemeSwap(
+                () =>
+                {
+                    var themeDictResult = xamlLoader.LoadDictionaryFromFile(theme.XamlPath, isIconPack: false);
+                    if (themeDictResult.IsFailed)
+                        return Result.Fail<(ResourceDictionary ThemeDict, ResourceDictionary? IconsDict)>(themeDictResult.Errors);
 
-        if (iconPackDict != null)
+                    ResourceDictionary? iconsDict = null;
+                    if (hasBundledIcons)
+                    {
+                        var iconsResult = xamlLoader.LoadDictionaryFromFile(themeIconsPath!, isIconPack: true);
+                        if (iconsResult.IsFailed)
+                        {
+                            Debug.WriteLine($"[ThemeService] Bundled Icons.xaml in '{theme.FileName}' rejected: {iconsResult.Errors[0].Message}");
+                            return Result.Fail<(ResourceDictionary ThemeDict, ResourceDictionary? IconsDict)>(
+                                $"Bundled Icons.xaml is invalid: {iconsResult.Errors[0].Message}");
+                        }
+
+                        iconsDict = iconsResult.Value;
+                    }
+
+                    return Result.Ok<(ResourceDictionary ThemeDict, ResourceDictionary? IconsDict)>((themeDictResult.Value, iconsDict));
+                },
+                res => res.IsSuccess
+                    ? (true, res.Value.ThemeDict, res.Value.IconsDict)
+                    : (false, null, null));
+
+            if (loadResult.IsFailed)
+                return Result.Fail<ThemePackage>(loadResult.Errors);
+
+            _currentTheme = theme;
+            WeakReferenceMessenger.Default.Send(new ThemeChangedMessage(theme.FileName));
+            return Result.Ok(theme);
+        }
+        catch (Exception ex)
         {
-            dicts.Add(iconPackDict);
-            _iconPackSlot = iconPackDict;
+            return Result.Fail<ThemePackage>(ex.Message);
         }
-    }
-
-    private ResourceDictionary? LoadValidatedDictionary(string xamlPath, bool isIconPack = false)
-    {
-        string xamlContent = File.ReadAllText(xamlPath, Encoding.UTF8);
-        var validation = isIconPack
-            ? xamlValidator.ValidateIconPack(xamlContent)
-            : xamlValidator.Validate(xamlContent);
-        if (!validation.IsValid)
-            return null;
-
-        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xamlContent));
-        var parserContext = new ParserContext();
-        parserContext.XmlnsDictionary.Add("", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
-        parserContext.XmlnsDictionary.Add("x", "http://schemas.microsoft.com/winfx/2006/xaml");
-
-        return (ResourceDictionary)XamlReader.Load(stream, parserContext);
-    }
-
-    private void ApplySlotsOnUiThread(ResourceDictionary? newThemeDict, ResourceDictionary? newThemeIconsDict)
-    {
-        var dispatcher = Application.Current.Dispatcher;
-        if (dispatcher.CheckAccess())
-        {
-            ReplaceApplicationSlots(newThemeDict, newThemeIconsDict);
-        }
-        else
-        {
-            dispatcher.Invoke(() => ReplaceApplicationSlots(newThemeDict, newThemeIconsDict));
-        }
-    }
-
-    private void ReplaceApplicationSlots(ResourceDictionary? newThemeDict, ResourceDictionary? newThemeIconsDict)
-    {
-        var dicts = Application.Current.Resources.MergedDictionaries;
-
-        if (_brushesSlot != null)
-        {
-            dicts.Remove(_brushesSlot);
-            _brushesSlot = null;
-        }
-        else
-        {
-            var initialBrushes = dicts.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Brushes.xaml"));
-            if (initialBrushes != null)
-                dicts.Remove(initialBrushes);
-        }
-
-        if (_themeSlot != null)
-        {
-            dicts.Remove(_themeSlot);
-            _themeSlot = null;
-        }
-
-        if (_themeIconsSlot != null)
-        {
-            dicts.Remove(_themeIconsSlot);
-            _themeIconsSlot = null;
-        }
-
-        if (_iconPackSlot != null)
-            dicts.Remove(_iconPackSlot);
-
-        if (newThemeDict != null)
-        {
-            dicts.Add(newThemeDict);
-            _themeSlot = newThemeDict;
-        }
-
-        var brushes = new ResourceDictionary { Source = new Uri("Resources/Styles/Brushes.xaml", UriKind.Relative) };
-        dicts.Add(brushes);
-        _brushesSlot = brushes;
-
-        if (newThemeIconsDict != null)
-        {
-            dicts.Add(newThemeIconsDict);
-            _themeIconsSlot = newThemeIconsDict;
-        }
-
-        if (_iconPackSlot != null)
-            dicts.Add(_iconPackSlot);
     }
 }

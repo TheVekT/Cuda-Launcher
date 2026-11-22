@@ -45,3 +45,5 @@ $RECYCLE.BIN/
 
 # Publish folder (если ты делаешь Publish локально)
 /publish/
+# Local temporary testing artifacts
+tmp/

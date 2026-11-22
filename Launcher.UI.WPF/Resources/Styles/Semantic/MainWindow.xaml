@@ -36,17 +36,7 @@
     <Style
         BasedOn="{StaticResource AccentButtonStyle}"
         TargetType="Button"
-        x:Key="MainWindow.LoginButton.Style">
-        <Setter Property="Content" Value="{localization:Loc MainWindow_Header_LoginButton}" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IdentityStore.IsLoggedIn}" Value="True">
-                <Setter Property="Content" Value="{Binding IdentityStore.CurrentAccount.Username}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding IdentityStore.IsLoggedIn}" Value="False">
-                <Setter Property="Content" Value="{localization:Loc MainWindow_Header_LoginButton}" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+        x:Key="MainWindow.LoginButton.Style" />
 
     <Style TargetType="Border" x:Key="MainWindow.BannerContainer.Style">
         <Setter Property="Effect">
@@ -91,16 +81,7 @@
     <Style
         BasedOn="{StaticResource AccentButtonStyle}"
         TargetType="Button"
-        x:Key="MainWindow.PlayButtonCompact.Style">
-        <Setter Property="Content" Value="{localization:Loc Play_PlayButton}" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Play}" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding AppStore.IsGameRunning}" Value="True">
-                <Setter Property="Content" Value="{localization:Loc Play_PlayButton_Close}" />
-                <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+        x:Key="MainWindow.PlayButtonCompact.Style" />
 
     <Style
         BasedOn="{StaticResource DefaultButtonStyle}"
@@ -109,7 +90,6 @@
         <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
         <Setter Property="Height" Value="35" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Folder}" />
         <Setter Property="Width" Value="35" />
     </Style>
 
@@ -126,51 +106,29 @@
         <Setter Property="Height" Value="35" />
         <Setter Property="Margin" Value="6,0,0,0" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Settings}" />
         <Setter Property="Width" Value="35" />
     </Style>
 
-    <Style TargetType="UserControl" x:Key="MainWindow.InstallationsTab.Style">
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=InstallationsViewModel}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="UserControl" x:Key="MainWindow.InstallationsTab.Style" />
 
-    <Style TargetType="UserControl" x:Key="MainWindow.PlayTab.Style">
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=PlayViewModel}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="UserControl" x:Key="MainWindow.PlayTab.Style" />
 
-    <Style TargetType="UserControl" x:Key="MainWindow.SkinsTab.Style">
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding AppStore.CurrentView, Converter={StaticResource TypeMatchConverter}, ConverterParameter=SkinsViewModel}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="UserControl" x:Key="MainWindow.SkinsTab.Style" />
 
     <Style TargetType="Border" x:Key="MainWindow.OverlayBackdrop.Style">
-        <Setter Property="Background" Value="#10000000" />
+        <Setter Property="Background" Value="{DynamicResource ModalBackdropScrimBrush}" />
     </Style>
 
     <Style TargetType="Border" x:Key="MainWindow.OverlaySurface.Style">
-        <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource OverlayBackgroundPrimaryBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect
-                    BlurRadius="120"
+                    BlurRadius="80"
                     Color="Black"
-                    Opacity="1"
-                    RenderingBias="Quality"
+                    Opacity="0.75"
+                    RenderingBias="Performance"
                     ShadowDepth="0" />
             </Setter.Value>
         </Setter>
@@ -203,9 +161,9 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Path" x:Key="MainWindow.DragDropIcon.Style">
-        <Setter Property="Data" Value="{DynamicResource Icon.Upload}" />
-        <Setter Property="Stroke" Value="{DynamicResource ForegroundSecondaryBrush}" />
+    <Style TargetType="controls:IconPresenter" x:Key="MainWindow.DragDropIcon.Style">
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="Source" Value="{DynamicResource Icon.Upload}" />
         <Setter Property="StrokeThickness" Value="1.5" />
     </Style>
 

@@ -3,6 +3,8 @@ using System.IO.Compression;
 using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
+using Launcher.Desktop.Customization.Internal;
+using Launcher.Desktop.Customization.Security;
 using Launcher.Desktop.Files.Abstractions;
 using Launcher.Desktop.Files.Models;
 
@@ -21,6 +23,16 @@ public class FileTypeDetector : IFileTypeDetector
         "META-INF/mods.toml",
         "mcmod.info",
         "litemod.json"
+    };
+
+    private static readonly HashSet<string> ThemeOnlyElements = new(StringComparer.Ordinal)
+    {
+        "Style",
+        "ControlTemplate",
+        "DataTemplate",
+        "FontFamily",
+        "CornerRadius",
+        "Thickness"
     };
 
     /// <inheritdoc />
@@ -95,8 +107,12 @@ public class FileTypeDetector : IFileTypeDetector
         {
             using var archive = ZipFile.OpenRead(filePath);
 
-            var hasThemeXaml = false;
-            var hasIconsXaml = false;
+            bool hasThemeXaml = PackageArchiveStore.FindRootEntry(archive, "Theme.xaml") != null;
+            bool hasIconsXaml = PackageArchiveStore.FindRootEntry(archive, "Icons.xaml") != null;
+
+            if (hasThemeXaml) return ParsedFileType.LauncherTheme;
+            if (hasIconsXaml) return ParsedFileType.LauncherIconPack;
+
             var isWorldSave = false;
             var isResourcepack = false;
             var isShaderpack = false;
@@ -104,14 +120,6 @@ public class FileTypeDetector : IFileTypeDetector
             foreach (var entry in archive.Entries)
             {
                 var entryName = entry.FullName.Replace('\\', '/').ToLowerInvariant();
-
-                if (entryName.Equals("theme.xaml", StringComparison.Ordinal) ||
-                    entryName.EndsWith("/theme.xaml", StringComparison.Ordinal))
-                    hasThemeXaml = true;
-
-                if (entryName.Equals("icons.xaml", StringComparison.Ordinal) ||
-                    entryName.EndsWith("/icons.xaml", StringComparison.Ordinal))
-                    hasIconsXaml = true;
 
                 if (entryName.EndsWith("level.dat", StringComparison.Ordinal))
                     isWorldSave = true;
@@ -126,8 +134,6 @@ public class FileTypeDetector : IFileTypeDetector
                     isShaderpack = true;
             }
 
-            if (hasThemeXaml) return ParsedFileType.LauncherTheme;
-            if (hasIconsXaml) return ParsedFileType.LauncherIconPack;
             if (isWorldSave) return ParsedFileType.MinecraftWorldSave;
             if (isShaderpack) return ParsedFileType.MinecraftShaderpack;
             if (isResourcepack) return ParsedFileType.MinecraftResourcepack;
@@ -144,13 +150,7 @@ public class FileTypeDetector : IFileTypeDetector
     {
         try
         {
-            var settings = new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                XmlResolver = null,
-                IgnoreComments = true,
-                IgnoreWhitespace = true
-            };
+            var settings = XamlSecurityValidator.CreateSecureXmlReaderSettings();
 
             using var stream = File.OpenRead(filePath);
             using var reader = XmlReader.Create(stream, settings);
@@ -161,13 +161,13 @@ public class FileTypeDetector : IFileTypeDetector
 
             XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
             bool hasIconKey = false;
-            bool hasThemeColor = false;
+            bool hasThemeElement = false;
 
             foreach (var el in doc.Root.Elements())
             {
-                if (el.Name.LocalName == "Color")
+                if (ThemeOnlyElements.Contains(el.Name.LocalName))
                 {
-                    hasThemeColor = true;
+                    hasThemeElement = true;
                     break;
                 }
 
@@ -178,7 +178,7 @@ public class FileTypeDetector : IFileTypeDetector
                 }
             }
 
-            return hasIconKey && !hasThemeColor
+            return hasIconKey && !hasThemeElement
                 ? ParsedFileType.LauncherIconPack
                 : ParsedFileType.Unknown;
         }

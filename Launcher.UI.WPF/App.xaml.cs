@@ -116,7 +116,18 @@ public partial class App
         
         // Infrastructure Services
         services.AddInfrastructureConfigServices();
-        services.AddCustomizationServices();
+        services.AddCustomizationServices(security =>
+        {
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Controls");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers.Localization");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers.Enums");
+
+            security.AllowedClrAssemblies.Add("Launcher.UI.WPF");
+            var actualAssemblyName = typeof(App).Assembly.GetName().Name;
+            if (!string.IsNullOrWhiteSpace(actualAssemblyName))
+                security.AllowedClrAssemblies.Add(actualAssemblyName);
+        });
         services.AddFilesServices();
         services.AddIntegrationsServices();
         services.AddLocalizationServices();

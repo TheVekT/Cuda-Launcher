@@ -5,7 +5,9 @@ using Launcher.Engine.Instances.Abstractions;
 using Launcher.Engine.Instances.Models;
 using Launcher.Desktop.Files.Abstractions;
 using Launcher.Desktop.Files.Models;
+using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
+using Launcher.UI.WPF.Models.Shell;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Shell.Abstractions;
 
@@ -15,10 +17,15 @@ public class ImportOrchestratorService(
     IFileTypeDetector fileTypeDetector,
     IInstanceFileSystemService instanceFileSystemService,
     IThemeService themeService,
-    ILocalizationService localizationService)
+    ILocalizationService localizationService,
+    INotificationService notificationService)
     : IImportOrchestratorService
 {
-    public async Task<int> ProcessDroppedFilesAsync(string[] files, MinecraftInstance? currentInstance, IProgress<(double Percent, string FileName)> progress, CancellationToken token)
+    public async Task<int> ProcessDroppedFilesAsync(
+        string[] files,
+        MinecraftInstance? currentInstance,
+        IProgress<(double Percent, string FileName)> progress,
+        CancellationToken token)
     {
         int totalFiles = files.Length;
         int processedFiles = 0;
@@ -34,14 +41,14 @@ public class ImportOrchestratorService(
 
             string fileName = Path.GetFileName(file);
             fileName = fileName.Length > 32 ? fileName.Remove(32) : fileName;
-            
+
             double currentPercent = ((double)processedFiles / totalFiles) * 100;
             progress?.Report((currentPercent, fileName));
 
             try
             {
                 var fileType = await fileTypeDetector.ParseFileAsync(file);
-                
+
                 switch (fileType)
                 {
                     case ParsedFileType.MinecraftMod:
@@ -61,23 +68,46 @@ public class ImportOrchestratorService(
                         await instanceFileSystemService.ImportSaveAsync(currentInstance, file, token);
                         break;
                     case ParsedFileType.LauncherTheme:
-                        if (!await themeService.ImportTheme(file)) continue;
+                    {
+                        var themeResult = await themeService.ImportThemeAsync(file, token);
+                        if (themeResult.IsFailed)
+                        {
+                            notificationService.ShowError(
+                                LocalizableText.Key(LocKey.Errors_ImportTheme_Title),
+                                LocalizableText.Key(LocKey.Errors_ImportTheme_Desc, themeResult.Errors.FirstOrDefault()?.Message ?? "Unknown error"));
+                            continue;
+                        }
                         themesChanged = true;
                         break;
+                    }
                     case ParsedFileType.LauncherIconPack:
-                        if (!await themeService.ImportIconPackAsync(file)) continue;
+                    {
+                        var packResult = await themeService.ImportIconPackAsync(file, token);
+                        if (packResult.IsFailed)
+                        {
+                            notificationService.ShowError(
+                                LocalizableText.Key(LocKey.Errors_ImportIconPack_Title),
+                                LocalizableText.Key(LocKey.Errors_ImportIconPack_Desc, packResult.Errors.FirstOrDefault()?.Message ?? "Unknown error"));
+                            continue;
+                        }
                         iconPacksChanged = true;
                         break;
+                    }
                     case ParsedFileType.LauncherLocalization:
-                        var langResult = await localizationService.ImportLocalization(file);
-                        if (!langResult.IsSuccess)
+                    {
+                        var langResult = await localizationService.ImportLocalizationAsync(file);
+                        if (langResult.IsFailed)
                         {
+                            notificationService.ShowError(
+                                LocalizableText.Key(LocKey.Errors_ImportLanguage_Title),
+                                LocalizableText.Key(LocKey.Errors_ImportLanguage_Desc, langResult.Errors.FirstOrDefault()?.Message ?? "Unknown error"));
                             continue;
                         }
                         langsChanged = true;
                         break;
+                    }
                     case ParsedFileType.Unknown:
-                        default:
+                    default:
                         Debug.WriteLine($"Unknown file type for '{file}'. Skipping.");
                         continue;
                 }
@@ -89,11 +119,10 @@ public class ImportOrchestratorService(
             {
                 processedFiles++;
                 double newPercent = ((double)processedFiles / totalFiles) * 100;
-                
                 progress?.Report((newPercent, fileName));
             }
         }
-        
+
         if (themesChanged) WeakReferenceMessenger.Default.Send(new ThemeImportedMessage());
         if (iconPacksChanged) WeakReferenceMessenger.Default.Send(new IconPackImportedMessage());
         if (langsChanged) WeakReferenceMessenger.Default.Send(new LanguageImportedMessage());

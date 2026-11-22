@@ -1,35 +1,27 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
+using FluentResults;
 using Launcher.Desktop.Customization.Abstractions;
+using Launcher.Desktop.Customization.Internal;
 using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Customization.Security;
 using Launcher.Engine.Config.Abstractions;
 
 namespace Launcher.Desktop.Customization;
 
-public class IconPackProvider : IIconPackProvider
+public sealed class IconPackProvider : IIconPackProvider
 {
-    private static readonly string[] PreviewIconKeys =
-    [
-        "Icon.Play",
-        "Icon.Settings",
-        "Icon.Skin",
-        "Icon.Folder",
-        "Icon.Search",
-        "Icon.Add"
-    ];
+    private const string LogPrefix = nameof(IconPackProvider);
 
     private readonly IXamlSecurityValidator _xamlValidator;
     private readonly string _iconPacksRoot;
     private readonly string _cacheRoot;
     private readonly ConcurrentDictionary<string, XamlValidationResult> _validationCache = new(StringComparer.Ordinal);
-    private List<IconPackModel> _cachedPacks = [];
+    private volatile IReadOnlyList<IconPackPackage> _cachedPacks = [];
 
     public IconPackProvider(ILauncherPathsService pathsService, IXamlSecurityValidator xamlValidator)
     {
@@ -41,270 +33,237 @@ public class IconPackProvider : IIconPackProvider
         Directory.CreateDirectory(_cacheRoot);
     }
 
-    public Task<List<IconPackModel>> GetAllIconPacksAsync()
+    public async Task<IReadOnlyList<IconPackPackage>> GetAllIconPacksAsync(CancellationToken ct = default)
     {
-        var list = new List<IconPackModel>();
         if (!Directory.Exists(_iconPacksRoot))
         {
-            _cachedPacks = list;
-            return Task.FromResult(list);
+            _cachedPacks = [];
+            return _cachedPacks;
         }
 
         Directory.CreateDirectory(_cacheRoot);
 
         var files = Directory.GetFiles(_iconPacksRoot, "*.zip")
             .Concat(Directory.GetFiles(_iconPacksRoot, "*.xaml"))
-            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
+        var list = new List<IconPackPackage>(files.Length);
         var activeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var filePath in files)
         {
+            ct.ThrowIfCancellationRequested();
             try
             {
-                var model = ProcessIconPackFile(filePath);
-                if (model != null)
+                var package = await ProcessIconPackFileAsync(filePath, ct).ConfigureAwait(false);
+                if (package != null)
                 {
-                    list.Add(model);
-                    activeIds.Add(model.Id);
+                    list.Add(package);
+                    activeIds.Add(package.Metadata.Id);
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                Debug.WriteLine($"[IconPackProvider] Error loading icon pack '{filePath}': {ex.Message}");
+                Debug.WriteLine($"[{LogPrefix}] Error loading icon pack '{filePath}': {ex.Message}");
             }
         }
 
-        CleanupOrphanedCaches(activeIds);
+        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeIds, LogPrefix);
 
-        var sorted = list.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        var sorted = list.OrderBy(p => p.Metadata.Name, StringComparer.OrdinalIgnoreCase).ToList();
         _cachedPacks = sorted;
-        return Task.FromResult(sorted);
+        return sorted;
     }
 
-    public Task<ImportResult> ImportIconPackAsync(string sourceArchiveOrXamlPath)
-    {
-        if (string.IsNullOrEmpty(sourceArchiveOrXamlPath) || !File.Exists(sourceArchiveOrXamlPath))
-            return Task.FromResult(ImportResult.Fail("Selected file does not exist."));
-
-        string ext = Path.GetExtension(sourceArchiveOrXamlPath);
-
-        try
-        {
-            if (ext.Equals(".zip", StringComparison.OrdinalIgnoreCase))
-            {
-                using var archive = ZipFile.OpenRead(sourceArchiveOrXamlPath);
-
-                bool hasThemeXaml = archive.Entries.Any(e =>
-                    e.FullName.Replace('\\', '/').Equals("theme.xaml", StringComparison.OrdinalIgnoreCase) ||
-                    e.FullName.Replace('\\', '/').EndsWith("/theme.xaml", StringComparison.OrdinalIgnoreCase));
-
-                if (hasThemeXaml)
-                    return Task.FromResult(ImportResult.Fail("Archive is a launcher theme (contains Theme.xaml), not an icon pack."));
-
-                var iconsEntry = archive.Entries.FirstOrDefault(e =>
-                    e.FullName.Replace('\\', '/').Equals("icons.xaml", StringComparison.OrdinalIgnoreCase) ||
-                    e.FullName.Replace('\\', '/').EndsWith("/icons.xaml", StringComparison.OrdinalIgnoreCase));
-
-                if (iconsEntry == null)
-                    return Task.FromResult(ImportResult.Fail("Icons.xaml was not found in the archive."));
-
-                string iconsContent;
-                using (var reader = new StreamReader(iconsEntry.Open(), Encoding.UTF8))
-                {
-                    iconsContent = reader.ReadToEnd();
-                }
-
-                var validation = _xamlValidator.ValidateIconPack(iconsContent);
-                if (!validation.IsValid)
-                    return Task.FromResult(ImportResult.Fail(validation.Error ?? "Icons.xaml failed security validation."));
-            }
-            else if (ext.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
-            {
-                string xamlContent = File.ReadAllText(sourceArchiveOrXamlPath, Encoding.UTF8);
-                var validation = _xamlValidator.ValidateIconPack(xamlContent);
-                if (!validation.IsValid)
-                    return Task.FromResult(ImportResult.Fail(validation.Error ?? "XAML failed icon pack validation."));
-
-                var previews = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                ExtractPreviewGeometries(xamlContent, previews);
-                if (previews.Count == 0)
-                    return Task.FromResult(ImportResult.Fail("XAML file does not contain any 'Icon.*' geometries."));
-            }
-            else
-            {
-                return Task.FromResult(ImportResult.Fail("Icon pack must be a .zip archive or .xaml file."));
-            }
-
-            Directory.CreateDirectory(_iconPacksRoot);
-            var destPath = Path.Combine(_iconPacksRoot, Path.GetFileName(sourceArchiveOrXamlPath));
-            File.Copy(sourceArchiveOrXamlPath, destPath, overwrite: true);
-
-            return Task.FromResult(ImportResult.Success);
-        }
-        catch (InvalidDataException)
-        {
-            return Task.FromResult(ImportResult.Fail("File is not a valid ZIP archive."));
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(ImportResult.Fail(ex.Message));
-        }
-    }
-
-    public async Task<IconPackModel?> ResolveIconPackAsync(string fileNameOrId)
+    public async Task<IconPackPackage?> ResolveIconPackAsync(string fileNameOrId, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(fileNameOrId) ||
-            fileNameOrId.Equals("auto", StringComparison.OrdinalIgnoreCase) ||
-            fileNameOrId.Equals("theme-default", StringComparison.OrdinalIgnoreCase))
+            fileNameOrId.Equals(IconPackConstants.AutoPackId, StringComparison.OrdinalIgnoreCase) ||
+            fileNameOrId.Equals(IconPackConstants.LegacyAutoPackId, StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
         var cached = _cachedPacks.FirstOrDefault(p =>
-            p.FilePath.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase) ||
-            p.Id.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase));
+            p.FileName.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase) ||
+            p.Metadata.Id.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase));
 
-        if (cached != null)
+        if (cached != null && !string.IsNullOrEmpty(cached.XamlPath) && File.Exists(cached.XamlPath))
             return cached;
 
-        var all = await GetAllIconPacksAsync();
+        var all = await GetAllIconPacksAsync(ct).ConfigureAwait(false);
         return all.FirstOrDefault(p =>
-            p.FilePath.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase) ||
-            p.Id.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase));
+            p.FileName.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase) ||
+            p.Metadata.Id.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase));
     }
 
-    private IconPackModel? ProcessIconPackFile(string filePath)
+    public async Task<Result> ImportIconPackAsync(string sourceArchiveOrXamlPath, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(sourceArchiveOrXamlPath) || !File.Exists(sourceArchiveOrXamlPath))
+            return Result.Fail("Selected file does not exist.");
+
+        string ext = Path.GetExtension(sourceArchiveOrXamlPath);
+
+        return await Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                if (ext.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var archive = ZipFile.OpenRead(sourceArchiveOrXamlPath);
+
+                    if (PackageArchiveStore.FindRootEntry(archive, "Theme.xaml") != null)
+                        return Result.Fail("Archive is a launcher theme (contains Theme.xaml), not an icon pack.");
+
+                    var iconsEntry = PackageArchiveStore.FindRootEntry(archive, "Icons.xaml");
+                    if (iconsEntry == null)
+                        return Result.Fail("Icons.xaml was not found at the root of the archive.");
+
+                    string iconsContent;
+                    using (var reader = new StreamReader(iconsEntry.Open(), Encoding.UTF8))
+                    {
+                        iconsContent = reader.ReadToEnd();
+                    }
+
+                    var validation = _xamlValidator.ValidateIconPack(iconsContent);
+                    if (!validation.IsValid)
+                        return Result.Fail(validation.Error ?? "Icons.xaml failed security validation.");
+
+                    if (!ContainsAnyIconKey(iconsContent))
+                        return Result.Fail("Icons.xaml does not contain any 'Icon.*' resources.");
+                }
+                else if (ext.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
+                {
+                    string xamlContent = File.ReadAllText(sourceArchiveOrXamlPath, Encoding.UTF8);
+                    var validation = _xamlValidator.ValidateIconPack(xamlContent);
+                    if (!validation.IsValid)
+                        return Result.Fail(validation.Error ?? "XAML failed icon pack validation.");
+
+                    if (!ContainsAnyIconKey(xamlContent))
+                        return Result.Fail("XAML file does not contain any valid 'Icon.*' resources.");
+                }
+                else
+                {
+                    return Result.Fail("Icon pack must be a .zip archive or .xaml file.");
+                }
+
+                Directory.CreateDirectory(_iconPacksRoot);
+                var destPath = Path.Combine(_iconPacksRoot, Path.GetFileName(sourceArchiveOrXamlPath));
+                File.Copy(sourceArchiveOrXamlPath, destPath, overwrite: true);
+
+                return Result.Ok();
+            }
+            catch (InvalidDataException)
+            {
+                return Result.Fail("File is not a valid ZIP archive.");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Result.Fail(ex.Message);
+            }
+        }, ct).ConfigureAwait(false);
+    }
+
+    private async Task<IconPackPackage?> ProcessIconPackFileAsync(string filePath, CancellationToken ct)
     {
         string fileName = Path.GetFileName(filePath);
         string packId = Path.GetFileNameWithoutExtension(filePath);
         string ext = Path.GetExtension(filePath);
 
-        string name = packId;
-        string author = "Unknown";
-        string description = string.Empty;
-        string version = "1.0.0";
+        string fileHash = await PackageArchiveStore.ComputeFileSha256Async(filePath, ct).ConfigureAwait(false);
+        PackageMetadata metadata;
         string iconsXamlPath;
 
         if (ext.Equals(".zip", StringComparison.OrdinalIgnoreCase))
         {
-            string fileHash = ComputeFileSha256(filePath);
             string cacheDir = Path.Combine(_cacheRoot, packId, fileHash);
             iconsXamlPath = Path.Combine(cacheDir, "Icons.xaml");
 
             if (!Directory.Exists(cacheDir) || !File.Exists(iconsXamlPath))
             {
-                ExtractZipArchiveSafely(filePath, cacheDir);
+                await PackageArchiveStore.ExtractZipSafelyAsync(filePath, cacheDir, LogPrefix, ct).ConfigureAwait(false);
             }
 
-            CleanupStaleCaches(packId, fileHash);
+            PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, packId, fileHash, LogPrefix);
 
             if (!File.Exists(iconsXamlPath))
             {
-                return new IconPackModel
-                {
-                    Id = packId,
-                    Name = name,
-                    Author = author,
-                    FilePath = fileName,
-                    ExtractedPath = string.Empty,
-                    IsValid = false,
-                    ValidationError = "Icons.xaml not found in icon pack archive."
-                };
+                return new IconPackPackage(
+                    new PackageMetadata(packId, packId, "Unknown", string.Empty, "1.0.0"),
+                    fileName,
+                    string.Empty,
+                    fileHash,
+                    XamlValidationResult.Fail("Icons.xaml not found at the root of the icon pack archive."),
+                    []);
             }
 
-            var manifestPath = Path.Combine(cacheDir, "manifest.json");
-            if (File.Exists(manifestPath))
-            {
-                try
-                {
-                    var json = File.ReadAllText(manifestPath, Encoding.UTF8);
-                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                    var manifest = JsonSerializer.Deserialize<IconPackModel>(json, options);
-                    if (manifest != null)
-                    {
-                        if (!string.IsNullOrWhiteSpace(manifest.Name)) name = manifest.Name;
-                        if (!string.IsNullOrWhiteSpace(manifest.Author)) author = manifest.Author;
-                        if (!string.IsNullOrWhiteSpace(manifest.Description)) description = manifest.Description;
-                        if (!string.IsNullOrWhiteSpace(manifest.Version)) version = manifest.Version;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"[IconPackProvider] Error reading manifest for '{packId}': {ex.Message}");
-                }
-            }
+            metadata = await PackageArchiveStore.ReadManifestAsync(cacheDir, packId, LogPrefix, ct).ConfigureAwait(false);
         }
         else if (ext.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
         {
             iconsXamlPath = filePath;
+            metadata = new PackageMetadata(packId, packId, "Unknown", string.Empty, "1.0.0");
         }
         else
         {
             return null;
         }
 
-        var (isValid, validationError, previewIcons) = ValidateAndExtractPreview(iconsXamlPath);
-
-        return new IconPackModel
-        {
-            Id = packId,
-            Name = name,
-            Author = author,
-            Description = description,
-            Version = version,
-            FilePath = fileName,
-            ExtractedPath = iconsXamlPath,
-            IsValid = isValid,
-            ValidationError = validationError,
-            PreviewIcons = previewIcons
-        };
+        var (validation, previews) = await ValidateAndExtractPreviewsAsync(iconsXamlPath, ct).ConfigureAwait(false);
+        return new IconPackPackage(metadata, fileName, iconsXamlPath, fileHash, validation, previews);
     }
 
-    private (bool IsValid, string? Error, Dictionary<string, string> PreviewIcons) ValidateAndExtractPreview(string iconsXamlPath)
+    private async Task<(XamlValidationResult Validation, IReadOnlyList<IconPreviewItem> Previews)> ValidateAndExtractPreviewsAsync(
+        string iconsXamlPath,
+        CancellationToken ct)
     {
-        var previews = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
         try
         {
-            string xamlContent = File.ReadAllText(iconsXamlPath, Encoding.UTF8);
-            string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(xamlContent))).ToLowerInvariant();
+            string xamlContent = await File.ReadAllTextAsync(iconsXamlPath, Encoding.UTF8, ct).ConfigureAwait(false);
+            string contentHash = PackageArchiveStore.ComputeStringSha256(xamlContent);
 
-            if (!_validationCache.TryGetValue(hash, out var result) || !result.IsValid)
-            {
-                result = _xamlValidator.ValidateIconPack(xamlContent);
-                _validationCache[hash] = result;
-            }
+            var validation = _validationCache.GetOrAdd(contentHash, _ => _xamlValidator.ValidateIconPack(xamlContent));
+            if (!validation.IsValid)
+                return (validation, []);
 
-            if (!result.IsValid)
-                return (false, result.Error, previews);
-
-            ExtractPreviewGeometries(xamlContent, previews);
-            return (true, null, previews);
+            var previews = ExtractPreviewItems(xamlContent);
+            return (validation, previews);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return (false, ex.Message, previews);
+            return (XamlValidationResult.Fail(ex.Message), []);
         }
     }
 
-    public static void ExtractPreviewGeometries(string xamlContent, Dictionary<string, string> previews)
+    private static bool ContainsAnyIconKey(string xamlContent)
     {
-        var settings = new XmlReaderSettings
-        {
-            DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null,
-            IgnoreComments = true,
-            IgnoreWhitespace = true
-        };
-
+        var settings = XamlSecurityValidator.CreateSecureXmlReaderSettings();
         using var stringReader = new StringReader(xamlContent);
         using var reader = XmlReader.Create(stringReader, settings);
         var doc = XDocument.Load(reader);
-        if (doc.Root == null) return;
+        if (doc.Root == null) return false;
 
         XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
-        var allGeometries = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        return doc.Root.Elements().Any(el =>
+        {
+            string? key = el.Attribute(xNs + "Key")?.Value;
+            return !string.IsNullOrEmpty(key) && key.StartsWith("Icon.", StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    public static IReadOnlyList<IconPreviewItem> ExtractPreviewItems(string xamlContent)
+    {
+        var settings = XamlSecurityValidator.CreateSecureXmlReaderSettings();
+        using var stringReader = new StringReader(xamlContent);
+        using var reader = XmlReader.Create(stringReader, settings);
+        var doc = XDocument.Load(reader);
+        if (doc.Root == null)
+            return [];
+
+        XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var allItems = new Dictionary<string, IconPreviewItem>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var el in doc.Root.Elements())
         {
@@ -312,118 +271,62 @@ public class IconPackProvider : IIconPackProvider
             if (string.IsNullOrEmpty(key) || !key.StartsWith("Icon.", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            string? pathData = null;
+            IconPreviewItem? item = null;
             if (el.Name.LocalName == "Geometry")
             {
-                pathData = el.Value.Trim();
+                string data = el.Value.Trim();
+                if (!string.IsNullOrEmpty(data))
+                    item = new IconPreviewItem(key, IconPreviewKind.GeometryPath, data);
             }
-            else if (el.Name.LocalName == "GeometryGroup")
+            else if (el.Name.LocalName == "GeometryGroup" && el.Elements().All(c => c.Name.LocalName == "Geometry"))
             {
                 var segments = el.Elements()
-                    .Where(c => c.Name.LocalName == "Geometry")
                     .Select(c => c.Value.Trim())
                     .Where(s => !string.IsNullOrEmpty(s));
-                pathData = string.Join(" ", segments);
+                string joined = string.Join(" ", segments);
+                if (!string.IsNullOrEmpty(joined))
+                    item = new IconPreviewItem(key, IconPreviewKind.GeometryPath, joined);
             }
-            else if (el.Name.LocalName == "PathGeometry")
+            else if (el.Name.LocalName == "PathGeometry" && !el.HasElements)
             {
-                pathData = el.Attribute("Figures")?.Value?.Trim();
+                string? data = el.Attribute("Figures")?.Value?.Trim();
+                if (!string.IsNullOrEmpty(data))
+                    item = new IconPreviewItem(key, IconPreviewKind.GeometryPath, data);
+            }
+            else if (el.Name.LocalName is "DrawingGroup" or "DrawingImage" or "GeometryDrawing"
+                     or "PathGeometry" or "GeometryGroup" or "EllipseGeometry" or "RectangleGeometry" or "LineGeometry" or "CombinedGeometry")
+            {
+                var clone = new XElement(el);
+                clone.Attribute(xNs + "Key")?.Remove();
+                item = new IconPreviewItem(key, IconPreviewKind.XamlFragment, clone.ToString(SaveOptions.DisableFormatting));
             }
 
-            if (!string.IsNullOrWhiteSpace(pathData))
-                allGeometries[key] = pathData;
+            if (item != null)
+                allItems[key] = item;
         }
 
-        foreach (var key in PreviewIconKeys)
+        var previews = new List<IconPreviewItem>(6);
+        var addedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var key in IconPackConstants.PreviewIconKeys)
         {
-            if (allGeometries.TryGetValue(key, out var data))
-                previews[key] = data;
+            if (allItems.TryGetValue(key, out var item))
+            {
+                previews.Add(item);
+                addedKeys.Add(key);
+            }
         }
 
         if (previews.Count < 6)
         {
-            foreach (var kvp in allGeometries)
+            foreach (var kvp in allItems)
             {
                 if (previews.Count >= 6) break;
-                previews.TryAdd(kvp.Key, kvp.Value);
+                if (addedKeys.Add(kvp.Key))
+                    previews.Add(kvp.Value);
             }
         }
-    }
 
-    private static void ExtractZipArchiveSafely(string zipPath, string targetDir)
-    {
-        string fullTargetDir = Path.GetFullPath(targetDir);
-        string targetWithSeparator = fullTargetDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                                     + Path.DirectorySeparatorChar;
-
-        Directory.CreateDirectory(fullTargetDir);
-
-        using var archive = ZipFile.OpenRead(zipPath);
-        foreach (var entry in archive.Entries)
-        {
-            string destinationPath = Path.GetFullPath(Path.Combine(fullTargetDir, entry.FullName));
-
-            if (!destinationPath.StartsWith(targetWithSeparator, StringComparison.OrdinalIgnoreCase))
-            {
-                Debug.WriteLine($"[IconPackProvider] Security alert: Skipping Zip Slip entry: '{entry.FullName}'");
-                continue;
-            }
-
-            if (string.IsNullOrEmpty(entry.Name) || entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
-            {
-                Directory.CreateDirectory(destinationPath);
-                continue;
-            }
-
-            string? parentDir = Path.GetDirectoryName(destinationPath);
-            if (!string.IsNullOrEmpty(parentDir) && !Directory.Exists(parentDir))
-                Directory.CreateDirectory(parentDir);
-
-            entry.ExtractToFile(destinationPath, overwrite: true);
-        }
-    }
-
-    private static string ComputeFileSha256(string filePath)
-    {
-        using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var sha256 = SHA256.Create();
-        return Convert.ToHexString(sha256.ComputeHash(stream)).ToLowerInvariant();
-    }
-
-    private void CleanupStaleCaches(string packId, string currentHash)
-    {
-        try
-        {
-            var packFolder = Path.Combine(_cacheRoot, packId);
-            if (!Directory.Exists(packFolder)) return;
-
-            foreach (var subDir in Directory.GetDirectories(packFolder))
-            {
-                if (!string.Equals(Path.GetFileName(subDir), currentHash, StringComparison.OrdinalIgnoreCase))
-                {
-                    try { Directory.Delete(subDir, recursive: true); }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-                }
-            }
-        }
-        catch { }
-    }
-
-    private void CleanupOrphanedCaches(HashSet<string> activeIds)
-    {
-        try
-        {
-            if (!Directory.Exists(_cacheRoot)) return;
-
-            foreach (var dir in Directory.GetDirectories(_cacheRoot))
-            {
-                if (!activeIds.Contains(Path.GetFileName(dir)))
-                {
-                    try { Directory.Delete(dir, recursive: true); }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-                }
-            }
-        }
-        catch { }
+        return previews;
     }
 }

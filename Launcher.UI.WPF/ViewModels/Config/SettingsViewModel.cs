@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Launcher.Engine.Game.Abstractions;
-using Launcher.Desktop.Customization.Models;
 using Launcher.UI.WPF.Helpers.Collections;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Helpers.Validation;
@@ -33,7 +32,8 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string? _jvmArgumentsValidationError;
 
-    public ObservableRangeCollection<IconPackModel> AvailableIconPacks => _settingsStore.AvailableIconPacks;
+    public ObservableRangeCollection<ThemeItemViewModel> AvailableThemes => _settingsStore.AvailableThemes;
+    public ObservableRangeCollection<IconPackItemViewModel> AvailableIconPacks => _settingsStore.AvailableIconPacks;
 
     public SettingsStore SettingsStore => _settingsStore;
     public AppStore AppStore => _appStore;
@@ -93,70 +93,94 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private async Task ExecuteImportTheme(object _)
-    {
-        var selectedFile = _fileDialogService.OpenFile("Zip files (*.zip)|*.zip", "Select a theme zip file");
-        if (!string.IsNullOrEmpty(selectedFile))
-        {
-            await _themeService.ImportTheme(selectedFile);
-        }
-    }
-
-    private async Task ExecuteImportLanguage(object _)
-    {
-        var selectedFile = _fileDialogService.OpenFile("JSON files (*.json)|*.json", "Select a localization json file");
-        if (!string.IsNullOrEmpty(selectedFile))
-        {
-            var result = await _localizationService.ImportLocalization(selectedFile);
-            if (!result.IsSuccess)
-            {
-                _notificationService.ShowError(
-                    LocalizableText.Key(LocKey.Errors_ImportLanguage_Title),
-                    LocalizableText.Key(LocKey.Errors_ImportLanguage_Desc, result.Error ?? "Unknown error"));
-            }
-        }
-    }
-
     // Commands
     [RelayCommand]
     private void CloseSelf() =>
         WeakReferenceMessenger.Default.Send(new CloseOverlayMessage());
 
     [RelayCommand]
-    private void SelectTheme(object parameter)
+    private async Task SelectThemeAsync(ThemeItemViewModel? theme)
     {
-        if (parameter is ThemeModel theme)
+        if (theme == null) return;
+
+        var result = await _settingsStore.SelectThemeAsync(theme);
+        if (result.IsFailed)
         {
-            _settingsStore.CurrentThemePath = theme.ZipPath;
+            string reason = result.Errors.FirstOrDefault()?.Message ?? "Invalid XAML";
+            _notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ThemeValidation_Title),
+                LocalizableText.Key(LocKey.Errors_ThemeValidation_Desc, theme.Name, reason));
         }
     }
 
     [RelayCommand]
-    private async Task ImportTheme(object parameter) =>
-        await ExecuteImportTheme(parameter);
+    private async Task ImportThemeAsync()
+    {
+        var selectedFile = _fileDialogService.OpenFile("Zip files (*.zip)|*.zip", "Select a theme zip file");
+        if (string.IsNullOrEmpty(selectedFile)) return;
+
+        var result = await _themeService.ImportThemeAsync(selectedFile);
+        if (result.IsFailed)
+        {
+            _notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ImportTheme_Title),
+                LocalizableText.Key(LocKey.Errors_ImportTheme_Desc, result.Errors.FirstOrDefault()?.Message ?? "Unknown error"));
+            return;
+        }
+
+        WeakReferenceMessenger.Default.Send(new ThemeImportedMessage());
+    }
 
     [RelayCommand]
-    private void SelectIconPack(object parameter)
+    private async Task SelectIconPackAsync(IconPackItemViewModel? iconPack)
     {
-        if (parameter is IconPackModel iconPack)
+        if (iconPack == null) return;
+
+        var result = await _settingsStore.SelectIconPackAsync(iconPack);
+        if (result.IsFailed)
         {
-            _settingsStore.CurrentIconPackPath = iconPack.IsAuto ? "auto" : iconPack.FilePath;
+            string reason = result.Errors.FirstOrDefault()?.Message ?? "Invalid XAML";
+            _notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_IconPackValidation_Title),
+                LocalizableText.Key(LocKey.Errors_IconPackValidation_Desc, iconPack.Name, reason));
         }
     }
 
     [RelayCommand]
-    private async Task ImportIconPack()
+    private async Task ImportIconPackAsync()
     {
         var selectedFile = _fileDialogService.OpenFile("Icon pack files (*.zip;*.xaml)|*.zip;*.xaml", "Select an icon pack");
-        if (!string.IsNullOrEmpty(selectedFile))
+        if (string.IsNullOrEmpty(selectedFile)) return;
+
+        var result = await _themeService.ImportIconPackAsync(selectedFile);
+        if (result.IsFailed)
         {
-            await _themeService.ImportIconPackAsync(selectedFile);
+            _notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ImportIconPack_Title),
+                LocalizableText.Key(LocKey.Errors_ImportIconPack_Desc, result.Errors.FirstOrDefault()?.Message ?? "Unknown error"));
+            return;
         }
+
+        WeakReferenceMessenger.Default.Send(new IconPackImportedMessage());
     }
 
     [RelayCommand]
-    private async Task ImportLanguage(object parameter) =>
-        await ExecuteImportLanguage(parameter);
+    private async Task ImportLanguageAsync()
+    {
+        var selectedFile = _fileDialogService.OpenFile("JSON files (*.json)|*.json", "Select a localization json file");
+        if (string.IsNullOrEmpty(selectedFile)) return;
+
+        var result = await _localizationService.ImportLocalizationAsync(selectedFile);
+        if (result.IsFailed)
+        {
+            _notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ImportLanguage_Title),
+                LocalizableText.Key(LocKey.Errors_ImportLanguage_Desc, result.Errors.FirstOrDefault()?.Message ?? "Unknown error"));
+            return;
+        }
+
+        WeakReferenceMessenger.Default.Send(new LanguageImportedMessage());
+    }
 
     [RelayCommand]
     private void OpenGitHub(string? url = null) =>

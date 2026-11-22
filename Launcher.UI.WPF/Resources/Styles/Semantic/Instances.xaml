@@ -13,14 +13,7 @@
     <Style
         BasedOn="{StaticResource {x:Type controls:OverlayCard}}"
         TargetType="controls:OverlayCard"
-        x:Key="AddInstanceView.OverlayCard.Style">
-        <Setter Property="IsSkeletonVisible" Value="False" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsViewReady}" Value="False">
-                <Setter Property="IsSkeletonVisible" Value="True" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+        x:Key="AddInstanceView.OverlayCard.Style" />
 
     <Style TargetType="TextBlock" x:Key="AddInstanceView.Title.Style">
         <Setter Property="FontSize" Value="16" />
@@ -73,12 +66,6 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
         <Setter Property="Margin" Value="0,5,0,0" />
-        <Setter Property="Visibility" Value="Visible" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding SelectedModLoader.Name}" Value="Vanilla">
-                <Setter Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style
@@ -108,7 +95,6 @@
         <Setter Property="FlowDirection" Value="RightToLeft" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.ArrowLeft}" />
         <Setter Property="Width" Value="75" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
@@ -160,62 +146,8 @@
         </Style.Triggers>
     </Style>
 
-    <Style
-        TargetType="Grid"
-        x:Key="AddInstanceView.PartialIsolationGrid.Style">
+    <Style TargetType="Grid" x:Key="AddInstanceView.PartialIsolationGrid.Style">
         <Setter Property="Margin" Value="0,10,0,0" />
-        <Setter Property="LayoutTransform">
-            <Setter.Value>
-                <ScaleTransform ScaleY="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Setter Property="RenderTransformOrigin" Value="0.5,0" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Path=(helpers:VisibilityHelper.IsVisible), RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-                <DataTrigger.EnterActions>
-                    <StopStoryboard BeginStoryboardName="HideStoryboard" />
-                    <BeginStoryboard Name="ShowStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="Opacity"
-                                To="1" />
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="1">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
-                            </DoubleAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="ShowStoryboard" />
-                    <BeginStoryboard Name="HideStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="Opacity"
-                                To="0" />
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="0" />
-                            <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
-                            </ObjectAnimationUsingKeyFrames>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style
@@ -233,11 +165,9 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <Style TargetType="Path" x:Key="AddInstanceView.AlertIcon.Style">
-        <Setter Property="Data" Value="{DynamicResource Icon.Alert}" />
-        <Setter Property="Stroke" Value="{DynamicResource AlertForegroundBrush}" />
-        <Setter Property="StrokeEndLineCap" Value="Round" />
-        <Setter Property="StrokeStartLineCap" Value="Round" />
+    <Style TargetType="controls:IconPresenter" x:Key="AddInstanceView.AlertIcon.Style">
+        <Setter Property="Foreground" Value="{DynamicResource AlertForegroundBrush}" />
+        <Setter Property="Source" Value="{DynamicResource Icon.Alert}" />
         <Setter Property="StrokeThickness" Value="1.33" />
     </Style>
 
@@ -277,7 +207,6 @@
         x:Key="AddInstanceView.BackButton.Style">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.ArrowLeft}" />
         <Setter Property="Width" Value="75" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
@@ -289,7 +218,6 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="8,0,0,0" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Add}" />
         <Setter Property="helpers:ButtonHelper.BalanceText" Value="True" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
@@ -301,14 +229,7 @@
     <Style
         BasedOn="{StaticResource {x:Type controls:OverlayCard}}"
         TargetType="controls:OverlayCard"
-        x:Key="EditInstanceView.OverlayCard.Style">
-        <Setter Property="IsSkeletonVisible" Value="False" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsViewReady}" Value="False">
-                <Setter Property="IsSkeletonVisible" Value="True" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+        x:Key="EditInstanceView.OverlayCard.Style" />
 
     <Style TargetType="Border" x:Key="EditInstanceView.TabBar.Style">
         <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
@@ -380,12 +301,6 @@
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
         <Setter Property="Margin" Value="0,5,0,0" />
-        <Setter Property="Visibility" Value="Visible" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding SelectedModLoader.Name}" Value="Vanilla">
-                <Setter Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style TargetType="UserControl" x:Key="EditInstanceView.IconPicker.Style">
@@ -399,7 +314,6 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,4,0" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
@@ -410,7 +324,6 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="4,0,0,0" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Accept}" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
@@ -430,7 +343,6 @@
         x:Key="InstallationsView.AddButton.Style">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Add}" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
@@ -475,33 +387,8 @@
     </Style>
 
     <Style TargetType="StackPanel" x:Key="VersionElement.ActionsPanel.Style">
-        <Setter Property="Opacity" Value="0" />
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                <DataTrigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="Opacity"
-                                To="1" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="Opacity"
-                                To="0" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style
@@ -512,7 +399,6 @@
         <Setter Property="Height" Value="35" />
         <Setter Property="Margin" Value="0,0,5,0" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Settings}" />
         <Setter Property="Width" Value="35" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
@@ -525,7 +411,6 @@
         <Setter Property="Foreground" Value="{DynamicResource DangerForegroundBrush}" />
         <Setter Property="Height" Value="35" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Tag" Value="{DynamicResource Icon.Trash}" />
         <Setter Property="Width" Value="35" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
@@ -573,62 +458,7 @@
         <Setter Property="helpers:ScaleHelper.ScaleFactor" Value="0.8" />
     </Style>
 
-    <Style
-        TargetType="StackPanel"
-        x:Key="InstanceSettings.ResolutionPanel.Style">
-        <Setter Property="LayoutTransform">
-            <Setter.Value>
-                <ScaleTransform ScaleY="0" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Opacity" Value="0" />
-        <Setter Property="Visibility" Value="Collapsed" />
-        <Setter Property="RenderTransformOrigin" Value="0.5,0" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Path=(helpers:VisibilityHelper.IsVisible), RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="Visibility" Value="Visible" />
-                <DataTrigger.EnterActions>
-                    <StopStoryboard BeginStoryboardName="HideStoryboard" />
-                    <BeginStoryboard Name="ShowStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="Opacity"
-                                To="1" />
-                            <DoubleAnimation
-                                Duration="0:0:0.3"
-                                From="0"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="1">
-                                <DoubleAnimation.EasingFunction>
-                                    <CubicEase EasingMode="EaseOut" />
-                                </DoubleAnimation.EasingFunction>
-                            </DoubleAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="ShowStoryboard" />
-                    <BeginStoryboard Name="HideStoryboard">
-                        <Storyboard>
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="Opacity"
-                                To="0" />
-                            <DoubleAnimation
-                                Duration="0:0:0.2"
-                                Storyboard.TargetProperty="(LayoutTransform).(ScaleTransform.ScaleY)"
-                                To="0" />
-                            <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{x:Static Visibility.Collapsed}" />
-                            </ObjectAnimationUsingKeyFrames>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.ExitActions>
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="StackPanel" x:Key="InstanceSettings.ResolutionPanel.Style" />
 
     <Style
         BasedOn="{StaticResource OverlayComboBox}"
@@ -735,54 +565,8 @@
     <!--  Skeletons                                                             -->
     <!--  ====================================================================  -->
 
-    <Style TargetType="Grid" x:Key="AddInstanceSkeleton.Root.Style">
-        <Style.Triggers>
-            <EventTrigger RoutedEvent="Loaded">
-                <BeginStoryboard Name="PulseStoryboard">
-                    <Storyboard>
-                        <DoubleAnimation
-                            AutoReverse="True"
-                            Duration="0:0:0.8"
-                            From="1.0"
-                            RepeatBehavior="Forever"
-                            Storyboard.TargetProperty="Opacity"
-                            To="0.4">
-                            <DoubleAnimation.EasingFunction>
-                                <SineEase EasingMode="EaseInOut" />
-                            </DoubleAnimation.EasingFunction>
-                        </DoubleAnimation>
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
-            <EventTrigger RoutedEvent="Unloaded">
-                <StopStoryboard BeginStoryboardName="PulseStoryboard" />
-            </EventTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="Grid" x:Key="AddInstanceSkeleton.Root.Style" />
 
-    <Style TargetType="Grid" x:Key="EditInstanceSkeleton.Root.Style">
-        <Style.Triggers>
-            <EventTrigger RoutedEvent="Loaded">
-                <BeginStoryboard Name="PulseStoryboard">
-                    <Storyboard>
-                        <DoubleAnimation
-                            AutoReverse="True"
-                            Duration="0:0:0.8"
-                            From="1.0"
-                            RepeatBehavior="Forever"
-                            Storyboard.TargetProperty="Opacity"
-                            To="0.4">
-                            <DoubleAnimation.EasingFunction>
-                                <SineEase EasingMode="EaseInOut" />
-                            </DoubleAnimation.EasingFunction>
-                        </DoubleAnimation>
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
-            <EventTrigger RoutedEvent="Unloaded">
-                <StopStoryboard BeginStoryboardName="PulseStoryboard" />
-            </EventTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style TargetType="Grid" x:Key="EditInstanceSkeleton.Root.Style" />
 
 </ResourceDictionary>

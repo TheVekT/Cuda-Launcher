@@ -5,6 +5,7 @@
     x:Class="Launcher.UI.WPF.Views.Common.Notifications.NotificationCard"
     x:Name="NotificationRoot"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:enums="clr-namespace:Launcher.UI.WPF.Helpers.Enums"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -74,15 +75,87 @@
                     VerticalAlignment="Top"
                     Width="20">
 
-                    <!--  Info / Error Viewbox Icon  -->
-                    <Viewbox Stretch="Uniform" x:Name="VectorIconHost">
-                        <Path Style="{DynamicResource Notification.VectorIcon.Style}" x:Name="VectorIconPath" />
-                    </Viewbox>
+                    <!--  Info Icon  -->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Info}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <controls:IconPresenter
+                            Height="20"
+                            Source="{DynamicResource Icon.Info}"
+                            Style="{DynamicResource Notification.VectorIcon.Style}"
+                            Width="20" />
+                    </Grid>
 
-                    <!--  Success / Warning Badge Icon  -->
-                    <Border Style="{DynamicResource Notification.Badge.Style}">
-                        <Path Style="{DynamicResource Notification.BadgeIcon.Style}" />
-                    </Border>
+                    <!--  Error Icon  -->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Error}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <controls:IconPresenter
+                            Foreground="{DynamicResource DangerForegroundBrush}"
+                            Height="20"
+                            Source="{DynamicResource Icon.XCircle}"
+                            Style="{DynamicResource Notification.VectorIcon.Style}"
+                            Width="20" />
+                    </Grid>
+
+                    <!--  Success Badge Icon  -->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Success}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Border
+                            Background="{DynamicResource SuccessForegroundBrush}"
+                            Style="{DynamicResource Notification.Badge.Style}">
+                            <controls:IconPresenter
+                                Source="{DynamicResource Icon.Accept}"
+                                Style="{DynamicResource Notification.BadgeIcon.Style}" />
+                        </Border>
+                    </Grid>
+
+                    <!--  Warning Badge Icon  -->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Warning}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Border
+                            Background="{DynamicResource AlertForegroundBrush}"
+                            Style="{DynamicResource Notification.Badge.Style}">
+                            <controls:IconPresenter
+                                Source="{DynamicResource Icon.Alert}"
+                                StrokeThickness="1.33"
+                                Style="{DynamicResource Notification.BadgeIcon.Style}" />
+                        </Border>
+                    </Grid>
                 </Grid>
 
                 <StackPanel Grid.Column="1" Margin="0,0,8,0">
@@ -94,9 +167,7 @@
                     Click="CloseButton_Click"
                     Grid.Column="2"
                     Style="{DynamicResource Notification.CloseButton.Style}">
-                    <Viewbox Stretch="Uniform">
-                        <Path Style="{DynamicResource Notification.CloseIcon.Style}" />
-                    </Viewbox>
+                    <controls:IconPresenter Style="{DynamicResource Notification.CloseIcon.Style}" />
                 </Button>
             </Grid>
         </Border>

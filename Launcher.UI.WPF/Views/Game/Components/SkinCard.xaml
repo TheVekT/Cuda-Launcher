@@ -34,44 +34,75 @@
                 <Image Source="{Binding Character.Skin3DPreviewPath, ElementName=Root, TargetNullValue={x:Null}}" Stretch="Uniform" />
             </Grid>
 
-            <Grid
-                Grid.Row="2"
-                Margin="5"
-                Style="{DynamicResource SkinCard.ButtonsPanel.Style}"
-                x:Name="ButtonsPanel">
+            <Grid Grid.Row="2">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Opacity" Value="0" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, ElementName=CardBorder}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Duration="0:0:0.2"
+                                                Storyboard.TargetProperty="Opacity"
+                                                To="1" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                                                Duration="0:0:0.2"
+                                                Storyboard.TargetProperty="Opacity"
+                                                To="0" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid
+                    Margin="5"
+                    Style="{DynamicResource SkinCard.ButtonsPanel.Style}"
+                    x:Name="ButtonsPanel">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <Button
-                    Command="{Binding ApplyCommand, ElementName=Root}"
-                    CommandParameter="{Binding Character, ElementName=Root}"
-                    Content="{localization:Loc SkinCard_ApplyButton}"
-                    Grid.Column="0"
-                    Style="{DynamicResource SkinCard.ApplyButton.Style}"
-                    x:Name="ApplyButton" />
+                    <Button
+                        Command="{Binding ApplyCommand, ElementName=Root}"
+                        CommandParameter="{Binding Character, ElementName=Root}"
+                        Content="{localization:Loc SkinCard_ApplyButton}"
+                        Grid.Column="0"
+                        Style="{DynamicResource SkinCard.ApplyButton.Style}"
+                        x:Name="ApplyButton" />
 
-                <Button
-                    Click="OpenContextMenu"
-                    Grid.Column="1"
-                    Style="{DynamicResource SkinCard.OptionsButton.Style}"
-                    x:Name="OptionsButton">
-                    <Button.ContextMenu>
-                        <ContextMenu Style="{DynamicResource SkinCard.ContextMenu.Style}">
-                            <MenuItem
-                                Command="{Binding EditCommand}"
-                                CommandParameter="{Binding Character}"
-                                Header="{localization:Loc SkinCard_EditButton}" />
-                            <Separator />
-                            <MenuItem
-                                Command="{Binding DeleteCommand}"
-                                CommandParameter="{Binding Character}"
-                                Header="{localization:Loc SkinCard_RemoveButton}" />
-                        </ContextMenu>
-                    </Button.ContextMenu>
-                </Button>
+                    <Button
+                        Click="OpenContextMenu"
+                        Grid.Column="1"
+                        Style="{DynamicResource SkinCard.OptionsButton.Style}"
+                        Tag="{DynamicResource Icon.Dots}"
+                        x:Name="OptionsButton">
+                        <Button.ContextMenu>
+                            <ContextMenu Style="{DynamicResource SkinCard.ContextMenu.Style}">
+                                <MenuItem
+                                    Command="{Binding EditCommand}"
+                                    CommandParameter="{Binding Character}"
+                                    Header="{localization:Loc SkinCard_EditButton}" />
+                                <Separator />
+                                <MenuItem
+                                    Command="{Binding DeleteCommand}"
+                                    CommandParameter="{Binding Character}"
+                                    Header="{localization:Loc SkinCard_RemoveButton}" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </Grid>
             </Grid>
         </Grid>
     </Border>

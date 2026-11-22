@@ -44,7 +44,8 @@
                     Command="{Binding OpenAddVersionCommand}"
                     Content="{localization:Loc Installations_Header_NewInstallationButton}"
                     Grid.Column="2"
-                    Style="{DynamicResource InstallationsView.AddButton.Style}" />
+                    Style="{DynamicResource InstallationsView.AddButton.Style}"
+                    Tag="{DynamicResource Icon.Add}" />
             </Grid>
             <Grid Grid.Row="1">
                 <Grid Height="30">

@@ -75,11 +75,13 @@
             Padding="{TemplateBinding Padding}"
             x:Name="PART_Border">
 
-            <Grid IsSharedSizeScope="True">
+            <Grid
+                IsSharedSizeScope="{Binding Path=(helpers:ButtonHelper.BalanceText), RelativeSource={RelativeSource TemplatedParent}}"
+                x:Name="RootGrid">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition SharedSizeGroup="SideColumns" Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" x:Name="RightCol" />
+                    <ColumnDefinition SharedSizeGroup="SideColumns" Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <controls:IconPresenter
@@ -114,20 +116,12 @@
                         <RotateTransform Angle="0" x:Name="SpinnerTransform" />
                     </Viewbox.RenderTransform>
 
-                    <Grid Height="24" Width="24">
-                        <Ellipse
-                            Fill="Transparent"
-                            Height="24"
-                            Width="24" />
-
-                        <Path
-                            Data="{DynamicResource Icon.Spinner}"
-                            Fill="Transparent"
-                            Stroke="{TemplateBinding Foreground}"
-                            StrokeEndLineCap="Round"
-                            StrokeStartLineCap="Round"
-                            StrokeThickness="2.5" />
-                    </Grid>
+                    <controls:IconPresenter
+                        Foreground="{TemplateBinding Foreground}"
+                        Height="24"
+                        Source="{DynamicResource Icon.Spinner}"
+                        StrokeThickness="2.5"
+                        Width="24" />
                 </Viewbox>
             </Grid>
         </Border>
@@ -136,11 +130,9 @@
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.6" />
             </Trigger>
-            <Trigger Property="helpers:ButtonHelper.BalanceText" Value="True">
-                <Setter Property="SharedSizeGroup" TargetName="RightCol" Value="SideColumns" />
-            </Trigger>
             <Trigger Property="Tag" Value="{x:Null}">
                 <Setter Property="Visibility" TargetName="PART_Icon" Value="Collapsed" />
+                <Setter Property="Margin" TargetName="ContentView" Value="0" />
             </Trigger>
             <Trigger Property="Content" Value="{x:Null}">
                 <Setter Property="Grid.Column" TargetName="PART_Icon" Value="1" />
@@ -181,6 +173,14 @@
         <Setter Property="helpers:ButtonHelper.CornerRadius" Value="{DynamicResource DefaultCorner}" />
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="Template" Value="{StaticResource StandardButtonTemplate}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Opacity" Value="0.92" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Opacity" Value="0.82" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <!--  Default button style  -->
@@ -303,7 +303,7 @@
                             StrokeDashArray="4 2"
                             StrokeThickness="1" />
 
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                        <Border Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}">
                             <StackPanel
                                 HorizontalAlignment="Center"
                                 Orientation="Vertical"

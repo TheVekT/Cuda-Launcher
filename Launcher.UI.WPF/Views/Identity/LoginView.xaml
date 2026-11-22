@@ -13,9 +13,6 @@
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <UserControl.Resources>
-        <helpers:StringFormatConverter x:Key="StringFormatConverter" />
-    </UserControl.Resources>
     <controls:OverlayCard CloseCommand="{Binding CloseSelfCommand}" Width="512">
         <StackPanel Orientation="Vertical">
                 <Grid Visibility="{Binding IsAddAccPageOpen, Converter={StaticResource InverseBoolToVis}}" x:Name="AccountManager">
@@ -44,7 +41,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Style="{DynamicResource LoginView.SelectedAvatarBorder.Style}">
-                                <Path Style="{DynamicResource LoginView.SelectedAvatarIcon.Style}" />
+                                <controls:IconPresenter Style="{DynamicResource LoginView.SelectedAvatarIcon.Style}" />
                             </Border>
                             <StackPanel
                                 Grid.Column="1"
@@ -57,10 +54,16 @@
                                     x:Name="AccountName" />
                                 <TextBlock
                                     Style="{DynamicResource LoginView.SelectedAccountType.Style}"
+                                    Text="{localization:Loc AccountCard_MicrosoftType}"
+                                    Visibility="{Binding IdentityStore.CurrentAccount.IsOffline, Converter={StaticResource InverseBoolToVis}}"
                                     x:Name="AccountType" />
+                                <TextBlock
+                                    Style="{DynamicResource LoginView.SelectedAccountType.Style}"
+                                    Text="{localization:Loc AccountCard_OfflineType}"
+                                    Visibility="{Binding IdentityStore.CurrentAccount.IsOffline, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
                             <Border Grid.Column="2" Style="{DynamicResource LoginView.SelectedBadge.Style}">
-                                <Path Style="{DynamicResource LoginView.SelectedBadgeIcon.Style}" />
+                                <controls:IconPresenter Style="{DynamicResource LoginView.SelectedBadgeIcon.Style}" />
                             </Border>
 
                         </Grid>
@@ -86,7 +89,8 @@
                                 Command="{Binding AddNewAccountCommand}"
                                 Content="{localization:Loc LoginMenu_Manager_AddAccountButton}"
                                 Grid.Column="1"
-                                Style="{DynamicResource LoginView.AddAccountButton.Style}" />
+                                Style="{DynamicResource LoginView.AddAccountButton.Style}"
+                                Tag="{DynamicResource Icon.Add}" />
                         </Grid>
                         <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Hidden">
 
@@ -161,6 +165,7 @@
                             Content="{localization:Loc LoginMenu_Add_MicrosoftButton}"
                             IsDefault="True"
                             Style="{DynamicResource LoginView.MicrosoftLoginButton.Style}"
+                            Tag="{DynamicResource Icon.Account}"
                             helpers:ButtonHelper.IsLoading="{Binding IsLoggingIn}" />
                     </StackPanel>
                     <StackPanel
@@ -176,7 +181,8 @@
                             CommandParameter="{Binding ElementName=OfflineUsernameBox, Path=Text}"
                             Content="{localization:Loc LoginMenu_Add_OfflineButton}"
                             IsDefault="True"
-                            Style="{DynamicResource LoginView.OfflineLoginButton.Style}" />
+                            Style="{DynamicResource LoginView.OfflineLoginButton.Style}"
+                            Tag="{DynamicResource Icon.Account}" />
                     </StackPanel>
                 </Grid>
             </StackPanel>
