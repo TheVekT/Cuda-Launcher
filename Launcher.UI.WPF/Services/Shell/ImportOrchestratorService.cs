@@ -25,6 +25,7 @@ public class ImportOrchestratorService(
         int successCount = 0;
 
         bool themesChanged = false;
+        bool iconPacksChanged = false;
         bool langsChanged = false;
 
         foreach (var file in files)
@@ -60,11 +61,19 @@ public class ImportOrchestratorService(
                         await instanceFileSystemService.ImportSaveAsync(currentInstance, file, token);
                         break;
                     case ParsedFileType.LauncherTheme:
-                        await themeService.ImportTheme(file);
+                        if (!await themeService.ImportTheme(file)) continue;
                         themesChanged = true;
                         break;
+                    case ParsedFileType.LauncherIconPack:
+                        if (!await themeService.ImportIconPackAsync(file)) continue;
+                        iconPacksChanged = true;
+                        break;
                     case ParsedFileType.LauncherLocalization:
-                        await localizationService.ImportLocalization(file);
+                        var langResult = await localizationService.ImportLocalization(file);
+                        if (!langResult.IsSuccess)
+                        {
+                            continue;
+                        }
                         langsChanged = true;
                         break;
                     case ParsedFileType.Unknown:
@@ -86,6 +95,7 @@ public class ImportOrchestratorService(
         }
         
         if (themesChanged) WeakReferenceMessenger.Default.Send(new ThemeImportedMessage());
+        if (iconPacksChanged) WeakReferenceMessenger.Default.Send(new IconPackImportedMessage());
         if (langsChanged) WeakReferenceMessenger.Default.Send(new LanguageImportedMessage());
 
         return successCount;

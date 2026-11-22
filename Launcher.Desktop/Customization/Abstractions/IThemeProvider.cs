@@ -8,7 +8,7 @@ public interface IThemeProvider
     
     ThemeModel? GetThemeByFileName(string fileName);
     
-    Task ImportThemeAsync(string themeFilePath);
+    Task<ImportResult> ImportThemeAsync(string themeFilePath);
     
     ThemeModel? ExtractAndProcessTheme(string themeFileNameOrZipPath);
 }

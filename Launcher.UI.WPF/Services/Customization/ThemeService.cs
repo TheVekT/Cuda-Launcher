@@ -2,17 +2,35 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Markup;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.Messaging;
 using Launcher.Desktop.Customization.Abstractions;
 using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Customization.Security;
+using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
+using Launcher.UI.WPF.Models.Shell;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
+using Launcher.UI.WPF.Services.Shell.Abstractions;
 
 namespace Launcher.UI.WPF.Services.Customization;
 
-public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator xamlValidator) : IThemeService
+public class ThemeService(
+    IThemeProvider themeProvider,
+    IIconPackProvider iconPackProvider,
+    IXamlSecurityValidator xamlValidator,
+    INotificationService notificationService) : IThemeService
 {
+    private static readonly string[] PreviewIconKeys =
+    [
+        "Icon.Play",
+        "Icon.Settings",
+        "Icon.Skin",
+        "Icon.Folder",
+        "Icon.Search",
+        "Icon.Add"
+    ];
+
     private List<ThemeModel> _availableThemes = [];
     private ThemeModel? _currentTheme;
 
@@ -29,12 +47,38 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
                ?? _availableThemes.FirstOrDefault(t => t.ZipPath.Equals(fileName, StringComparison.OrdinalIgnoreCase));
     }
 
-    public async Task ImportTheme(string themeFilePath)
+    public async Task<bool> ImportTheme(string themeFilePath)
     {
-        if (string.IsNullOrEmpty(themeFilePath) || !File.Exists(themeFilePath)) return;
+        if (string.IsNullOrEmpty(themeFilePath) || !File.Exists(themeFilePath)) return false;
 
-        await themeProvider.ImportThemeAsync(themeFilePath);
+        var result = await themeProvider.ImportThemeAsync(themeFilePath);
+        if (!result.IsSuccess)
+        {
+            notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ImportTheme_Title),
+                LocalizableText.Key(LocKey.Errors_ImportTheme_Desc, result.Error ?? "Unknown error"));
+            return false;
+        }
+
         WeakReferenceMessenger.Default.Send(new ThemeImportedMessage());
+        return true;
+    }
+
+    public async Task<bool> ImportIconPackAsync(string iconPackFilePath)
+    {
+        if (string.IsNullOrEmpty(iconPackFilePath) || !File.Exists(iconPackFilePath)) return false;
+
+        var result = await iconPackProvider.ImportIconPackAsync(iconPackFilePath);
+        if (!result.IsSuccess)
+        {
+            notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ImportIconPack_Title),
+                LocalizableText.Key(LocKey.Errors_ImportIconPack_Desc, result.Error ?? "Unknown error"));
+            return false;
+        }
+
+        WeakReferenceMessenger.Default.Send(new IconPackImportedMessage());
+        return true;
     }
 
     public List<ThemeModel> ReloadThemes()
@@ -57,7 +101,9 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
 
         if (!theme.IsValid)
         {
-            MessageBox.Show($"Theme '{theme.Name}' failed security validation: {theme.ValidationError}");
+            notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ThemeValidation_Title),
+                LocalizableText.Key(LocKey.Errors_ThemeValidation_Desc, theme.Name, theme.ValidationError ?? "Invalid XAML"));
             return;
         }
 
@@ -68,7 +114,9 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
             {
                 theme.IsValid = false;
                 theme.ValidationError ??= "Theme XAML failed security validation.";
-                MessageBox.Show($"Theme '{theme.Name}' failed security validation: {theme.ValidationError}");
+                notificationService.ShowError(
+                    LocalizableText.Key(LocKey.Errors_ThemeValidation_Title),
+                    LocalizableText.Key(LocKey.Errors_ThemeValidation_Desc, theme.Name, theme.ValidationError));
                 return;
             }
 
@@ -79,7 +127,7 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
                 string themeIconsPath = Path.Combine(themeDir, "Icons.xaml");
                 if (File.Exists(themeIconsPath))
                 {
-                    newThemeIconsDict = LoadValidatedDictionary(themeIconsPath);
+                    newThemeIconsDict = LoadValidatedDictionary(themeIconsPath, isIconPack: true);
                 }
             }
 
@@ -90,13 +138,112 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to apply theme: {ex.Message}");
+            notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ThemeApply_Title),
+                LocalizableText.Key(LocKey.Errors_ThemeApply_Desc, ex.Message));
         }
     }
 
-    /// <summary>
-    /// Applies or clears the external icon pack slot (Step 2C).
-    /// </summary>
+    public Task ApplyIconPackAsync(IconPackModel iconPack)
+    {
+        if (iconPack == null ||
+            iconPack.IsAuto ||
+            iconPack.Id.Equals("auto", StringComparison.OrdinalIgnoreCase) ||
+            iconPack.FilePath.Equals("auto", StringComparison.OrdinalIgnoreCase) ||
+            iconPack.FilePath.Equals("theme-default", StringComparison.OrdinalIgnoreCase))
+        {
+            ResetIconPack();
+            return Task.CompletedTask;
+        }
+
+        if (!iconPack.IsValid || string.IsNullOrEmpty(iconPack.ExtractedPath) || !File.Exists(iconPack.ExtractedPath))
+        {
+            notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_IconPackValidation_Title),
+                LocalizableText.Key(LocKey.Errors_IconPackValidation_Desc, iconPack.Name, iconPack.ValidationError ?? "Invalid XAML"));
+            return Task.CompletedTask;
+        }
+
+        try
+        {
+            var dict = LoadValidatedDictionary(iconPack.ExtractedPath, isIconPack: true);
+            if (dict == null)
+            {
+                iconPack.IsValid = false;
+                iconPack.ValidationError ??= "Icon pack XAML failed security validation.";
+                notificationService.ShowError(
+                    LocalizableText.Key(LocKey.Errors_IconPackValidation_Title),
+                    LocalizableText.Key(LocKey.Errors_IconPackValidation_Desc, iconPack.Name, iconPack.ValidationError));
+                return Task.CompletedTask;
+            }
+
+            SetIconPackSlot(dict);
+            WeakReferenceMessenger.Default.Send(new IconPackChangedMessage(iconPack.FilePath));
+        }
+        catch (Exception ex)
+        {
+            notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_IconPackApply_Title),
+                LocalizableText.Key(LocKey.Errors_IconPackApply_Desc, ex.Message));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public void ResetIconPack()
+    {
+        SetIconPackSlot(null);
+        WeakReferenceMessenger.Default.Send(new IconPackChangedMessage("auto"));
+    }
+
+    public IReadOnlyList<Geometry> GetAutoPreviewGeometries()
+    {
+        var result = new List<Geometry>(PreviewIconKeys.Length);
+
+        foreach (var key in PreviewIconKeys)
+        {
+            Geometry? geo = null;
+
+            if (_themeIconsSlot != null && _themeIconsSlot.Contains(key) && _themeIconsSlot[key] is Geometry themeGeo)
+            {
+                geo = themeGeo;
+            }
+            else if (Application.Current?.Resources != null)
+            {
+                foreach (var dict in Application.Current.Resources.MergedDictionaries)
+                {
+                    if (ReferenceEquals(dict, _iconPackSlot))
+                        continue;
+
+                    var found = FindGeometryInDictionary(dict, key);
+                    if (found != null)
+                        geo = found;
+                }
+            }
+
+            if (geo != null)
+                result.Add(geo);
+        }
+
+        return result;
+    }
+
+    private static Geometry? FindGeometryInDictionary(ResourceDictionary dict, string key)
+    {
+        if (dict.Contains(key) && dict[key] is Geometry g)
+            return g;
+
+        Geometry? match = null;
+        foreach (var merged in dict.MergedDictionaries)
+        {
+            var found = FindGeometryInDictionary(merged, key);
+            if (found != null)
+                match = found;
+        }
+
+        return match;
+    }
+
     public void SetIconPackSlot(ResourceDictionary? iconPackDict)
     {
         var dispatcher = Application.Current.Dispatcher;
@@ -126,10 +273,12 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
         }
     }
 
-    private ResourceDictionary? LoadValidatedDictionary(string xamlPath)
+    private ResourceDictionary? LoadValidatedDictionary(string xamlPath, bool isIconPack = false)
     {
         string xamlContent = File.ReadAllText(xamlPath, Encoding.UTF8);
-        var validation = xamlValidator.Validate(xamlContent);
+        var validation = isIconPack
+            ? xamlValidator.ValidateIconPack(xamlContent)
+            : xamlValidator.Validate(xamlContent);
         if (!validation.IsValid)
             return null;
 
@@ -158,7 +307,6 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
     {
         var dicts = Application.Current.Resources.MergedDictionaries;
 
-        // Remove initial Brushes.xaml (from App.xaml) or previous BrushesSlot
         if (_brushesSlot != null)
         {
             dicts.Remove(_brushesSlot);
@@ -171,7 +319,6 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
                 dicts.Remove(initialBrushes);
         }
 
-        // Remove previous theme and icon slots
         if (_themeSlot != null)
         {
             dicts.Remove(_themeSlot);
@@ -187,8 +334,6 @@ public class ThemeService(IThemeProvider themeProvider, IXamlSecurityValidator x
         if (_iconPackSlot != null)
             dicts.Remove(_iconPackSlot);
 
-        // Merge in deterministic slot order:
-        // [Base dictionaries] -> [ThemeSlot] -> [BrushesSlot] -> [ThemeIconsSlot] -> [IconPackSlot]
         if (newThemeDict != null)
         {
             dicts.Add(newThemeDict);

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Localization.Models;
 using Launcher.UI.WPF.Helpers.Localization;
 
@@ -17,5 +18,5 @@ public interface ILocalizationService : INotifyPropertyChanged
 
     void LoadLanguage(string langCode);
 
-    Task ImportLocalization(string filePath);
+    Task<ImportResult> ImportLocalization(string filePath);
 }

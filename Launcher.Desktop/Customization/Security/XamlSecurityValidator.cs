@@ -11,6 +11,7 @@ public sealed record XamlValidationResult(bool IsValid, string? Error = null)
 public interface IXamlSecurityValidator
 {
     XamlValidationResult Validate(string xamlContent);
+    XamlValidationResult ValidateIconPack(string xamlContent);
 }
 
 /// <summary>
@@ -49,6 +50,79 @@ public sealed class XamlSecurityValidator : IXamlSecurityValidator
         "FontFamily",
         "BasedOn"
     };
+
+    private static readonly HashSet<string> AllowedIconPackElements = new(StringComparer.Ordinal)
+    {
+        "ResourceDictionary",
+        "Geometry",
+        "GeometryGroup",
+        "PathGeometry",
+        "PathFigure",
+        "LineSegment",
+        "BezierSegment",
+        "QuadraticBezierSegment",
+        "ArcSegment",
+        "PolyLineSegment",
+        "PolyBezierSegment",
+        "PolyQuadraticBezierSegment",
+        "RectangleGeometry",
+        "EllipseGeometry",
+        "LineGeometry",
+        "CombinedGeometry",
+        "DrawingGroup",
+        "DrawingImage",
+        "GeometryDrawing",
+        "ImageDrawing",
+        "GlyphRunDrawing",
+        "DrawingCollection",
+        "GeometryCollection",
+        "SolidColorBrush",
+        "Color",
+        "Pen",
+        "TranslateTransform",
+        "ScaleTransform",
+        "RotateTransform",
+        "SkewTransform",
+        "MatrixTransform",
+        "TransformGroup"
+    };
+
+    public XamlValidationResult ValidateIconPack(string xamlContent)
+    {
+        var baseResult = Validate(xamlContent);
+        if (!baseResult.IsValid)
+            return baseResult;
+
+        var settings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            IgnoreComments = true,
+            IgnoreWhitespace = true
+        };
+
+        try
+        {
+            using var stringReader = new StringReader(xamlContent);
+            using var reader = XmlReader.Create(stringReader, settings);
+
+            while (reader.Read())
+            {
+                if (reader.NodeType == XmlNodeType.Element &&
+                    !AllowedIconPackElements.Contains(reader.LocalName))
+                {
+                    return XamlValidationResult.Fail(
+                        $"Forbidden element '{reader.LocalName}' in icon pack. Only geometry/drawing primitives and SolidColorBrush are allowed.");
+                }
+            }
+
+            return XamlValidationResult.Success;
+        }
+        catch (XmlException ex)
+        {
+            return XamlValidationResult.Fail($"Invalid XML structure: {ex.Message}");
+        }
+    }
 
     public XamlValidationResult Validate(string xamlContent)
     {

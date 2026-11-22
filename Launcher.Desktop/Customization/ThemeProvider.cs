@@ -86,17 +86,61 @@ public class ThemeProvider : IThemeProvider
         return _cachedThemes.FirstOrDefault(t => t.ZipPath.Equals(fileName, StringComparison.OrdinalIgnoreCase));
     }
 
-    public Task ImportThemeAsync(string themeFilePath)
+    public Task<ImportResult> ImportThemeAsync(string themeFilePath)
     {
         if (string.IsNullOrEmpty(themeFilePath) || !File.Exists(themeFilePath))
+            return Task.FromResult(ImportResult.Fail("Selected file does not exist."));
+
+        if (!Path.GetExtension(themeFilePath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            return Task.FromResult(ImportResult.Fail("Theme archive must be a .zip file."));
+
+        try
         {
-            return Task.CompletedTask;
+            using var archive = ZipFile.OpenRead(themeFilePath);
+
+            var themeEntry = archive.Entries.FirstOrDefault(e =>
+                e.FullName.Replace('\\', '/').Equals("theme.xaml", StringComparison.OrdinalIgnoreCase) ||
+                e.FullName.Replace('\\', '/').EndsWith("/theme.xaml", StringComparison.OrdinalIgnoreCase));
+
+            if (themeEntry == null)
+                return Task.FromResult(ImportResult.Fail("Theme.xaml was not found in the archive."));
+
+            string themeContent;
+            using (var reader = new StreamReader(themeEntry.Open(), Encoding.UTF8))
+            {
+                themeContent = reader.ReadToEnd();
+            }
+
+            var themeValidation = _xamlValidator.Validate(themeContent);
+            if (!themeValidation.IsValid)
+                return Task.FromResult(ImportResult.Fail(themeValidation.Error ?? "Theme.xaml failed security validation."));
+
+            var iconsEntry = archive.Entries.FirstOrDefault(e =>
+                e.FullName.Replace('\\', '/').Equals("icons.xaml", StringComparison.OrdinalIgnoreCase) ||
+                e.FullName.Replace('\\', '/').EndsWith("/icons.xaml", StringComparison.OrdinalIgnoreCase));
+
+            if (iconsEntry != null)
+            {
+                using var iconsReader = new StreamReader(iconsEntry.Open(), Encoding.UTF8);
+                var iconsValidation = _xamlValidator.ValidateIconPack(iconsReader.ReadToEnd());
+                if (!iconsValidation.IsValid)
+                    return Task.FromResult(ImportResult.Fail(iconsValidation.Error ?? "Bundled Icons.xaml failed security validation."));
+            }
+
+            Directory.CreateDirectory(_themesRoot);
+            var destPath = Path.Combine(_themesRoot, Path.GetFileName(themeFilePath));
+            File.Copy(themeFilePath, destPath, overwrite: true);
+
+            return Task.FromResult(ImportResult.Success);
         }
-
-        var destPath = Path.Combine(_themesRoot, Path.GetFileName(themeFilePath));
-        File.Copy(themeFilePath, destPath, overwrite: true);
-
-        return Task.CompletedTask;
+        catch (InvalidDataException)
+        {
+            return Task.FromResult(ImportResult.Fail("File is not a valid ZIP archive."));
+        }
+        catch (Exception ex)
+        {
+            return Task.FromResult(ImportResult.Fail(ex.Message));
+        }
     }
 
     public ThemeModel? ExtractAndProcessTheme(string themeFileNameOrZipPath)

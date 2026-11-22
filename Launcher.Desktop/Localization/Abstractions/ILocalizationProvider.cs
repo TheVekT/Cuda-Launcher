@@ -1,3 +1,4 @@
+using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Localization.Models;
 
 namespace Launcher.Desktop.Localization.Abstractions;
@@ -10,5 +11,5 @@ public interface ILocalizationProvider
     
     Dictionary<string, string> LoadTranslations(string langCode);
     
-    Task ImportLanguageAsync(string filePath);
+    Task<ImportResult> ImportLanguageAsync(string filePath);
 }

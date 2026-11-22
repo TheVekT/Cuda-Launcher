@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
+using System.Xml;
+using System.Xml.Linq;
 using Launcher.Desktop.Files.Abstractions;
 using Launcher.Desktop.Files.Models;
 
@@ -33,7 +35,7 @@ public class FileTypeDetector : IFileTypeDetector
         {
             ".jar" => ParseJarSignature(filePath),
             ".mrpack" => ParsedFileType.ModrinthPack,
-            ".xaml" => ParsedFileType.LauncherTheme,
+            ".xaml" => ParseXamlSignature(filePath),
             ".json" => await ParseJsonSignatureAsync(filePath),
             ".zip" => ParseZipSignature(filePath),
             _ => ParsedFileType.Unknown
@@ -93,18 +95,26 @@ public class FileTypeDetector : IFileTypeDetector
         {
             using var archive = ZipFile.OpenRead(filePath);
 
+            var hasThemeXaml = false;
+            var hasIconsXaml = false;
+            var isWorldSave = false;
             var isResourcepack = false;
             var isShaderpack = false;
 
             foreach (var entry in archive.Entries)
             {
-                var entryName = entry.FullName.ToLowerInvariant();
+                var entryName = entry.FullName.Replace('\\', '/').ToLowerInvariant();
 
-                if (entryName.EndsWith("theme.xaml", StringComparison.Ordinal))
-                    return ParsedFileType.LauncherTheme;
+                if (entryName.Equals("theme.xaml", StringComparison.Ordinal) ||
+                    entryName.EndsWith("/theme.xaml", StringComparison.Ordinal))
+                    hasThemeXaml = true;
+
+                if (entryName.Equals("icons.xaml", StringComparison.Ordinal) ||
+                    entryName.EndsWith("/icons.xaml", StringComparison.Ordinal))
+                    hasIconsXaml = true;
 
                 if (entryName.EndsWith("level.dat", StringComparison.Ordinal))
-                    return ParsedFileType.MinecraftWorldSave;
+                    isWorldSave = true;
 
                 if (entryName.EndsWith("pack.mcmeta", StringComparison.Ordinal))
                     isResourcepack = true;
@@ -116,6 +126,9 @@ public class FileTypeDetector : IFileTypeDetector
                     isShaderpack = true;
             }
 
+            if (hasThemeXaml) return ParsedFileType.LauncherTheme;
+            if (hasIconsXaml) return ParsedFileType.LauncherIconPack;
+            if (isWorldSave) return ParsedFileType.MinecraftWorldSave;
             if (isShaderpack) return ParsedFileType.MinecraftShaderpack;
             if (isResourcepack) return ParsedFileType.MinecraftResourcepack;
         }
@@ -125,5 +138,54 @@ public class FileTypeDetector : IFileTypeDetector
         }
 
         return ParsedFileType.Unknown;
+    }
+
+    private static ParsedFileType ParseXamlSignature(string filePath)
+    {
+        try
+        {
+            var settings = new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null,
+                IgnoreComments = true,
+                IgnoreWhitespace = true
+            };
+
+            using var stream = File.OpenRead(filePath);
+            using var reader = XmlReader.Create(stream, settings);
+            var doc = XDocument.Load(reader);
+
+            if (doc.Root == null || !doc.Root.Name.LocalName.Equals("ResourceDictionary", StringComparison.Ordinal))
+                return ParsedFileType.Unknown;
+
+            XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
+            bool hasIconKey = false;
+            bool hasThemeColor = false;
+
+            foreach (var el in doc.Root.Elements())
+            {
+                if (el.Name.LocalName == "Color")
+                {
+                    hasThemeColor = true;
+                    break;
+                }
+
+                var key = el.Attribute(xNs + "Key")?.Value;
+                if (!string.IsNullOrEmpty(key) && key.StartsWith("Icon.", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasIconKey = true;
+                }
+            }
+
+            return hasIconKey && !hasThemeColor
+                ? ParsedFileType.LauncherIconPack
+                : ParsedFileType.Unknown;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[FileTypeDetector] Error parsing XAML '{filePath}': {ex.Message}");
+            return ParsedFileType.Unknown;
+        }
     }
 }

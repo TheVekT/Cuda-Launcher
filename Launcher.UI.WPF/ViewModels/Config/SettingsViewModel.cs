@@ -4,9 +4,13 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Launcher.Engine.Game.Abstractions;
 using Launcher.Desktop.Customization.Models;
+using Launcher.UI.WPF.Helpers.Collections;
+using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Helpers.Validation;
 using Launcher.UI.WPF.Messages;
+using Launcher.UI.WPF.Models.Shell;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
+using Launcher.UI.WPF.Services.Shell.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 using Launcher.UI.WPF.Stores;
 
@@ -20,6 +24,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly AppStore _appStore;
     private readonly IBrowserService _browserService;
     private readonly IFileDialogService _fileDialogService;
+    private readonly INotificationService _notificationService;
     private readonly JvmValidationController _jvmValidation;
 
     [ObservableProperty]
@@ -27,6 +32,8 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string? _jvmArgumentsValidationError;
+
+    public ObservableRangeCollection<IconPackModel> AvailableIconPacks => _settingsStore.AvailableIconPacks;
 
     public SettingsStore SettingsStore => _settingsStore;
     public AppStore AppStore => _appStore;
@@ -38,6 +45,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         AppStore appStore,
         IBrowserService browserService,
         IFileDialogService fileDialogService,
+        INotificationService notificationService,
         IJvmValidationService jvmValidationService)
     {
         _settingsStore = settingsStore;
@@ -46,6 +54,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         _appStore = appStore;
         _browserService = browserService;
         _fileDialogService = fileDialogService;
+        _notificationService = notificationService;
 
         _jvmValidation = new JvmValidationController(
             jvmValidationService,
@@ -98,7 +107,13 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         var selectedFile = _fileDialogService.OpenFile("JSON files (*.json)|*.json", "Select a localization json file");
         if (!string.IsNullOrEmpty(selectedFile))
         {
-            await _localizationService.ImportLocalization(selectedFile);
+            var result = await _localizationService.ImportLocalization(selectedFile);
+            if (!result.IsSuccess)
+            {
+                _notificationService.ShowError(
+                    LocalizableText.Key(LocKey.Errors_ImportLanguage_Title),
+                    LocalizableText.Key(LocKey.Errors_ImportLanguage_Desc, result.Error ?? "Unknown error"));
+            }
         }
     }
 
@@ -119,6 +134,25 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ImportTheme(object parameter) =>
         await ExecuteImportTheme(parameter);
+
+    [RelayCommand]
+    private void SelectIconPack(object parameter)
+    {
+        if (parameter is IconPackModel iconPack)
+        {
+            _settingsStore.CurrentIconPackPath = iconPack.IsAuto ? "auto" : iconPack.FilePath;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportIconPack()
+    {
+        var selectedFile = _fileDialogService.OpenFile("Icon pack files (*.zip;*.xaml)|*.zip;*.xaml", "Select an icon pack");
+        if (!string.IsNullOrEmpty(selectedFile))
+        {
+            await _themeService.ImportIconPackAsync(selectedFile);
+        }
+    }
 
     [RelayCommand]
     private async Task ImportLanguage(object parameter) =>

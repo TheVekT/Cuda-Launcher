@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Localization.Abstractions;
 using Launcher.Desktop.Localization.Models;
 using Launcher.UI.WPF.Helpers.Localization;
@@ -42,10 +43,13 @@ public class LocalizationService : ILocalizationService
 
     public string this[LocKey key] => this[key.ToKeyString()];
 
-    public async Task ImportLocalization(string filePath)
+    public async Task<ImportResult> ImportLocalization(string filePath)
     {
-        await _localizationProvider.ImportLanguageAsync(filePath);
-        WeakReferenceMessenger.Default.Send(new LanguageImportedMessage());
+        var result = await _localizationProvider.ImportLanguageAsync(filePath);
+        if (result.IsSuccess)
+            WeakReferenceMessenger.Default.Send(new LanguageImportedMessage());
+
+        return result;
     }
 
     public List<LanguageModel> GetAvailableLanguages()

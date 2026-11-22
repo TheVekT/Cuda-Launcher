@@ -233,6 +233,7 @@ public partial class App
         var mainViewModel = Services.GetRequiredService<MainWindowViewModel>();
         var mainWindow = Services.GetRequiredService<MainWindow>();
 
+        await Services.GetRequiredService<SettingsStore>().InitializeAsync();
         await mainViewModel.InitializeAsync();
         await Services.GetRequiredService<SkinsStore>().InitializeAsync();
 

@@ -5,6 +5,7 @@ using Launcher.Engine.Instances.Models;
 using Launcher.Engine.System.Abstractions;
 using Launcher.Desktop.Config.Abstractions;
 using Launcher.Desktop.Config.Models;
+using Launcher.Desktop.Customization.Abstractions;
 using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Localization.Models;
 using Launcher.UI.WPF.Helpers.Collections;
@@ -15,12 +16,16 @@ using Launcher.UI.WPF.Services.Customization.Abstractions;
 namespace Launcher.UI.WPF.Stores;
 
 public partial class SettingsStore: ObservableObject, 
-    IRecipient<ThemeImportedMessage>, 
+    IRecipient<ThemeImportedMessage>,
+    IRecipient<IconPackImportedMessage>,
     IRecipient<LanguageImportedMessage>
 {
     //Services
     private readonly IThemeService _themeService;
     private readonly ILocalizationService _localizationService;
+    private readonly IIconPackProvider _iconPackProvider;
+    private readonly SemaphoreSlim _iconPackSync = new(1, 1);
+    private bool _isInitialized;
 
 
     //General settings
@@ -74,9 +79,14 @@ public partial class SettingsStore: ObservableObject,
     [ObservableProperty]
     [property: SettingProperty]
     private string _currentThemePath;
+
+    [ObservableProperty]
+    [property: SettingProperty]
+    private string _currentIconPackPath;
     
     //Collections
     public ObservableRangeCollection<ThemeModel> AvailableThemes { get; set; } = [];
+    public ObservableRangeCollection<IconPackModel> AvailableIconPacks { get; set; } = [];
     public ObservableRangeCollection<LanguageModel> AvailableLanguages { get; set; } = [];
     public ObservableCollection<string> AvailableResolutions { get; set; } = ["Auto"];
     
@@ -86,10 +96,12 @@ public partial class SettingsStore: ObservableObject,
         IThemeService themeService,
         ISysInfoService sysInfoService,
         ISettingsService settingsService,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        IIconPackProvider iconPackProvider)
     {
         _themeService = themeService;
         _localizationService = localizationService;
+        _iconPackProvider = iconPackProvider;
         
         var themes = _themeService.ReloadThemes();
         AvailableThemes.ReplaceRange(themes);
@@ -122,12 +134,101 @@ public partial class SettingsStore: ObservableObject,
         _jvmArguments = "";
         
         _currentThemePath = "default-dark.zip";
+        _currentIconPackPath = "auto";
         
         settingsService.Initialize(this);
+
+        if (string.Equals(_currentIconPackPath, "theme-default", StringComparison.OrdinalIgnoreCase))
+            _currentIconPackPath = "auto";
         
         _themeService.ChangeTheme(_currentThemePath);
         
         WeakReferenceMessenger.Default.RegisterAll(this);
+    }
+
+    public async Task InitializeAsync()
+    {
+        await _iconPackSync.WaitAsync();
+        try
+        {
+            if (_isInitialized)
+                return;
+
+            await ReloadIconPacksInternalAsync();
+            await ApplyCurrentIconPackInternalAsync(CurrentIconPackPath);
+            _isInitialized = true;
+        }
+        finally
+        {
+            _iconPackSync.Release();
+        }
+    }
+
+    public async Task ReloadIconPacksAsync()
+    {
+        await _iconPackSync.WaitAsync();
+        try
+        {
+            await ReloadIconPacksInternalAsync();
+        }
+        finally
+        {
+            _iconPackSync.Release();
+        }
+    }
+
+    private async Task ReloadIconPacksInternalAsync()
+    {
+        var packs = await _iconPackProvider.GetAllIconPacksAsync();
+        var items = new List<IconPackModel>
+        {
+            new()
+            {
+                Id = "auto",
+                Name = "Auto",
+                Author = "Theme / Default",
+                FilePath = "auto",
+                IsAuto = true,
+                IsValid = true
+            }
+        };
+        items.AddRange(packs);
+
+        AvailableIconPacks.ReplaceRange(items);
+    }
+
+    private async Task ApplyCurrentIconPackAsync(string iconPackPath)
+    {
+        await _iconPackSync.WaitAsync();
+        try
+        {
+            await ApplyCurrentIconPackInternalAsync(iconPackPath);
+        }
+        finally
+        {
+            _iconPackSync.Release();
+        }
+    }
+
+    private async Task ApplyCurrentIconPackInternalAsync(string iconPackPath)
+    {
+        if (string.IsNullOrWhiteSpace(iconPackPath) ||
+            iconPackPath.Equals("auto", StringComparison.OrdinalIgnoreCase) ||
+            iconPackPath.Equals("theme-default", StringComparison.OrdinalIgnoreCase))
+        {
+            _themeService.ResetIconPack();
+            return;
+        }
+
+        var pack = await _iconPackProvider.ResolveIconPackAsync(iconPackPath);
+        if (pack != null)
+        {
+            await _themeService.ApplyIconPackAsync(pack);
+        }
+        else
+        {
+            _themeService.ResetIconPack();
+        }
     }
     
     public void Receive(ThemeImportedMessage message)
@@ -136,6 +237,13 @@ public partial class SettingsStore: ObservableObject,
         var themes = _themeService.ReloadThemes();
         AvailableThemes.ReplaceRange(themes);
         CurrentThemePath = lastThemePath;
+    }
+
+    public async void Receive(IconPackImportedMessage message)
+    {
+        var lastIconPackPath = CurrentIconPackPath;
+        await ReloadIconPacksAsync();
+        CurrentIconPackPath = lastIconPackPath;
     }
     
     public void Receive(LanguageImportedMessage message)
@@ -179,6 +287,14 @@ public partial class SettingsStore: ObservableObject,
     partial void OnCurrentThemePathChanged(string value)
     {
         _themeService.ChangeTheme(value);
+    }
+
+    partial void OnCurrentIconPackPathChanged(string value)
+    {
+        if (!_isInitialized)
+            return;
+
+        _ = ApplyCurrentIconPackAsync(value);
     }
     
     [SettingProperty]

@@ -10,6 +10,7 @@ public static class CustomizationDependencyInjection
     {
         services.AddSingleton<IXamlSecurityValidator, XamlSecurityValidator>();
         services.AddSingleton<IThemeProvider, ThemeProvider>();
+        services.AddSingleton<IIconPackProvider, IconPackProvider>();
         return services;
     }
 }
