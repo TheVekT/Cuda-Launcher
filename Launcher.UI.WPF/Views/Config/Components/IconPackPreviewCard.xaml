@@ -1,6 +1,6 @@
 <UserControl
     Cursor="Hand"
-    Height="140"
+    Height="104"
     Margin="0,0,15,0"
     Opacity="{Binding CardOpacity}"
     ToolTip="{Binding ValidationError}"
@@ -27,11 +27,11 @@
                             <DataTemplate>
                                 <controls:IconPresenter
                                     Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                                    Height="18"
+                                    Height="16"
                                     HorizontalAlignment="Center"
                                     Source="{Binding}"
                                     VerticalAlignment="Center"
-                                    Width="18" />
+                                    Width="16" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

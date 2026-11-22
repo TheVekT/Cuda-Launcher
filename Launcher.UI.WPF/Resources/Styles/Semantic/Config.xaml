@@ -223,27 +223,32 @@
     </Style>
 
     <Style TargetType="Border" x:Key="IconPackPreviewCard.Container.Style">
-        <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource OverlayBorderPrimaryBrush}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
-        <Setter Property="Padding" Value="10" />
+        <Setter Property="Padding" Value="8" />
         <Setter Property="helpers:BorderHelper.ClipToCornerRadius" Value="True" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <Style TargetType="Border" x:Key="IconPackPreviewCard.PreviewGridBorder.Style">
         <Setter Property="Background" Value="{DynamicResource OverlayBackgroundPrimaryBrush}" />
         <Setter Property="CornerRadius" Value="4" />
-        <Setter Property="Height" Value="66" />
-        <Setter Property="Margin" Value="0,2,0,8" />
-        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="Padding" Value="8,4" />
     </Style>
 
     <Style TargetType="TextBlock" x:Key="IconPackPreviewCard.Title.Style">
         <Setter Property="FontFamily" Value="{DynamicResource BodyFontFamily}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
-        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Margin" Value="0,0,0,1" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 

@@ -1,6 +1,6 @@
 # 06 — Complete Semantic & Base Styles Catalog
 
-Every key below appears **verbatim on its own row** (100% `Ctrl+F` searchable). Because application routing, visibility gates, localization, and icon `Tag`s live in Views, **244 of 247 semantic styles are pure visual (`Safe`)**.
+Every key below appears **verbatim on its own row** (100% `Ctrl+F` searchable). Because application routing, visibility gates, localization, and icon `Tag`s live in Views, **243 of 247 semantic styles are pure visual (`Safe`)**.
 
 **Risk Legend:**
 - `Safe` — Pure visual setters; safe to override freely.
@@ -283,8 +283,8 @@ Overriding any of these keys in `Theme.xaml` automatically cascades to all base 
 | `ThemePreviewCard.PreviewAccentText.Style` | `TextBlock` | — | `Safe` | Mini accent button text |
 | `ThemePreviewCard.Title.Style` | `TextBlock` | — | `Safe` | Theme display name |
 | `ThemePreviewCard.Author.Style` | `TextBlock` | — | `Safe` | Theme author caption |
-| `IconPackPreviewCard.Container.Style` | `Border` | — | `Safe` | Icon pack card container (selection ring in View) |
-| `IconPackPreviewCard.PreviewGridBorder.Style` | `Border` | — | `Safe` | Inner 3×2 icon preview grid container |
+| `IconPackPreviewCard.Container.Style` | `Border` | — | `Trigger` | Icon pack card container (`Transparent` when unselected, `OverlayBackgroundSurfaceBrush` when `IsSelected=True`; selection ring in View) |
+| `IconPackPreviewCard.PreviewGridBorder.Style` | `Border` | — | `Safe` | Inner 3×2 icon preview grid container (`Height=48`) |
 | `IconPackPreviewCard.Title.Style` | `TextBlock` | — | `Safe` | Icon pack display name (`Auto` text handled in View) |
 | `IconPackPreviewCard.Author.Style` | `TextBlock` | — | `Safe` | Icon pack author caption (`Auto` text handled in View) |
 
