@@ -90,24 +90,12 @@
                     Foreground="{DynamicResource PlayButtonForegroundBrush}"
                     Height="50"
                     HorizontalAlignment="Center"
+                    Style="{DynamicResource PlayView.PlayButton.Style}"
                     Width="200"
                     helpers:ButtonHelper.BalanceText="True"
                     helpers:ButtonHelper.CornerRadius="{DynamicResource PlayButtonCorner}"
                     helpers:ButtonHelper.IsLoading="{Binding AppStore.IsLoading}"
-                    x:Name="PlayButton">
-                    <Button.Style>
-                        <Style BasedOn="{StaticResource AccentButtonStyle}" TargetType="Button">
-                            <Setter Property="Content" Value="{localization:Loc Play_PlayButton}" />
-                            <Setter Property="Tag" Value="{DynamicResource Icon.Play}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding AppStore.IsGameRunning}" Value="True">
-                                    <Setter Property="Content" Value="{localization:Loc Play_PlayButton_Close}" />
-                                    <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                    x:Name="PlayButton" />
 
             </StackPanel>
         </Border>

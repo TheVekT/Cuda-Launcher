@@ -62,7 +62,7 @@
                         Grid.Column="0"
                         Height="30"
                         Margin="0,0,6,0"
-                        Style="{StaticResource SearchTextBoxStyle}"
+                        Style="{DynamicResource InstallationsView.SearchBox.Style}"
                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                         helpers:TextBoxHelper.Placeholder="{localization:Loc Installations_Header_SearchInstallations}" />
                     <ComboBox

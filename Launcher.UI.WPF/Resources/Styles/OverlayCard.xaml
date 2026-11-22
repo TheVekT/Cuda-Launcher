@@ -13,12 +13,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:OverlayCard}">
                     <Grid MaxWidth="{TemplateBinding MaxCardWidth}">
-                        <Border
-                            Background="{DynamicResource OverlayBackgroundPrimaryBrush}"
-                            BorderBrush="{DynamicResource OverlayBorderPrimaryBrush}"
-                            BorderThickness="{DynamicResource DefaultBorderThickness}"
-                            CornerRadius="{DynamicResource DefaultCorner}"
-                            Padding="20">
+                        <Border Style="{DynamicResource OverlayCard.Container.Style}">
                             <Grid>
                                 <Grid x:Name="PART_MainContent">
                                     <Grid.RowDefinitions>
@@ -69,20 +64,8 @@
 
                         <Button
                             Command="{TemplateBinding CloseCommand}"
-                            Cursor="Hand"
-                            Height="12"
-                            HorizontalAlignment="Right"
-                            Margin="0,20,20,0"
-                            VerticalAlignment="Top"
-                            Width="12"
+                            Style="{DynamicResource OverlayCard.CloseButton.Style}"
                             x:Name="PART_CloseButton">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="Transparent">
-                                        <ContentPresenter />
-                                    </Border>
-                                </ControlTemplate>
-                            </Button.Template>
                             <Viewbox Stretch="Uniform">
                                 <Path
                                     Data="{DynamicResource Icon.Close}"

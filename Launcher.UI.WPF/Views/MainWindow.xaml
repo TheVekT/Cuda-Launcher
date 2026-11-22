@@ -142,7 +142,7 @@
                                         Height="30"
                                         IsChecked="True"
                                         Padding="10,0"
-                                        Style="{StaticResource NavRadioButtonStyle}"
+                                        Style="{DynamicResource MainWindow.NavButton.Style}"
                                         Tag="{DynamicResource Icon.Play}"
                                         x:Name="PlayRadio" />
 
@@ -154,7 +154,7 @@
                                         Height="30"
                                         Margin="6,0,0,0"
                                         Padding="10,0"
-                                        Style="{StaticResource NavRadioButtonStyle}"
+                                        Style="{DynamicResource MainWindow.NavButton.Style}"
                                         Tag="{DynamicResource Icon.Settings}"
                                         x:Name="InstallationsRadio" />
 
@@ -166,7 +166,7 @@
                                         Height="30"
                                         Margin="6,0,0,0"
                                         Padding="10,0"
-                                        Style="{StaticResource NavRadioButtonStyle}"
+                                        Style="{DynamicResource MainWindow.NavButton.Style}"
                                         Tag="{DynamicResource Icon.Skin}"
                                         x:Name="SkinsRadio" />
                                 </StackPanel>

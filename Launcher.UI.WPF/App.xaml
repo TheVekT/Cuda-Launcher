@@ -16,6 +16,7 @@
 
                 <ResourceDictionary Source="Resources/Styles/Theme.Default.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Global.xaml" />
+                <ResourceDictionary Source="Resources/Styles/SemanticDefaults.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Brushes.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
