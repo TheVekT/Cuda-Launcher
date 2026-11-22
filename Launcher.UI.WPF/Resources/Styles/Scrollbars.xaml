@@ -18,7 +18,7 @@
 
     <Style TargetType="{x:Type ScrollBar}" x:Key="MinimalScrollBar">
         <Setter Property="Stylus.IsFlicksEnabled" Value="false" />
-        <Setter Property="Foreground" Value="#808080" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Background" Value="Transparent" />
@@ -54,19 +54,6 @@
     </Style>
 
     <!--  Horizontal Scroll Styles  -->
-    <Style TargetType="Thumb" x:Key="MinimalThumb">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Thumb">
-                    <Border
-                        Background="{DynamicResource BorderAccentBrush}"
-                        BorderThickness="0"
-                        CornerRadius="1" />
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <Style TargetType="ScrollBar" x:Key="MinimalScrollBarStyle">
         <Setter Property="Stylus.IsPressAndHoldEnabled" Value="false" />
         <Setter Property="Stylus.IsFlicksEnabled" Value="false" />
@@ -74,7 +61,7 @@
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="#808080" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
 
         <Setter Property="Template">
             <Setter.Value>
@@ -89,7 +76,7 @@
                             IsEnabled="{TemplateBinding IsEnabled}"
                             x:Name="PART_Track">
                             <Track.Thumb>
-                                <Thumb Background="{TemplateBinding Foreground}" Style="{StaticResource MinimalThumb}" />
+                                <Thumb Background="{TemplateBinding Foreground}" Style="{StaticResource MinimalScrollThumb}" />
                             </Track.Thumb>
                         </Track>
                     </Grid>

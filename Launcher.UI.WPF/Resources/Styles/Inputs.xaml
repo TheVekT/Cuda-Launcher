@@ -309,27 +309,21 @@
                             Margin="0,0,10,0"
                             VerticalAlignment="Center">
                             <Border
+                                BorderBrush="{DynamicResource ForegroundSecondaryBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Height="16"
                                 Width="16"
-                                x:Name="OuterCircle">
-                                <Border.BorderBrush>
-                                    <SolidColorBrush Color="{DynamicResource ForegroundSecondary}" />
-                                </Border.BorderBrush>
-                            </Border>
+                                x:Name="OuterCircle" />
 
                             <Ellipse
+                                Fill="{DynamicResource BackgroundAccentBrush}"
                                 Height="8"
                                 HorizontalAlignment="Center"
                                 Opacity="0"
                                 VerticalAlignment="Center"
                                 Width="8"
-                                x:Name="InnerDot">
-                                <Ellipse.Fill>
-                                    <SolidColorBrush Color="{DynamicResource BackgroundAccent}" />
-                                </Ellipse.Fill>
-                            </Ellipse>
+                                x:Name="InnerDot" />
                         </Grid>
 
                         <StackPanel Grid.Column="1">
@@ -340,11 +334,7 @@
                                             <Setter Property="VerticalAlignment" Value="Center" />
                                             <Setter Property="FontSize" Value="14" />
                                             <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
-                                            <Setter Property="Foreground">
-                                                <Setter.Value>
-                                                    <SolidColorBrush Color="{DynamicResource ForegroundPrimary}" />
-                                                </Setter.Value>
-                                            </Setter>
+                                            <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
                                         </Style>
                                     </ContentPresenter.Resources>
                                 </ContentPresenter>
@@ -358,14 +348,11 @@
                             </StackPanel>
                             <TextBlock
                                 FontSize="12"
+                                Foreground="{DynamicResource ForegroundSecondaryBrush}"
                                 Margin="0,2,0,0"
                                 Text="{TemplateBinding Tag}"
                                 TextWrapping="Wrap"
-                                x:Name="DescriptionText">
-                                <TextBlock.Foreground>
-                                    <SolidColorBrush Color="{DynamicResource ForegroundSecondary}" />
-                                </TextBlock.Foreground>
-                            </TextBlock>
+                                x:Name="DescriptionText" />
                         </StackPanel>
                     </Grid>
 
@@ -373,18 +360,10 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter Property="Opacity" TargetName="InnerDot" Value="1" />
                             <Setter Property="BorderThickness" TargetName="OuterCircle" Value="1" />
-                            <Setter Property="BorderBrush" TargetName="OuterCircle">
-                                <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource BackgroundAccent}" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="BorderBrush" TargetName="OuterCircle" Value="{DynamicResource BackgroundAccentBrush}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="BorderBrush" TargetName="OuterCircle">
-                                <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource ForegroundPrimary}" />
-                                </Setter.Value>
-                            </Setter>
+                            <Setter Property="BorderBrush" TargetName="OuterCircle" Value="{DynamicResource ForegroundPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="Tag" Value="{x:Null}">
                             <Setter Property="Visibility" TargetName="DescriptionText" Value="Collapsed" />
