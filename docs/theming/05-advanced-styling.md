@@ -77,7 +77,7 @@ This means you can directly override `*Brush` keys (e.g., `<LinearGradientBrush 
 
 - **No `ElementName` in `Theme.xaml`:** View `x:Name` scopes are inaccessible from `Application.Resources`. Use `RelativeSource={RelativeSource TemplatedParent}` or `RelativeSource={RelativeSource AncestorType=...}`.
 - **`BasedOn` + Named `BeginStoryboard`/`StopStoryboard`:** In WPF, a derived `Style` cannot call `StopStoryboard` on a `BeginStoryboard Name="..."` declared in its base `Style`. Declare named storyboard pairs inside the same `Style` or inside a `ControlTemplate`, or omit `Name="..."` when `StopStoryboard` is unnecessary.
-- **Avoid `VisualBrush` blur hacks:** Never use `VisualBrush` to fake local acrylic blur behind cards—it causes severe WPF layout/rendering stalls. Use `ModalBackdropEffect` and `MainWindow.BannerContainer.Style` instead.
+- **Avoid `VisualBrush` blur hacks & zero-radius `BlurEffect`:** Never use `VisualBrush` to fake local acrylic blur behind cards—it causes severe WPF layout/rendering stalls. Likewise, never set `<BlurEffect Radius="0" />` on `ModalBackdropEffect` or `MainWindow.BannerContainer.Style` to "disable" blur: any non-null `Effect` still forces WPF to allocate a full-window offscreen GPU render target. Use `<x:Null x:Key="ModalBackdropEffect" />` or `<Setter Property="Effect" Value="{x:Null}" />` instead.
 
 ---
 
@@ -349,6 +349,7 @@ Every template below can be copied directly into `Theme.xaml` (preserving requir
                 MinWidth="{Binding ActualWidth, ElementName=MainBorder}"
                 x:Name="PopupBorder">
                 <ScrollViewer
+                    CanContentScroll="True"
                     MaxHeight="300"
                     Style="{DynamicResource MinimalScrollViewer}"
                     VerticalScrollBarVisibility="Auto">

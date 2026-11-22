@@ -129,11 +129,14 @@ public partial class EditInstanceViewModel : ObservableObject, IDisposable
     public async Task InitializeAsync()
     {
         IsViewReady = false;
-        
+
+        // Let WPF paint the skeleton frame immediately before populating bindings and fetching loader versions.
+        await _dispatcherService.YieldToRenderAsync();
+
         InstallationName = _instance.Name;
         SelectedGameVersion = _instance.GameVersion;
         SelectedLoaderVersion = _instance.LoaderType == GameLoaderType.Vanilla ? null : _instance.LoaderVersion;
-        SelectedIcon = _instancesStore.IconList.FirstOrDefault(fullPath => 
+        SelectedIcon = _instancesStore.IconList.FirstOrDefault(fullPath =>
             _iconsService.GetIconName(fullPath) == _instance.IconPath);
         UseGlobalGameSettings = _instance.GameSettings.AllocatedMemory == null;
         if (UseGlobalGameSettings)
@@ -158,16 +161,14 @@ public partial class EditInstanceViewModel : ObservableObject, IDisposable
             SelectedBackupFrequency = _instance.BackupSettings.SavesBackupFrequency!.Value;
             MaxBackupCount = _instance.BackupSettings.SavesMaxBackups!.Value;
         }
-        
+
         string targetLoaderName = _instance.LoaderType.ToString();
-        SelectedModLoader = AvailableLoaders.FirstOrDefault(l => l.Name == targetLoaderName) 
-                            ?? AvailableLoaders.FirstOrDefault(); 
+        SelectedModLoader = AvailableLoaders.FirstOrDefault(l => l.Name == targetLoaderName)
+                            ?? AvailableLoaders.FirstOrDefault();
         SelectedIsolation = _instance.IsolationType;
-        
-        await Task.Delay(10);
-        
+
         await RefreshLoaderVersions();
-        
+
         IsViewReady = true;
     }
     

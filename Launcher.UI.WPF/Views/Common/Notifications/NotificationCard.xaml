@@ -126,12 +126,8 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
-                        <Border
-                            Background="{DynamicResource SuccessForegroundBrush}"
-                            Style="{DynamicResource Notification.Badge.Style}">
-                            <controls:IconPresenter
-                                Source="{DynamicResource Icon.Accept}"
-                                Style="{DynamicResource Notification.BadgeIcon.Style}" />
+                        <Border Background="{DynamicResource SuccessForegroundBrush}" Style="{DynamicResource Notification.Badge.Style}">
+                            <controls:IconPresenter Source="{DynamicResource Icon.Accept}" Style="{DynamicResource Notification.BadgeIcon.Style}" />
                         </Border>
                     </Grid>
 
@@ -147,9 +143,7 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
-                        <Border
-                            Background="{DynamicResource AlertForegroundBrush}"
-                            Style="{DynamicResource Notification.Badge.Style}">
+                        <Border Background="{DynamicResource AlertForegroundBrush}" Style="{DynamicResource Notification.Badge.Style}">
                             <controls:IconPresenter
                                 Source="{DynamicResource Icon.Alert}"
                                 StrokeThickness="1.33"

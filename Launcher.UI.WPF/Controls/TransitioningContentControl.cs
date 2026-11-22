@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Launcher.UI.WPF.Helpers.Enums;
 
 namespace Launcher.UI.WPF.Controls;
@@ -15,6 +16,7 @@ public class TransitioningContentControl : ContentControl
 {
     private ContentPresenter? _contentHost;
     private TranslateTransform? _translateTransform;
+    private int _transitionVersion;
 
     public static readonly DependencyProperty TransitionModeProperty =
         DependencyProperty.Register(
@@ -138,36 +140,52 @@ public class TransitioningContentControl : ContentControl
     {
         FrameworkElement target = (FrameworkElement?)_contentHost ?? this;
         EnsureTransform();
+        int version = ++_transitionVersion;
+
+        target.BeginAnimation(OpacityProperty, null);
+        _translateTransform?.BeginAnimation(TranslateTransform.XProperty, null);
 
         if (TransitionMode == TransitionMode.None ||
             !TransitionDuration.HasTimeSpan ||
             TransitionDuration.TimeSpan <= TimeSpan.Zero)
         {
-            target.BeginAnimation(OpacityProperty, null);
-            _translateTransform?.BeginAnimation(TranslateTransform.XProperty, null);
             target.Opacity = 1.0;
             if (_translateTransform != null)
                 _translateTransform.X = 0;
             return;
         }
 
-        var duration = TransitionDuration;
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        // Synchronously apply initial hidden state so the first heavy Measure/Arrange completes
+        // without a 1-frame flash, then start the GPU animation once layout is ready.
+        double startX = TransitionMode == TransitionMode.SlideHorizontal
+            ? (direction >= 0 ? SlideOffset : -SlideOffset)
+            : 0.0;
 
-        var fadeAnim = new DoubleAnimation(0.0, 1.0, duration) { EasingFunction = easing };
-        target.BeginAnimation(OpacityProperty, fadeAnim);
+        target.Opacity = 0.0;
+        if (_translateTransform != null)
+            _translateTransform.X = startX;
 
-        if (TransitionMode == TransitionMode.SlideHorizontal && _translateTransform != null)
+        _ = Dispatcher.InvokeAsync(() =>
         {
-            double startX = direction >= 0 ? SlideOffset : -SlideOffset;
-            var slideAnim = new DoubleAnimation(startX, 0.0, duration) { EasingFunction = easing };
-            _translateTransform.BeginAnimation(TranslateTransform.XProperty, slideAnim);
-        }
-        else if (_translateTransform != null)
-        {
-            _translateTransform.BeginAnimation(TranslateTransform.XProperty, null);
-            _translateTransform.X = 0;
-        }
+            if (version != _transitionVersion)
+                return;
+
+            var duration = TransitionDuration;
+            var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+            var fadeAnim = new DoubleAnimation(0.0, 1.0, duration) { EasingFunction = easing };
+            target.BeginAnimation(OpacityProperty, fadeAnim);
+
+            if (TransitionMode == TransitionMode.SlideHorizontal && _translateTransform != null)
+            {
+                var slideAnim = new DoubleAnimation(startX, 0.0, duration) { EasingFunction = easing };
+                _translateTransform.BeginAnimation(TranslateTransform.XProperty, slideAnim);
+            }
+            else if (_translateTransform != null)
+            {
+                _translateTransform.X = 0;
+            }
+        }, DispatcherPriority.Loaded);
     }
 
     private static int ComputeKeyDirection(object oldKey, object newKey)

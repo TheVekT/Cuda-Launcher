@@ -43,9 +43,7 @@
                     IsChecked="{Binding IsGameFullscreen}"
                     Style="{DynamicResource InstanceSettings.FullscreenToggle.Style}"
                     x:Name="FullscreenModeCheckbox" />
-                <Grid
-                    Style="{StaticResource AnimatedVisibilityStyle}"
-                    helpers:VisibilityHelper.IsVisible="{Binding Path=IsChecked, ElementName=FullscreenModeCheckbox, Converter={StaticResource EqualConverter}, ConverterParameter=False}">
+                <Grid Style="{StaticResource AnimatedVisibilityStyle}" helpers:VisibilityHelper.IsVisible="{Binding Path=IsChecked, ElementName=FullscreenModeCheckbox, Converter={StaticResource EqualConverter}, ConverterParameter=False}">
                     <StackPanel
                         Margin="0,5"
                         Orientation="Vertical"

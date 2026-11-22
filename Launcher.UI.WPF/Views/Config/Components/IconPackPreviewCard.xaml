@@ -46,9 +46,7 @@
                     Text="{localization:Loc IconPackPreviewCard_AutoName}"
                     Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}" />
 
-                <TextBlock
-                    Style="{DynamicResource IconPackPreviewCard.Author.Style}"
-                    Visibility="{Binding IsAuto, Converter={StaticResource InverseBoolToVis}}">
+                <TextBlock Style="{DynamicResource IconPackPreviewCard.Author.Style}" Visibility="{Binding IsAuto, Converter={StaticResource InverseBoolToVis}}">
                     <TextBlock.Text>
                         <MultiBinding Converter="{StaticResource StringFormatConverter}">
                             <localization:Loc Key="IconPackPreviewCard_CreatedByLabel" />

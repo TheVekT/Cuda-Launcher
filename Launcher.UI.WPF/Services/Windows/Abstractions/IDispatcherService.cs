@@ -7,4 +7,6 @@ public interface IDispatcherService
     Task InvokeAsync(Action action);
     
     Task InvokeAsync(Func<Task> asyncAction);
+
+    Task YieldToRenderAsync();
 }

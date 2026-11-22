@@ -27,161 +27,149 @@
             Margin="0,5,0,0"
             Style="{DynamicResource SkinEditorView.ScrollViewer.Style}"
             VerticalScrollBarVisibility="Auto">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,5">
-                            <TextBlock
-                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
-                                Text="{localization:Loc SkinEditorMenu_NameLabel}" />
-                            <TextBox
-                                Style="{DynamicResource SkinEditorView.NameInput.Style}"
-                                Tag="{Binding SuggestedName}"
-                                Text="{Binding CharacterName, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock
-                                Style="{DynamicResource SkinEditorView.FieldHint.Style}"
-                                Text="{localization:Loc SkinEditorMenu_NamePlaceholder}" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="1" Margin="0,5">
-                            <TextBlock
-                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
-                                Text="{localization:Loc SkinEditorMenu_UploadSkinLabel}" />
-                            <Image
-                                Height="40"
-                                HorizontalAlignment="Left"
-                                Margin="0,5,0,0"
-                                RenderOptions.BitmapScalingMode="NearestNeighbor"
-                                Source="{Binding TempSkinFilePath}"
-                                Stretch="Uniform"
-                                Style="{DynamicResource SkinEditorView.PreviewImage.Style}"
-                                Visibility="{Binding TempSkinFilePath, Converter={StaticResource NotNullToVisibilityConverter}}"
-                                Width="40" />
-                            <Button
-                                Command="{Binding ImportSkinFileCommand}"
-                                Content="{localization:Loc SkinEditorMenu_UploadButtonText}"
-                                Style="{DynamicResource SkinEditorView.UploadButton.Style}"
-                                Tag="{DynamicResource Icon.Upload}" />
-                            <TextBlock
-                                Style="{DynamicResource SkinEditorView.ValidationText.Style}"
-                                Text="{Binding SkinValidationResult}"
-                                Visibility="{Binding SkinValidationResult, Converter={StaticResource NotNullToVisibilityConverter}}" />
-                            <TextBlock
-                                Style="{DynamicResource SkinEditorView.FieldHint.Style}"
-                                Text="{localization:Loc SkinEditorMenu_UploadSkinPlaceholder}" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="2" Margin="0,5">
-                            <TextBlock
-                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
-                                Text="{localization:Loc SkinEditorMenu_SkinVersionLabel}" />
-                            <RadioButton
-                                Content="{localization:Loc SkinEditorMenu_OptionClassicModel}"
-                                GroupName="ModelTypeGroup"
-                                IsChecked="{Binding SelectedModelType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Classic}"
-                                Style="{DynamicResource SkinEditorView.ModelOptionRadio.Style}" />
-                            <RadioButton
-                                Content="{localization:Loc SkinEditorMenu_OptionSlimModel}"
-                                GroupName="ModelTypeGroup"
-                                IsChecked="{Binding SelectedModelType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Slim}"
-                                Style="{DynamicResource SkinEditorView.ModelOptionRadio.Style}" />
-                        </StackPanel>
-                        <StackPanel Grid.Row="3" Margin="0,5">
-                            <TextBlock
-                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
-                                Text="{localization:Loc SkinEditorMenu_SelectCapeLabel}" />
-                            <Border Style="{DynamicResource SkinEditorView.CapesContainer.Style}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="0" Margin="0,5">
+                    <TextBlock Style="{DynamicResource SkinEditorView.FieldLabel.Style}" Text="{localization:Loc SkinEditorMenu_NameLabel}" />
+                    <TextBox
+                        Style="{DynamicResource SkinEditorView.NameInput.Style}"
+                        Tag="{Binding SuggestedName}"
+                        Text="{Binding CharacterName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{DynamicResource SkinEditorView.FieldHint.Style}" Text="{localization:Loc SkinEditorMenu_NamePlaceholder}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Margin="0,5">
+                    <TextBlock Style="{DynamicResource SkinEditorView.FieldLabel.Style}" Text="{localization:Loc SkinEditorMenu_UploadSkinLabel}" />
+                    <Image
+                        Height="40"
+                        HorizontalAlignment="Left"
+                        Margin="0,5,0,0"
+                        RenderOptions.BitmapScalingMode="NearestNeighbor"
+                        Source="{Binding TempSkinFilePath}"
+                        Stretch="Uniform"
+                        Style="{DynamicResource SkinEditorView.PreviewImage.Style}"
+                        Visibility="{Binding TempSkinFilePath, Converter={StaticResource NotNullToVisibilityConverter}}"
+                        Width="40" />
+                    <Button
+                        Command="{Binding ImportSkinFileCommand}"
+                        Content="{localization:Loc SkinEditorMenu_UploadButtonText}"
+                        Style="{DynamicResource SkinEditorView.UploadButton.Style}"
+                        Tag="{DynamicResource Icon.Upload}" />
+                    <TextBlock
+                        Style="{DynamicResource SkinEditorView.ValidationText.Style}"
+                        Text="{Binding SkinValidationResult}"
+                        Visibility="{Binding SkinValidationResult, Converter={StaticResource NotNullToVisibilityConverter}}" />
+                    <TextBlock Style="{DynamicResource SkinEditorView.FieldHint.Style}" Text="{localization:Loc SkinEditorMenu_UploadSkinPlaceholder}" />
+                </StackPanel>
+                <StackPanel Grid.Row="2" Margin="0,5">
+                    <TextBlock Style="{DynamicResource SkinEditorView.FieldLabel.Style}" Text="{localization:Loc SkinEditorMenu_SkinVersionLabel}" />
+                    <RadioButton
+                        Content="{localization:Loc SkinEditorMenu_OptionClassicModel}"
+                        GroupName="ModelTypeGroup"
+                        IsChecked="{Binding SelectedModelType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Classic}"
+                        Style="{DynamicResource SkinEditorView.ModelOptionRadio.Style}" />
+                    <RadioButton
+                        Content="{localization:Loc SkinEditorMenu_OptionSlimModel}"
+                        GroupName="ModelTypeGroup"
+                        IsChecked="{Binding SelectedModelType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Slim}"
+                        Style="{DynamicResource SkinEditorView.ModelOptionRadio.Style}" />
+                </StackPanel>
+                <StackPanel Grid.Row="3" Margin="0,5">
+                    <TextBlock Style="{DynamicResource SkinEditorView.FieldLabel.Style}" Text="{localization:Loc SkinEditorMenu_SelectCapeLabel}" />
+                    <Border Style="{DynamicResource SkinEditorView.CapesContainer.Style}">
 
-                                <ListBox
-                                    ItemContainerStyle="{DynamicResource SkinEditorView.CapesListBoxItem.Style}"
-                                    ItemsSource="{Binding AvailableCapes}"
-                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                    ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                                    SelectedItem="{Binding SelectedCape}"
-                                    Style="{DynamicResource SkinEditorView.CapesListBox.Style}">
-                                    <ListBox.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <UniformGrid Columns="5" VerticalAlignment="Top" />
-                                        </ItemsPanelTemplate>
-                                    </ListBox.ItemsPanel>
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border
-                                                CornerRadius="{DynamicResource DefaultCorner}"
-                                                Height="135"
+                        <ListBox
+                            ItemContainerStyle="{DynamicResource SkinEditorView.CapesListBoxItem.Style}"
+                            ItemsSource="{Binding AvailableCapes}"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                            SelectedItem="{Binding SelectedCape}"
+                            Style="{DynamicResource SkinEditorView.CapesListBox.Style}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="5" VerticalAlignment="Top" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        CornerRadius="{DynamicResource DefaultCorner}"
+                                        Height="135"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Width="100">
+                                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <StackPanel
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                Width="100">
-                                                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <StackPanel
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Visibility="Collapsed"
-                                                        x:Name="NoneContent">
-                                                        <controls:IconPresenter
-                                                            Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                                                            Height="20"
-                                                            Margin="0,0,0,5"
-                                                            Source="{DynamicResource Icon.Close}"
-                                                            StrokeThickness="1.33"
-                                                            Width="20" />
+                                                Visibility="Collapsed"
+                                                x:Name="NoneContent">
+                                                <controls:IconPresenter
+                                                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                                    Height="20"
+                                                    Margin="0,0,0,5"
+                                                    Source="{DynamicResource Icon.Close}"
+                                                    StrokeThickness="1.33"
+                                                    Width="20" />
 
-                                                        <TextBlock
-                                                            FontSize="14"
-                                                            Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                                                            HorizontalAlignment="Center"
-                                                            Text="{Binding Alias}"
-                                                            VerticalAlignment="Center" />
-                                                    </StackPanel>
+                                                <TextBlock
+                                                    FontSize="14"
+                                                    Foreground="{DynamicResource ForegroundSecondaryBrush}"
+                                                    HorizontalAlignment="Center"
+                                                    Text="{Binding Alias}"
+                                                    VerticalAlignment="Center" />
+                                            </StackPanel>
 
-                                                    <Image
-                                                        HorizontalAlignment="Center"
-                                                        RenderOptions.BitmapScalingMode="NearestNeighbor"
-                                                        Source="{Binding Cape2DPreviewPath}"
-                                                        Stretch="Uniform"
-                                                        VerticalAlignment="Center"
-                                                        x:Name="CapeImage" />
-                                                </Grid>
-                                            </Border>
+                                            <Image
+                                                HorizontalAlignment="Center"
+                                                RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                                Source="{Binding Cape2DPreviewPath}"
+                                                Stretch="Uniform"
+                                                VerticalAlignment="Center"
+                                                x:Name="CapeImage" />
+                                        </Grid>
+                                    </Border>
 
-                                            <DataTemplate.Triggers>
-                                                <DataTrigger Binding="{Binding Id}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" TargetName="CapeImage" Value="Collapsed" />
-                                                    <Setter Property="Visibility" TargetName="NoneContent" Value="Visible" />
-                                                </DataTrigger>
-                                            </DataTemplate.Triggers>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Id}" Value="{x:Null}">
+                                            <Setter Property="Visibility" TargetName="CapeImage" Value="Collapsed" />
+                                            <Setter Property="Visibility" TargetName="NoneContent" Value="Visible" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
 
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            <controls:OverlayCard.FooterContent>
-                <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Button
-                        Command="{Binding CloseSelfCommand}"
-                        Content="{localization:Loc SkinEditorMenu_CancelButton}"
-                        Grid.Column="0"
-                        Style="{DynamicResource SkinEditorView.CancelButton.Style}"
-                        Tag="{DynamicResource Icon.Close}"
-                        x:Name="CancelButton" />
-                    <Button
-                        Command="{Binding SaveCommand}"
-                        Content="{localization:Loc SkinEditorMenu_CreateButton}"
-                        Grid.Column="1"
-                        IsDefault="True"
-                        Style="{DynamicResource SkinEditorView.SaveButton.Style}"
-                        Tag="{DynamicResource Icon.Accept}"
-                        x:Name="SaveButton" />
-                </Grid>
-            </controls:OverlayCard.FooterContent>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+        <controls:OverlayCard.FooterContent>
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button
+                    Command="{Binding CloseSelfCommand}"
+                    Content="{localization:Loc SkinEditorMenu_CancelButton}"
+                    Grid.Column="0"
+                    Style="{DynamicResource SkinEditorView.CancelButton.Style}"
+                    Tag="{DynamicResource Icon.Close}"
+                    x:Name="CancelButton" />
+                <Button
+                    Command="{Binding SaveCommand}"
+                    Content="{localization:Loc SkinEditorMenu_CreateButton}"
+                    Grid.Column="1"
+                    IsDefault="True"
+                    Style="{DynamicResource SkinEditorView.SaveButton.Style}"
+                    Tag="{DynamicResource Icon.Accept}"
+                    x:Name="SaveButton" />
+            </Grid>
+        </controls:OverlayCard.FooterContent>
     </controls:OverlayCard>
 </UserControl>

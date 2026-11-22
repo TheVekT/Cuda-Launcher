@@ -6,7 +6,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--  ====================================================================  -->
-    <!--  Extracted ControlTemplates (declared strictly above dependent Styles) -->
+    <!--  Extracted ControlTemplates (declared strictly above dependent Styles)  -->
     <!--  ====================================================================  -->
 
     <ControlTemplate TargetType="TextBox" x:Key="SearchTextBoxTemplate">
@@ -434,7 +434,7 @@
     </ControlTemplate>
 
     <!--  ====================================================================  -->
-    <!--  Base Input Styles (referencing templates via DynamicResource)         -->
+    <!--  Base Input Styles (referencing templates via DynamicResource)  -->
     <!--  ====================================================================  -->
 
     <!--  Search TextBox Style  -->

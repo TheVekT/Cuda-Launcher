@@ -15,176 +15,170 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <controls:OverlayCard CloseCommand="{Binding CloseSelfCommand}" Width="512">
         <StackPanel Orientation="Vertical">
-                <Grid Visibility="{Binding IsAddAccPageOpen, Converter={StaticResource InverseBoolToVis}}" x:Name="AccountManager">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock
-                        Grid.Row="0"
-                        Style="{DynamicResource LoginView.Title.Style}"
-                        Text="{localization:Loc LoginMenu_Manager_Title}" />
-                    <TextBlock
-                        Grid.Row="1"
-                        Style="{DynamicResource LoginView.Subtitle.Style}"
-                        Text="{localization:Loc LoginMenu_Manager_Subtitle}" />
-                    <Border
-                        Grid.Row="2"
-                        Style="{DynamicResource LoginView.SelectedAccountCard.Style}"
-                        x:Name="SelectedAccount">
-                        <Grid Margin="10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Style="{DynamicResource LoginView.SelectedAvatarBorder.Style}">
-                                <controls:IconPresenter Style="{DynamicResource LoginView.SelectedAvatarIcon.Style}" />
-                            </Border>
-                            <StackPanel
-                                Grid.Column="1"
-                                Margin="10,2"
-                                Orientation="Vertical"
-                                VerticalAlignment="Center">
-                                <TextBlock
-                                    Style="{DynamicResource LoginView.SelectedAccountName.Style}"
-                                    Text="{Binding IdentityStore.CurrentAccount.Username}"
-                                    x:Name="AccountName" />
-                                <TextBlock
-                                    Style="{DynamicResource LoginView.SelectedAccountType.Style}"
-                                    Text="{localization:Loc AccountCard_MicrosoftType}"
-                                    Visibility="{Binding IdentityStore.CurrentAccount.IsOffline, Converter={StaticResource InverseBoolToVis}}"
-                                    x:Name="AccountType" />
-                                <TextBlock
-                                    Style="{DynamicResource LoginView.SelectedAccountType.Style}"
-                                    Text="{localization:Loc AccountCard_OfflineType}"
-                                    Visibility="{Binding IdentityStore.CurrentAccount.IsOffline, Converter={StaticResource BoolToVis}}" />
-                            </StackPanel>
-                            <Border Grid.Column="2" Style="{DynamicResource LoginView.SelectedBadge.Style}">
-                                <controls:IconPresenter Style="{DynamicResource LoginView.SelectedBadgeIcon.Style}" />
-                            </Border>
-
-                        </Grid>
-                    </Border>
-                    <StackPanel Grid.Row="3" Orientation="Vertical">
-                        <Grid Margin="0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+            <Grid Visibility="{Binding IsAddAccPageOpen, Converter={StaticResource InverseBoolToVis}}" x:Name="AccountManager">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                    Grid.Row="0"
+                    Style="{DynamicResource LoginView.Title.Style}"
+                    Text="{localization:Loc LoginMenu_Manager_Title}" />
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{DynamicResource LoginView.Subtitle.Style}"
+                    Text="{localization:Loc LoginMenu_Manager_Subtitle}" />
+                <Border
+                    Grid.Row="2"
+                    Style="{DynamicResource LoginView.SelectedAccountCard.Style}"
+                    x:Name="SelectedAccount">
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{DynamicResource LoginView.SelectedAvatarBorder.Style}">
+                            <controls:IconPresenter Style="{DynamicResource LoginView.SelectedAvatarIcon.Style}" />
+                        </Border>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="10,2"
+                            Orientation="Vertical"
+                            VerticalAlignment="Center">
                             <TextBlock
-                                Grid.Column="0"
-                                Style="{DynamicResource LoginView.AccountListTitle.Style}">
-                                <TextBlock.Text>
-                                    <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                                        <localization:Loc Key="LoginMenu_Manager_AccountListTitle" />
+                                Style="{DynamicResource LoginView.SelectedAccountName.Style}"
+                                Text="{Binding IdentityStore.CurrentAccount.Username}"
+                                x:Name="AccountName" />
+                            <TextBlock
+                                Style="{DynamicResource LoginView.SelectedAccountType.Style}"
+                                Text="{localization:Loc AccountCard_MicrosoftType}"
+                                Visibility="{Binding IdentityStore.CurrentAccount.IsOffline, Converter={StaticResource InverseBoolToVis}}"
+                                x:Name="AccountType" />
+                            <TextBlock
+                                Style="{DynamicResource LoginView.SelectedAccountType.Style}"
+                                Text="{localization:Loc AccountCard_OfflineType}"
+                                Visibility="{Binding IdentityStore.CurrentAccount.IsOffline, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Style="{DynamicResource LoginView.SelectedBadge.Style}">
+                            <controls:IconPresenter Style="{DynamicResource LoginView.SelectedBadgeIcon.Style}" />
+                        </Border>
 
-                                        <Binding Path="AccountCount" />
-                                    </MultiBinding>
-                                </TextBlock.Text>
-                            </TextBlock>
-                            <Button
-                                Command="{Binding AddNewAccountCommand}"
-                                Content="{localization:Loc LoginMenu_Manager_AddAccountButton}"
-                                Grid.Column="1"
-                                Style="{DynamicResource LoginView.AddAccountButton.Style}"
-                                Tag="{DynamicResource Icon.Add}" />
-                        </Grid>
-                        <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Hidden">
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Row="3" Orientation="Vertical">
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{DynamicResource LoginView.AccountListTitle.Style}">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                                    <localization:Loc Key="LoginMenu_Manager_AccountListTitle" />
 
-                            <ItemsControl ItemsSource="{Binding IdentityStore.Accounts}">
-
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <components:AccountCard
-                                            helpers:AccountCardHelper.AccountName="{Binding Username}"
-                                            helpers:AccountCardHelper.AccountType="{Binding AccountTypeString}"
-                                            helpers:AccountCardHelper.CommandParameter="{Binding}"
-                                            helpers:AccountCardHelper.DeleteAccountCommand="{Binding DataContext.DeleteAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            helpers:AccountCardHelper.RenameAccountCommand="{Binding DataContext.RenameAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            helpers:AccountCardHelper.UseCommand="{Binding DataContext.SelectAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
-
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Vertical" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-
-                            </ItemsControl>
-
-                        </ScrollViewer>
-
-                    </StackPanel>
-                </Grid>
-                <Grid Visibility="{Binding IsAddAccPageOpen, Converter={StaticResource BoolToVis}}" x:Name="AddAccount">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock
-                        Grid.Row="0"
-                        Style="{DynamicResource LoginView.Title.Style}"
-                        Text="{localization:Loc LoginMenu_Add_Title}" />
-                    <TextBlock
-                        Grid.Row="1"
-                        Style="{DynamicResource LoginView.Subtitle.Style}"
-                        Text="{localization:Loc LoginMenu_Add_Subtitle}" />
-                    <StackPanel Grid.Row="2" Margin="0,10">
-                        <TextBlock
-                            Style="{DynamicResource LoginView.AccountTypeLabel.Style}"
-                            Text="{localization:Loc LoginMenu_Add_AccountTypeLabel}" />
-                        <RadioButton
-                            Content="{localization:Loc LoginMenu_Add_MicrosoftTypeLabel}"
-                            GroupName="AccountTypeGroup"
-                            IsChecked="True"
-                            Style="{DynamicResource LoginView.AccountTypeRadio.Style}"
-                            x:Name="MicrosoftTypeRadio" />
-                        <RadioButton
-                            Content="{localization:Loc LoginMenu_Add_OfflineTypeLabel}"
-                            GroupName="AccountTypeGroup"
-                            IsChecked="False"
-                            Style="{DynamicResource LoginView.AccountTypeRadio.Style}"
-                            x:Name="OfflineTypeRadio" />
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Row="3"
-                        Orientation="Vertical"
-                        Visibility="{Binding ElementName=MicrosoftTypeRadio, Path=IsChecked, Converter={StaticResource BoolToVis}}">
-                        <TextBlock
-                            Style="{DynamicResource LoginView.MicrosoftDesc.Style}"
-                            Text="{localization:Loc LoginMenu_Add_MicrosoftDescription}" />
+                                    <Binding Path="AccountCount" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
                         <Button
-                            Command="{Binding MicrosoftLoginCommand}"
-                            Content="{localization:Loc LoginMenu_Add_MicrosoftButton}"
-                            IsDefault="True"
-                            Style="{DynamicResource LoginView.MicrosoftLoginButton.Style}"
-                            Tag="{DynamicResource Icon.Account}"
-                            helpers:ButtonHelper.IsLoading="{Binding IsLoggingIn}" />
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Row="3"
-                        Orientation="Vertical"
-                        Visibility="{Binding ElementName=OfflineTypeRadio, Path=IsChecked, Converter={StaticResource BoolToVis}}">
-                        <TextBox
-                            Style="{DynamicResource LoginView.OfflineInput.Style}"
-                            Tag="Enter Username"
-                            x:Name="OfflineUsernameBox" />
-                        <Button
-                            Command="{Binding OfflineLoginCommand}"
-                            CommandParameter="{Binding ElementName=OfflineUsernameBox, Path=Text}"
-                            Content="{localization:Loc LoginMenu_Add_OfflineButton}"
-                            IsDefault="True"
-                            Style="{DynamicResource LoginView.OfflineLoginButton.Style}"
-                            Tag="{DynamicResource Icon.Account}" />
-                    </StackPanel>
-                </Grid>
-            </StackPanel>
+                            Command="{Binding AddNewAccountCommand}"
+                            Content="{localization:Loc LoginMenu_Manager_AddAccountButton}"
+                            Grid.Column="1"
+                            Style="{DynamicResource LoginView.AddAccountButton.Style}"
+                            Tag="{DynamicResource Icon.Add}" />
+                    </Grid>
+                    <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Hidden">
+
+                        <ItemsControl ItemsSource="{Binding IdentityStore.Accounts}">
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <components:AccountCard
+                                        helpers:AccountCardHelper.AccountName="{Binding Username}"
+                                        helpers:AccountCardHelper.AccountType="{Binding AccountTypeString}"
+                                        helpers:AccountCardHelper.CommandParameter="{Binding}"
+                                        helpers:AccountCardHelper.DeleteAccountCommand="{Binding DataContext.DeleteAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        helpers:AccountCardHelper.RenameAccountCommand="{Binding DataContext.RenameAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        helpers:AccountCardHelper.UseCommand="{Binding DataContext.SelectAccountCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Vertical" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                        </ItemsControl>
+
+                    </ScrollViewer>
+
+                </StackPanel>
+            </Grid>
+            <Grid Visibility="{Binding IsAddAccPageOpen, Converter={StaticResource BoolToVis}}" x:Name="AddAccount">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                    Grid.Row="0"
+                    Style="{DynamicResource LoginView.Title.Style}"
+                    Text="{localization:Loc LoginMenu_Add_Title}" />
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{DynamicResource LoginView.Subtitle.Style}"
+                    Text="{localization:Loc LoginMenu_Add_Subtitle}" />
+                <StackPanel Grid.Row="2" Margin="0,10">
+                    <TextBlock Style="{DynamicResource LoginView.AccountTypeLabel.Style}" Text="{localization:Loc LoginMenu_Add_AccountTypeLabel}" />
+                    <RadioButton
+                        Content="{localization:Loc LoginMenu_Add_MicrosoftTypeLabel}"
+                        GroupName="AccountTypeGroup"
+                        IsChecked="True"
+                        Style="{DynamicResource LoginView.AccountTypeRadio.Style}"
+                        x:Name="MicrosoftTypeRadio" />
+                    <RadioButton
+                        Content="{localization:Loc LoginMenu_Add_OfflineTypeLabel}"
+                        GroupName="AccountTypeGroup"
+                        IsChecked="False"
+                        Style="{DynamicResource LoginView.AccountTypeRadio.Style}"
+                        x:Name="OfflineTypeRadio" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Row="3"
+                    Orientation="Vertical"
+                    Visibility="{Binding ElementName=MicrosoftTypeRadio, Path=IsChecked, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Style="{DynamicResource LoginView.MicrosoftDesc.Style}" Text="{localization:Loc LoginMenu_Add_MicrosoftDescription}" />
+                    <Button
+                        Command="{Binding MicrosoftLoginCommand}"
+                        Content="{localization:Loc LoginMenu_Add_MicrosoftButton}"
+                        IsDefault="True"
+                        Style="{DynamicResource LoginView.MicrosoftLoginButton.Style}"
+                        Tag="{DynamicResource Icon.Account}"
+                        helpers:ButtonHelper.IsLoading="{Binding IsLoggingIn}" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Row="3"
+                    Orientation="Vertical"
+                    Visibility="{Binding ElementName=OfflineTypeRadio, Path=IsChecked, Converter={StaticResource BoolToVis}}">
+                    <TextBox
+                        Style="{DynamicResource LoginView.OfflineInput.Style}"
+                        Tag="Enter Username"
+                        x:Name="OfflineUsernameBox" />
+                    <Button
+                        Command="{Binding OfflineLoginCommand}"
+                        CommandParameter="{Binding ElementName=OfflineUsernameBox, Path=Text}"
+                        Content="{localization:Loc LoginMenu_Add_OfflineButton}"
+                        IsDefault="True"
+                        Style="{DynamicResource LoginView.OfflineLoginButton.Style}"
+                        Tag="{DynamicResource Icon.Account}" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
     </controls:OverlayCard>
 </UserControl>

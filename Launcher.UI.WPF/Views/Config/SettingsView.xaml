@@ -13,9 +13,414 @@
     xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
+    xmlns:local="clr-namespace:Launcher.UI.WPF.Views.Settings"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!--  Lazy-loaded Game Settings Tab  -->
+        <DataTemplate x:Key="GameTabTemplate">
+            <Grid x:Name="GameSettingsPanel">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ScrollViewer
+                    Grid.Row="1"
+                    HorizontalScrollBarVisibility="Disabled"
+                    Style="{DynamicResource SettingsView.ScrollViewer.Style}"
+                    VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel
+                            Grid.Row="0"
+                            Margin="0,5"
+                            Orientation="Vertical">
+                            <TextBlock Style="{DynamicResource SettingsView.FieldLabel.Style}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                                        <localization:Loc Key="SettingsMenu_Game_AllocatedMemoryLabel" />
+
+                                        <Binding ElementName="AllocatedMemory" Path="Value" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <Slider
+                                IsSnapToTickEnabled="True"
+                                Maximum="{Binding SettingsStore.MaxPhysicalRam}"
+                                Minimum="1024"
+                                Style="{DynamicResource SettingsView.Slider.Style}"
+                                TickFrequency="512"
+                                Value="{Binding SettingsStore.SelectedMaxRam}"
+                                x:Name="AllocatedMemory" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Orientation="Vertical">
+                            <CheckBox
+                                Content="{localization:Loc SettingsMenu_Game_EnableSnapshots}"
+                                IsChecked="{Binding SettingsStore.IsEnableSnapshots}"
+                                Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
+                            <CheckBox
+                                Content="{localization:Loc SettingsMenu_Game_FullscreenModeLabel}"
+                                IsChecked="{Binding SettingsStore.IsGameFullScreen}"
+                                Style="{DynamicResource SettingsView.ToggleSwitch.Style}"
+                                x:Name="FullscreenModeCheckbox" />
+                        </StackPanel>
+                        <Grid
+                            Grid.Row="2"
+                            Style="{StaticResource AnimatedVisibilityStyle}"
+                            helpers:VisibilityHelper.IsVisible="{Binding Path=IsChecked, ElementName=FullscreenModeCheckbox, Converter={StaticResource EqualConverter}, ConverterParameter=False}">
+                            <StackPanel
+                                Margin="0,5"
+                                Orientation="Vertical"
+                                Style="{DynamicResource SettingsView.ResolutionPanel.Style}">
+                                <TextBlock
+                                    Margin="0,0,0,5"
+                                    Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                                    Text="{localization:Loc SettingsMenu_Game_WindowResolutionLabel}" />
+                                <ComboBox
+                                    ItemsSource="{Binding SettingsStore.AvailableResolutions}"
+                                    SelectedItem="{Binding SettingsStore.SelectedResolution}"
+                                    Style="{DynamicResource SettingsView.ComboBox.Style}">
+
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" x:Name="ResolutionText" />
+
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding}" Value="Auto">
+                                                    <Setter Property="Text" TargetName="ResolutionText" Value="{localization:Loc SettingsMenu_Game_Resolution_Auto}" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Grid.Row="3" Orientation="Vertical">
+                            <CheckBox
+                                Content="{localization:Loc SettingsMenu_Game_EnableBackups}"
+                                IsChecked="{Binding SettingsStore.IsEnableAutoBackups}"
+                                Style="{DynamicResource SettingsView.ToggleSwitch.Style}"
+                                x:Name="EnableBackupsCheckbox" />
+
+                            <Grid Style="{StaticResource AnimatedVisibilityStyle}" helpers:VisibilityHelper.IsVisible="{Binding IsChecked, ElementName=EnableBackupsCheckbox}">
+                                <StackPanel Orientation="Vertical" Style="{DynamicResource SettingsView.BackupPanel.Style}">
+                                    <Expander Header="{localization:Loc SettingsMenu_Game_BackupSettingsLabel}" Style="{DynamicResource SettingsView.BackupExpander.Style}">
+                                        <Border Padding="0,10">
+                                            <StackPanel>
+                                                <TextBlock
+                                                    Margin="0,0,0,6"
+                                                    Style="{DynamicResource SettingsView.BackupLabel.Style}"
+                                                    Text="{localization:Loc SettingsMenu_Game_BackupFreqLabel}" />
+                                                <ComboBox
+                                                    ItemsSource="{Binding SettingsStore.BackupFrequencyValues}"
+                                                    SelectedItem="{Binding SettingsStore.SelectedBackupFrequency}"
+                                                    Style="{DynamicResource SettingsView.ComboBox.Style}">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock x:Name="FreqText" />
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding}" Value="Daily">
+                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Daily}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="Weekly">
+                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Weekly}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="Biweekly">
+                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Biweekly}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding}" Value="Monthly">
+                                                                    <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Monthly}" />
+                                                                </DataTrigger>
+                                                            </DataTemplate.Triggers>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                                <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                                                    <TextBlock
+                                                        Margin="0,0,10,0"
+                                                        Style="{DynamicResource SettingsView.BackupLabel.Style}"
+                                                        Text="{localization:Loc SettingsMenu_Game_BackupsLimitLabel}"
+                                                        VerticalAlignment="Center" />
+                                                    <TextBox
+                                                        MaxLength="1"
+                                                        Style="{DynamicResource SettingsView.BackupCountInput.Style}"
+                                                        Text="{Binding SettingsStore.MaxBackupCount}"
+                                                        behaviors:NumericTextBoxBehavior.IsEnabled="True" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </Expander>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Row="4">
+                            <TextBlock
+                                Margin="0,5,0,0"
+                                Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                                Text="{localization:Loc SettingsMenu_Game_EditJVMArgumentsLabel}"
+                                TextWrapping="Wrap" />
+                            <TextBox
+                                Style="{DynamicResource SettingsView.JvmInput.Style}"
+                                Tag="JVM Arguments"
+                                Text="{Binding SettingsStore.JvmArguments, UpdateSourceTrigger=PropertyChanged}"
+                                behaviors:JvmArgumentsValidationBehavior.ErrorMessage="{Binding JvmArgumentsValidationError}"
+                                behaviors:JvmArgumentsValidationBehavior.IsEnabled="True"
+                                behaviors:JvmArgumentsValidationBehavior.IsValid="{Binding IsJvmArgumentsValid}"
+                                behaviors:JvmArgumentsValidationBehavior.ValidateCommand="{Binding ValidateJvmArgumentsCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </DataTemplate>
+
+        <!--  Lazy-loaded Language Settings Tab  -->
+        <DataTemplate x:Key="LanguageTabTemplate">
+            <Grid x:Name="LanguageSettingsPanel">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel
+                    Grid.Row="0"
+                    Margin="0,5"
+                    Orientation="Vertical">
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                        Text="{localization:Loc SettingsMenu_Language_SelectLanguageLabel}" />
+                    <ComboBox
+                        DisplayMemberPath="Name"
+                        ItemsSource="{Binding SettingsStore.AvailableLanguages}"
+                        SelectedItem="{Binding SettingsStore.SelectedLanguage}"
+                        Style="{DynamicResource SettingsView.ComboBox.Style}" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Row="1"
+                    Margin="0,5"
+                    Orientation="Vertical">
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                        Text="{localization:Loc SettingsMenu_Language_UploadCustomLanguageLabel}" />
+                    <Button
+                        Command="{Binding ImportLanguageCommand}"
+                        Content="{localization:Loc SettingsMenu_Language_UploadCustomLanguageButton}"
+                        Style="{DynamicResource SettingsView.ActionButton.Style}"
+                        Tag="{DynamicResource Icon.Upload}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!--  Lazy-loaded Theme & Icon Pack Settings Tab  -->
+        <DataTemplate x:Key="ThemeTabTemplate">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                Style="{DynamicResource SettingsView.ScrollViewer.Style}"
+                VerticalScrollBarVisibility="Auto"
+                x:Name="ThemeSettingsPanel">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel
+                        Grid.Row="0"
+                        Margin="0,5"
+                        Orientation="Vertical">
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                            Text="{localization:Loc SettingsMenu_Theme_SelectThemeLabel}" />
+                        <ScrollViewer Style="{DynamicResource SettingsView.HorizontalScrollViewer.Style}" helpers:ScrollViewerHelper.EnableHorizontalScrolling="True">
+                            <ItemsControl ItemsSource="{Binding AvailableThemes}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <components:ThemePreviewCard Margin="0,0,15,0">
+                                            <components:ThemePreviewCard.InputBindings>
+                                                <MouseBinding
+                                                    Command="{Binding DataContext.SelectThemeCommand, RelativeSource={RelativeSource AncestorType={x:Type local:SettingsView}}}"
+                                                    CommandParameter="{Binding}"
+                                                    MouseAction="LeftClick" />
+                                            </components:ThemePreviewCard.InputBindings>
+                                        </components:ThemePreviewCard>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Row="1"
+                        Margin="0,5"
+                        Orientation="Vertical">
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                            Text="{localization:Loc SettingsMenu_Theme_UploadThemeFileLabel}" />
+                        <Button
+                            Command="{Binding ImportThemeCommand}"
+                            Content="{localization:Loc SettingsMenu_Theme_UploadThemeFileButton}"
+                            Style="{DynamicResource SettingsView.ActionButton.Style}"
+                            Tag="{DynamicResource Icon.Upload}" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Row="2"
+                        Margin="0,5"
+                        Orientation="Vertical">
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                            Text="{localization:Loc SettingsMenu_Theme_SelectIconPackLabel}" />
+                        <ScrollViewer Style="{DynamicResource SettingsView.HorizontalScrollViewer.Style}" helpers:ScrollViewerHelper.EnableHorizontalScrolling="True">
+                            <ItemsControl ItemsSource="{Binding AvailableIconPacks}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <components:IconPackPreviewCard Margin="0,0,15,0">
+                                            <components:IconPackPreviewCard.InputBindings>
+                                                <MouseBinding
+                                                    Command="{Binding DataContext.SelectIconPackCommand, RelativeSource={RelativeSource AncestorType={x:Type local:SettingsView}}}"
+                                                    CommandParameter="{Binding}"
+                                                    MouseAction="LeftClick" />
+                                            </components:IconPackPreviewCard.InputBindings>
+                                        </components:IconPackPreviewCard>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Row="3"
+                        Margin="0,5"
+                        Orientation="Vertical">
+                        <TextBlock
+                            Margin="0,0,0,5"
+                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                            Text="{localization:Loc SettingsMenu_Theme_UploadIconPackLabel}" />
+                        <Button
+                            Command="{Binding ImportIconPackCommand}"
+                            Content="{localization:Loc SettingsMenu_Theme_UploadIconPackButton}"
+                            Style="{DynamicResource SettingsView.ActionButton.Style}"
+                            Tag="{DynamicResource Icon.Upload}" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </DataTemplate>
+
+        <!--  Lazy-loaded About Settings Tab  -->
+        <DataTemplate x:Key="AboutTabTemplate">
+            <Grid x:Name="AboutSettingsPanel">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel
+                    Grid.Row="0"
+                    Margin="0,5"
+                    Orientation="Vertical">
+                    <TextBlock
+                        Margin="0,0,0,5"
+                        Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                        Text="{localization:Loc SettingsMenu_About_LauncherNameLabel}" />
+                    <TextBlock Style="{DynamicResource SettingsView.AboutVersionText.Style}">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                                <localization:Loc Key="SettingsMenu_About_LauncherVersionLabel" />
+
+                                <Binding Path="AppStore.CurrentAppVersion" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel
+                    Grid.Row="1"
+                    Margin="0,5"
+                    Orientation="Vertical">
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <TextBlock Style="{DynamicResource SettingsView.UpdateStatusText.Style}">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                                    <localization:Loc Key="SettingsMenu_About_UpdateAvailableLabel" />
+                                    <Binding Path="AppStore.UpdateCheckResult.Value.TargetRelease.Version" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </Grid>
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <TextBlock Style="{DynamicResource SettingsView.UpdateStatusText.Style}" Text="{localization:Loc Key=SettingsMenu_About_UpdateNotAvailableLabel}" />
+                    </Grid>
+                    <Button
+                        Command="{Binding AppStore.CheckForUpdatesCommand}"
+                        Content="{localization:Loc SettingsMenu_About_CheckForUpdatesButton}"
+                        Style="{DynamicResource SettingsView.ActionButton.Style}"
+                        Visibility="{Binding AppStore.IsAppUpdateAvailable, Converter={StaticResource InverseBoolToVis}}" />
+                    <Button
+                        Command="{Binding AppStore.RestartAndUpdateCommand}"
+                        Content="{localization:Loc SettingsMenu_About_UpdateAvailableButton}"
+                        Style="{DynamicResource SettingsView.UpdateAvailableButton.Style}"
+                        Visibility="{Binding AppStore.IsAppUpdateAvailable, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Row="2"
+                    Margin="0,8,0,0"
+                    Orientation="Horizontal">
+                    <TextBlock
+                        Style="{DynamicResource SettingsView.FieldLabel.Style}"
+                        Text="{localization:Loc SettingsMenu_About_CreatedByLabel}"
+                        VerticalAlignment="Center" />
+                    <Button
+                        Command="{Binding OpenGitHubCommand}"
+                        Content="TheVekT"
+                        Style="{DynamicResource SettingsView.GitHubButton.Style}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <controls:OverlayCard
         CloseCommand="{Binding CloseSelfCommand}"
         Subtitle="{localization:Loc SettingsMenu_Subtitle}"
@@ -35,6 +440,7 @@
                             x:Name="TabGeneral" />
 
                         <RadioButton
+                            Checked="OnTabChecked"
                             Content="{localization:Loc SettingsMenu_Tabs_Game}"
                             GroupName="SettingsTabs"
                             IsChecked="False"
@@ -42,6 +448,7 @@
                             x:Name="TabGame" />
 
                         <RadioButton
+                            Checked="OnTabChecked"
                             Content="{localization:Loc SettingsMenu_Tabs_Language}"
                             GroupName="SettingsTabs"
                             IsChecked="False"
@@ -49,6 +456,7 @@
                             x:Name="TabLanguage" />
 
                         <RadioButton
+                            Checked="OnTabChecked"
                             Content="{localization:Loc SettingsMenu_Tabs_Theme}"
                             GroupName="SettingsTabs"
                             IsChecked="False"
@@ -56,6 +464,7 @@
                             x:Name="TabTheme" />
 
                         <RadioButton
+                            Checked="OnTabChecked"
                             Content="{localization:Loc SettingsMenu_Tabs_About}"
                             GroupName="SettingsTabs"
                             Style="{DynamicResource SettingsView.TabButton.Style}"
@@ -66,468 +475,71 @@
             </Border>
         </controls:OverlayCard.HeaderContent>
         <Grid>
-            <!--  General Settings Panel  -->
-                <Grid
+            <!--  General Settings Panel (active by default)  -->
+            <Grid Visibility="{Binding ElementName=TabGeneral, Path=IsChecked, Converter={StaticResource BoolToVis}}" x:Name="GeneralSettingsPanel">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <CheckBox
+                    Content="{localization:Loc SettingsMenu_General_KeepLauncherOpen}"
+                    Grid.Row="0"
+                    IsChecked="{Binding SettingsStore.IsKeepLauncherOpen}"
+                    Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
+                <CheckBox
+                    Content="{localization:Loc SettingsMenu_General_EnableAutoUpdates}"
                     Grid.Row="1"
-                    Visibility="{Binding ElementName=TabGeneral, Path=IsChecked, Converter={StaticResource BoolToVis}}"
-                    x:Name="GeneralSettingsPanel">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <CheckBox
-                        Content="{localization:Loc SettingsMenu_General_KeepLauncherOpen}"
-                        Grid.Row="0"
-                        IsChecked="{Binding SettingsStore.IsKeepLauncherOpen}"
-                        Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
-                    <CheckBox
-                        Content="{localization:Loc SettingsMenu_General_EnableAutoUpdates}"
-                        Grid.Row="1"
-                        IsChecked="{Binding SettingsStore.IsEnableAutoUpdates}"
-                        Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
-                    <CheckBox
-                        Content="{localization:Loc SettingsMenu_General_DiscordRichPresence}"
-                        Grid.Row="2"
-                        IsChecked="{Binding SettingsStore.IsEnableDiscordRichPresence}"
-                        Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
-                    <StackPanel
-                        Grid.Row="3"
-                        Margin="0,5"
-                        Orientation="Vertical">
-                        <TextBlock Style="{DynamicResource SettingsView.FieldLabel.Style}">
-                            <TextBlock.Text>
-                                <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                                    <localization:Loc Key="SettingsMenu_General_InterfaceScaleLabel" />
+                    IsChecked="{Binding SettingsStore.IsEnableAutoUpdates}"
+                    Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
+                <CheckBox
+                    Content="{localization:Loc SettingsMenu_General_DiscordRichPresence}"
+                    Grid.Row="2"
+                    IsChecked="{Binding SettingsStore.IsEnableDiscordRichPresence}"
+                    Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
+                <StackPanel
+                    Grid.Row="3"
+                    Margin="0,5"
+                    Orientation="Vertical">
+                    <TextBlock Style="{DynamicResource SettingsView.FieldLabel.Style}">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                                <localization:Loc Key="SettingsMenu_General_InterfaceScaleLabel" />
 
-                                    <Binding ElementName="UiScaleSlider" Path="Value" />
-                                </MultiBinding>
-                            </TextBlock.Text>
-                        </TextBlock>
-                        <Slider
-                            IsSnapToTickEnabled="True"
-                            Maximum="120"
-                            Minimum="80"
-                            Style="{DynamicResource SettingsView.Slider.Style}"
-                            TickFrequency="1"
-                            Value="{Binding SettingsStore.UiScale, Converter={StaticResource PercentToScaleConverter}}"
-                            x:Name="UiScaleSlider" />
-                        <TextBlock
-                            Style="{DynamicResource SettingsView.FieldHint.Style}"
-                            Text="{localization:Loc SettingsMenu_General_InterfaceScaleDescription}" />
-                    </StackPanel>
-                </Grid>
-                <!--  Game Settings Panel  -->
-                <Grid
-                    Grid.Row="1"
-                    Visibility="{Binding ElementName=TabGame, Path=IsChecked, Converter={StaticResource BoolToVis}}"
-                    x:Name="GameSettingsPanel">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <ScrollViewer
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        Style="{DynamicResource SettingsView.ScrollViewer.Style}"
-                        VerticalScrollBarVisibility="Auto">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <StackPanel
-                                Grid.Row="0"
-                                Margin="0,5"
-                                Orientation="Vertical">
-                                <TextBlock Style="{DynamicResource SettingsView.FieldLabel.Style}">
-                                    <TextBlock.Text>
-                                        <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                                            <localization:Loc Key="SettingsMenu_Game_AllocatedMemoryLabel" />
-
-                                            <Binding ElementName="AllocatedMemory" Path="Value" />
-                                        </MultiBinding>
-                                    </TextBlock.Text>
-                                </TextBlock>
-                                <Slider
-                                    IsSnapToTickEnabled="True"
-                                    Maximum="{Binding SettingsStore.MaxPhysicalRam}"
-                                    Minimum="1024"
-                                    Style="{DynamicResource SettingsView.Slider.Style}"
-                                    TickFrequency="512"
-                                    Value="{Binding SettingsStore.SelectedMaxRam}"
-                                    x:Name="AllocatedMemory" />
-                            </StackPanel>
-                            <StackPanel Grid.Row="1" Orientation="Vertical">
-                                <CheckBox
-                                    Content="{localization:Loc SettingsMenu_Game_EnableSnapshots}"
-                                    IsChecked="{Binding SettingsStore.IsEnableSnapshots}"
-                                    Style="{DynamicResource SettingsView.ToggleSwitch.Style}" />
-                                <CheckBox
-                                    Content="{localization:Loc SettingsMenu_Game_FullscreenModeLabel}"
-                                    IsChecked="{Binding SettingsStore.IsGameFullScreen}"
-                                    Style="{DynamicResource SettingsView.ToggleSwitch.Style}"
-                                    x:Name="FullscreenModeCheckbox" />
-                            </StackPanel>
-                            <Grid
-                                Grid.Row="2"
-                                Style="{StaticResource AnimatedVisibilityStyle}"
-                                helpers:VisibilityHelper.IsVisible="{Binding Path=IsChecked, ElementName=FullscreenModeCheckbox, Converter={StaticResource EqualConverter}, ConverterParameter=False}">
-                                <StackPanel
-                                    Margin="0,5"
-                                    Orientation="Vertical"
-                                    Style="{DynamicResource SettingsView.ResolutionPanel.Style}">
-                                    <TextBlock
-                                        Margin="0,0,0,5"
-                                        Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                        Text="{localization:Loc SettingsMenu_Game_WindowResolutionLabel}" />
-                                    <ComboBox
-                                        ItemsSource="{Binding SettingsStore.AvailableResolutions}"
-                                        SelectedItem="{Binding SettingsStore.SelectedResolution}"
-                                        Style="{DynamicResource SettingsView.ComboBox.Style}">
-
-                                        <ComboBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding}" x:Name="ResolutionText" />
-
-                                                <DataTemplate.Triggers>
-                                                    <DataTrigger Binding="{Binding}" Value="Auto">
-                                                        <Setter Property="Text" TargetName="ResolutionText" Value="{localization:Loc SettingsMenu_Game_Resolution_Auto}" />
-                                                    </DataTrigger>
-                                                </DataTemplate.Triggers>
-                                            </DataTemplate>
-                                        </ComboBox.ItemTemplate>
-                                    </ComboBox>
-                                </StackPanel>
-                            </Grid>
-                            <StackPanel Grid.Row="3" Orientation="Vertical">
-                                <CheckBox
-                                    Content="{localization:Loc SettingsMenu_Game_EnableBackups}"
-                                    IsChecked="{Binding SettingsStore.IsEnableAutoBackups}"
-                                    Style="{DynamicResource SettingsView.ToggleSwitch.Style}"
-                                    x:Name="EnableBackupsCheckbox" />
-
-                                <Grid
-                                    Style="{StaticResource AnimatedVisibilityStyle}"
-                                    helpers:VisibilityHelper.IsVisible="{Binding IsChecked, ElementName=EnableBackupsCheckbox}">
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Style="{DynamicResource SettingsView.BackupPanel.Style}">
-                                        <Expander
-                                            Header="{localization:Loc SettingsMenu_Game_BackupSettingsLabel}"
-                                            Style="{DynamicResource SettingsView.BackupExpander.Style}">
-                                            <Border Padding="0,10">
-                                                <StackPanel>
-                                                    <TextBlock
-                                                        Margin="0,0,0,6"
-                                                        Style="{DynamicResource SettingsView.BackupLabel.Style}"
-                                                        Text="{localization:Loc SettingsMenu_Game_BackupFreqLabel}" />
-                                                    <ComboBox
-                                                        ItemsSource="{Binding SettingsStore.BackupFrequencyValues}"
-                                                        SelectedItem="{Binding SettingsStore.SelectedBackupFrequency}"
-                                                        Style="{DynamicResource SettingsView.ComboBox.Style}">
-                                                        <ComboBox.ItemTemplate>
-                                                            <DataTemplate>
-                                                                <TextBlock x:Name="FreqText" />
-                                                                <DataTemplate.Triggers>
-                                                                    <DataTrigger Binding="{Binding}" Value="Daily">
-                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Daily}" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding}" Value="Weekly">
-                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Weekly}" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding}" Value="Biweekly">
-                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Biweekly}" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding}" Value="Monthly">
-                                                                        <Setter Property="Text" TargetName="FreqText" Value="{localization:Loc SettingsMenu_Game_BackupFreq_Monthly}" />
-                                                                    </DataTrigger>
-                                                                </DataTemplate.Triggers>
-                                                            </DataTemplate>
-                                                        </ComboBox.ItemTemplate>
-                                                    </ComboBox>
-                                                    <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
-                                                        <TextBlock
-                                                            Margin="0,0,10,0"
-                                                            Style="{DynamicResource SettingsView.BackupLabel.Style}"
-                                                            Text="{localization:Loc SettingsMenu_Game_BackupsLimitLabel}"
-                                                            VerticalAlignment="Center" />
-                                                        <TextBox
-                                                            MaxLength="1"
-                                                            Style="{DynamicResource SettingsView.BackupCountInput.Style}"
-                                                            Text="{Binding SettingsStore.MaxBackupCount}"
-                                                            behaviors:NumericTextBoxBehavior.IsEnabled="True" />
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </Border>
-                                        </Expander>
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                            <StackPanel Grid.Row="4">
-                                <TextBlock
-                                    Margin="0,5,0,0"
-                                    Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                    Text="{localization:Loc SettingsMenu_Game_EditJVMArgumentsLabel}"
-                                    TextWrapping="Wrap" />
-                                <TextBox
-                                    Style="{DynamicResource SettingsView.JvmInput.Style}"
-                                    Tag="JVM Arguments"
-                                    Text="{Binding SettingsStore.JvmArguments, UpdateSourceTrigger=PropertyChanged}"
-                                    behaviors:JvmArgumentsValidationBehavior.ErrorMessage="{Binding JvmArgumentsValidationError}"
-                                    behaviors:JvmArgumentsValidationBehavior.IsEnabled="True"
-                                    behaviors:JvmArgumentsValidationBehavior.IsValid="{Binding IsJvmArgumentsValid}"
-                                    behaviors:JvmArgumentsValidationBehavior.ValidateCommand="{Binding ValidateJvmArgumentsCommand}" />
-                            </StackPanel>
-                        </Grid>
-                    </ScrollViewer>
-                </Grid>
-                <!--  Language Settings Panel  -->
-                <Grid
-                    Grid.Row="1"
-                    Visibility="{Binding ElementName=TabLanguage, Path=IsChecked, Converter={StaticResource BoolToVis}}"
-                    x:Name="LanguageSettingsPanel">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <StackPanel
-                        Grid.Row="0"
-                        Margin="0,5"
-                        Orientation="Vertical">
-                        <TextBlock
-                            Margin="0,0,0,5"
-                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                            Text="{localization:Loc SettingsMenu_Language_SelectLanguageLabel}" />
-                        <ComboBox
-                            DisplayMemberPath="Name"
-                            ItemsSource="{Binding SettingsStore.AvailableLanguages}"
-                            SelectedItem="{Binding SettingsStore.SelectedLanguage}"
-                            Style="{DynamicResource SettingsView.ComboBox.Style}" />
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Row="1"
-                        Margin="0,5"
-                        Orientation="Vertical">
-                        <TextBlock
-                            Margin="0,0,0,5"
-                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                            Text="{localization:Loc SettingsMenu_Language_UploadCustomLanguageLabel}" />
-                        <Button
-                            Command="{Binding ImportLanguageCommand}"
-                            Content="{localization:Loc SettingsMenu_Language_UploadCustomLanguageButton}"
-                            Style="{DynamicResource SettingsView.ActionButton.Style}"
-                            Tag="{DynamicResource Icon.Upload}" />
-                    </StackPanel>
-                </Grid>
-                <!--  Theme Settings Panel  -->
-                <ScrollViewer
-                    Grid.Row="1"
-                    HorizontalScrollBarVisibility="Disabled"
-                    Style="{DynamicResource SettingsView.ScrollViewer.Style}"
-                    VerticalScrollBarVisibility="Auto"
-                    Visibility="{Binding ElementName=TabTheme, Path=IsChecked, Converter={StaticResource BoolToVis}}"
-                    x:Name="ThemeSettingsPanel">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <StackPanel
-                            Grid.Row="0"
-                            Margin="0,5"
-                            Orientation="Vertical">
-                            <TextBlock
-                                Margin="0,0,0,5"
-                                Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                Text="{localization:Loc SettingsMenu_Theme_SelectThemeLabel}" />
-                            <ScrollViewer Style="{DynamicResource SettingsView.HorizontalScrollViewer.Style}" helpers:ScrollViewerHelper.EnableHorizontalScrolling="True">
-                                <ItemsControl ItemsSource="{Binding AvailableThemes}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <components:ThemePreviewCard Margin="0,0,15,0">
-                                                <components:ThemePreviewCard.InputBindings>
-                                                    <MouseBinding
-                                                        Command="{Binding DataContext.SelectThemeCommand, ElementName=SettingsRoot}"
-                                                        CommandParameter="{Binding}"
-                                                        MouseAction="LeftClick" />
-                                                </components:ThemePreviewCard.InputBindings>
-                                            </components:ThemePreviewCard>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </StackPanel>
-                        <StackPanel
-                            Grid.Row="1"
-                            Margin="0,5"
-                            Orientation="Vertical">
-                            <TextBlock
-                                Margin="0,0,0,5"
-                                Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                Text="{localization:Loc SettingsMenu_Theme_UploadThemeFileLabel}" />
-                            <Button
-                                Command="{Binding ImportThemeCommand}"
-                                Content="{localization:Loc SettingsMenu_Theme_UploadThemeFileButton}"
-                                Style="{DynamicResource SettingsView.ActionButton.Style}"
-                                Tag="{DynamicResource Icon.Upload}" />
-                        </StackPanel>
-                        <StackPanel
-                            Grid.Row="2"
-                            Margin="0,5"
-                            Orientation="Vertical">
-                            <TextBlock
-                                Margin="0,0,0,5"
-                                Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                Text="{localization:Loc SettingsMenu_Theme_SelectIconPackLabel}" />
-                            <ScrollViewer Style="{DynamicResource SettingsView.HorizontalScrollViewer.Style}" helpers:ScrollViewerHelper.EnableHorizontalScrolling="True">
-                                <ItemsControl ItemsSource="{Binding AvailableIconPacks}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <components:IconPackPreviewCard Margin="0,0,15,0">
-                                                <components:IconPackPreviewCard.InputBindings>
-                                                    <MouseBinding
-                                                        Command="{Binding DataContext.SelectIconPackCommand, ElementName=SettingsRoot}"
-                                                        CommandParameter="{Binding}"
-                                                        MouseAction="LeftClick" />
-                                                </components:IconPackPreviewCard.InputBindings>
-                                            </components:IconPackPreviewCard>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </StackPanel>
-                        <StackPanel
-                            Grid.Row="3"
-                            Margin="0,5"
-                            Orientation="Vertical">
-                            <TextBlock
-                                Margin="0,0,0,5"
-                                Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                                Text="{localization:Loc SettingsMenu_Theme_UploadIconPackLabel}" />
-                            <Button
-                                Command="{Binding ImportIconPackCommand}"
-                                Content="{localization:Loc SettingsMenu_Theme_UploadIconPackButton}"
-                                Style="{DynamicResource SettingsView.ActionButton.Style}"
-                                Tag="{DynamicResource Icon.Upload}" />
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-                <!--  About Settings Panel  -->
-                <Grid
-                    Grid.Row="1"
-                    Visibility="{Binding ElementName=TabAbout, Path=IsChecked, Converter={StaticResource BoolToVis}}"
-                    x:Name="AboutSettingsPanel">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <StackPanel
-                        Grid.Row="0"
-                        Margin="0,5"
-                        Orientation="Vertical">
-                        <TextBlock
-                            Margin="0,0,0,5"
-                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                            Text="{localization:Loc SettingsMenu_About_LauncherNameLabel}" />
-                        <TextBlock Style="{DynamicResource SettingsView.AboutVersionText.Style}">
-                            <TextBlock.Text>
-                                <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                                    <localization:Loc Key="SettingsMenu_About_LauncherVersionLabel" />
-
-                                    <Binding Path="AppStore.CurrentAppVersion" />
-                                </MultiBinding>
-                            </TextBlock.Text>
-                        </TextBlock>
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Row="1"
-                        Margin="0,5"
-                        Orientation="Vertical">
-                        <Grid>
-                            <Grid.Style>
-                                <Style TargetType="Grid">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Grid.Style>
-                            <TextBlock Style="{DynamicResource SettingsView.UpdateStatusText.Style}">
-                                <TextBlock.Text>
-                                    <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                                        <localization:Loc Key="SettingsMenu_About_UpdateAvailableLabel" />
-                                        <Binding Path="AppStore.UpdateCheckResult.Value.TargetRelease.Version" />
-                                    </MultiBinding>
-                                </TextBlock.Text>
-                            </TextBlock>
-                        </Grid>
-                        <Grid>
-                            <Grid.Style>
-                                <Style TargetType="Grid">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding AppStore.UpdateCheckResult.Value.IsUpdateAvailable}" Value="False">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Grid.Style>
-                            <TextBlock
-                                Style="{DynamicResource SettingsView.UpdateStatusText.Style}"
-                                Text="{localization:Loc Key=SettingsMenu_About_UpdateNotAvailableLabel}" />
-                        </Grid>
-                        <Button
-                            Command="{Binding AppStore.CheckForUpdatesCommand}"
-                            Content="{localization:Loc SettingsMenu_About_CheckForUpdatesButton}"
-                            Style="{DynamicResource SettingsView.ActionButton.Style}"
-                            Visibility="{Binding AppStore.IsAppUpdateAvailable, Converter={StaticResource InverseBoolToVis}}" />
-                        <Button
-                            Command="{Binding AppStore.RestartAndUpdateCommand}"
-                            Content="{localization:Loc SettingsMenu_About_UpdateAvailableButton}"
-                            Style="{DynamicResource SettingsView.UpdateAvailableButton.Style}"
-                            Visibility="{Binding AppStore.IsAppUpdateAvailable, Converter={StaticResource BoolToVis}}" />
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Row="2"
-                        Margin="0,8,0,0"
-                        Orientation="Horizontal">
-                        <TextBlock
-                            Style="{DynamicResource SettingsView.FieldLabel.Style}"
-                            Text="{localization:Loc SettingsMenu_About_CreatedByLabel}"
-                            VerticalAlignment="Center" />
-                        <Button
-                            Command="{Binding OpenGitHubCommand}"
-                            Content="TheVekT"
-                            Style="{DynamicResource SettingsView.GitHubButton.Style}" />
+                                <Binding ElementName="UiScaleSlider" Path="Value" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                    <Slider
+                        IsSnapToTickEnabled="True"
+                        Maximum="120"
+                        Minimum="80"
+                        Style="{DynamicResource SettingsView.Slider.Style}"
+                        TickFrequency="1"
+                        Value="{Binding SettingsStore.UiScale, Converter={StaticResource PercentToScaleConverter}}"
+                        x:Name="UiScaleSlider" />
+                    <TextBlock Style="{DynamicResource SettingsView.FieldHint.Style}" Text="{localization:Loc SettingsMenu_General_InterfaceScaleDescription}" />
                 </StackPanel>
             </Grid>
+
+            <!--  Lazy-loaded tab hosts (instantiated on first click and retained in visual tree)  -->
+            <Border
+                Visibility="{Binding ElementName=TabGame, Path=IsChecked, Converter={StaticResource BoolToVis}}"
+                x:Name="GameTabHost" />
+
+            <Border
+                Visibility="{Binding ElementName=TabLanguage, Path=IsChecked, Converter={StaticResource BoolToVis}}"
+                x:Name="LanguageTabHost" />
+
+            <Border
+                Visibility="{Binding ElementName=TabTheme, Path=IsChecked, Converter={StaticResource BoolToVis}}"
+                x:Name="ThemeTabHost" />
+
+            <Border
+                Visibility="{Binding ElementName=TabAbout, Path=IsChecked, Converter={StaticResource BoolToVis}}"
+                x:Name="AboutTabHost" />
         </Grid>
     </controls:OverlayCard>
 </UserControl>

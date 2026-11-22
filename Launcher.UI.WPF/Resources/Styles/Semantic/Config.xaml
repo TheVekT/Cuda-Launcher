@@ -7,7 +7,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--  ====================================================================  -->
-    <!--  SettingsView                                                          -->
+    <!--  SettingsView  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="Border" x:Key="SettingsView.TabBar.Style">
@@ -175,7 +175,7 @@
     </Style>
 
     <!--  ====================================================================  -->
-    <!--  ThemePreviewCard & IconPackPreviewCard                                -->
+    <!--  ThemePreviewCard & IconPackPreviewCard  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="Border" x:Key="ThemePreviewCard.Container.Style">

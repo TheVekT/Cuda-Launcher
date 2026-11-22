@@ -64,9 +64,7 @@
             Padding="{TemplateBinding Padding}"
             x:Name="PART_Border">
 
-            <Grid
-                IsSharedSizeScope="{Binding Path=(helpers:ButtonHelper.BalanceText), RelativeSource={RelativeSource TemplatedParent}}"
-                x:Name="RootGrid">
+            <Grid IsSharedSizeScope="{Binding Path=(helpers:ButtonHelper.BalanceText), RelativeSource={RelativeSource TemplatedParent}}" x:Name="RootGrid">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition SharedSizeGroup="SideColumns" Width="Auto" />
                     <ColumnDefinition Width="*" />

@@ -76,6 +76,7 @@
                     MinWidth="{Binding ActualWidth, ElementName=MainBorder}"
                     x:Name="PopupBorder">
                     <ScrollViewer
+                        CanContentScroll="True"
                         MaxHeight="300"
                         Style="{DynamicResource MinimalScrollViewer}"
                         VerticalScrollBarVisibility="Auto">
@@ -232,7 +233,8 @@
                 Margin="0,0,8,0"
                 VerticalAlignment="Center"
                 Width="24"
-                gif:ImageBehavior.AnimatedSource="{Binding Icon, Converter={StaticResource ImagePathConverter}}" />
+                helpers:CachedImageHelper.DecodePixelWidth="32"
+                helpers:CachedImageHelper.SourcePath="{Binding Icon, Converter={StaticResource ImagePathConverter}}" />
 
             <TextBlock
                 Foreground="{Binding RelativeSource={RelativeSource AncestorType=Control}, Path=Foreground}"
@@ -255,7 +257,8 @@
                 Margin="0,0,8,0"
                 VerticalAlignment="Center"
                 Width="24"
-                gif:ImageBehavior.AnimatedSource="{Binding IconPath, Converter={StaticResource ImagePathConverter}}"
+                helpers:CachedImageHelper.DecodePixelWidth="32"
+                helpers:CachedImageHelper.SourcePath="{Binding IconPath, Converter={StaticResource ImagePathConverter}}"
                 helpers:RenderingHelper.BitmapScalingMode="{DynamicResource GlobalBitmapScalingMode}" />
 
             <TextBlock

@@ -24,13 +24,9 @@
                     BorderBrush="{Binding BorderSecondaryBrush}"
                     Style="{DynamicResource ThemePreviewCard.PreviewSurface.Style}" />
 
-                <Border
-                    Background="{Binding InputBackgroundBrush}"
-                    Style="{DynamicResource ThemePreviewCard.PreviewInput.Style}" />
+                <Border Background="{Binding InputBackgroundBrush}" Style="{DynamicResource ThemePreviewCard.PreviewInput.Style}" />
 
-                <Border
-                    Background="{Binding BackgroundAccentBrush}"
-                    Style="{DynamicResource ThemePreviewCard.PreviewAccent.Style}">
+                <Border Background="{Binding BackgroundAccentBrush}" Style="{DynamicResource ThemePreviewCard.PreviewAccent.Style}">
                     <TextBlock
                         FontFamily="{Binding PreviewFont}"
                         Foreground="{Binding ForegroundOnAccentBrush}"

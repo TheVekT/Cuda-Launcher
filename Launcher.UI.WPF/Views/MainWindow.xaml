@@ -120,9 +120,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border
-                    Grid.Row="0"
-                    Style="{DynamicResource MainWindow.HeaderBackdrop.Style}" />
+                <Border Grid.Row="0" Style="{DynamicResource MainWindow.HeaderBackdrop.Style}" />
                 <Grid
                     Grid.Row="0"
                     Style="{DynamicResource MainWindow.Header.Style}"
@@ -190,12 +188,8 @@
                                     helpers:ButtonHelper.IconSize="14"
                                     x:Name="LoginButton">
                                     <Grid>
-                                        <TextBlock
-                                            Text="{Binding IdentityStore.CurrentAccount.Username}"
-                                            Visibility="{Binding IdentityStore.IsLoggedIn, Converter={StaticResource BoolToVis}}" />
-                                        <TextBlock
-                                            Text="{localization:Loc MainWindow_Header_LoginButton}"
-                                            Visibility="{Binding IdentityStore.IsLoggedIn, Converter={StaticResource InverseBoolToVis}}" />
+                                        <TextBlock Text="{Binding IdentityStore.CurrentAccount.Username}" Visibility="{Binding IdentityStore.IsLoggedIn, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Text="{localization:Loc MainWindow_Header_LoginButton}" Visibility="{Binding IdentityStore.IsLoggedIn, Converter={StaticResource InverseBoolToVis}}" />
                                     </Grid>
                                 </Button>
 

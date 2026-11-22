@@ -115,7 +115,7 @@ Overriding any of these keys in `Theme.xaml` automatically cascades to all base 
 | `MainWindow.Header.Style` | `Grid` | — | `Safe` | Header strip (`Height=45`) |
 | `MainWindow.HeaderBorder.Style` | `Border` | — | `Safe` | Header bottom divider & padding |
 | `MainWindow.LoginButton.Style` | `Button` | `AccentButtonStyle` | `Safe` | Account / Login button (text switching handled in View) |
-| `MainWindow.BannerContainer.Style` | `Border` | — | `Safe` | Banner host (`BlurEffect Radius="0"` by default; raise for glass!) |
+| `MainWindow.BannerContainer.Style` | `Border` | — | `Safe` | Banner host (`Effect="{x:Null}"` by default; set `BlurEffect` for frosted glass — never `Radius="0"`) |
 | `MainWindow.BannerScrim.Style` | `Border` | — | `Safe` | Gradient scrim layered over banner |
 | `MainWindow.Footer.Style` | `Grid` | — | `Safe` | Bottom dock (`Height=47`) |
 | `MainWindow.FooterBorder.Style` | `Border` | — | `Safe` | Footer top divider & padding |

@@ -37,106 +37,104 @@
                 HorizontalAlignment="Center"
                 Margin="0,24,0,24"
                 Style="{DynamicResource SkinsView.AuthenticatedGrid.Style}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-            <Grid
-                Grid.Column="0"
-                VerticalAlignment="Top"
-                x:Name="SkinPreview">
-                <Border
-                    Height="370"
-                    Style="{DynamicResource SkinsView.Card.Style}"
-                    Width="280">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="30" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <TextBlock
-                            Grid.Row="0"
-                            Padding="10,0"
-                            Style="{DynamicResource SkinsView.SectionTitle.Style}"
-                            Text="{localization:Loc Skins_Preview_Title}" />
-                        <components:InteractiveSkinViewer
-                            AnimationType="walk"
-                            CapePath="{Binding SkinsStore.SelectedSkin.FullCapePath}"
-                            Grid.Row="1"
-                            SkinPath="{Binding SkinsStore.SelectedSkin.FullSkinPath}"
-                            SkinVariant="{Binding SkinsStore.SelectedSkin.CoreModel.SkinVariant}" />
-                    </Grid>
-                </Border>
-            </Grid>
-            <Grid Grid.Column="1" Margin="10,0,0,0">
-                <Border
-                    HorizontalAlignment="Left"
-                    Style="{DynamicResource SkinsView.Card.Style}">
-
-                    <Border.Width>
-                        <MultiBinding Converter="{StaticResource SnappingConverter}">
-                            <Binding ElementName="RootPage" Path="ActualWidth" />
-                            <Binding Path="BorderThickness" RelativeSource="{RelativeSource Self}" />
-                            <Binding Path="Padding" RelativeSource="{RelativeSource Self}" />
-                        </MultiBinding>
-                    </Border.Width>
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <Grid Grid.Row="0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                <Grid
+                    Grid.Column="0"
+                    VerticalAlignment="Top"
+                    x:Name="SkinPreview">
+                    <Border
+                        Height="370"
+                        Style="{DynamicResource SkinsView.Card.Style}"
+                        Width="280">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="30" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
                             <TextBlock
-                                Grid.Column="0"
-                                Padding="5,0"
+                                Grid.Row="0"
+                                Padding="10,0"
                                 Style="{DynamicResource SkinsView.SectionTitle.Style}"
-                                Text="{localization:Loc Skins_Library_Title}" />
-                            <Button
-                                Command="{Binding AddCharacterCommand}"
-                                Content="{localization:Loc Skins_Library_AddSkinButton}"
-                                Grid.Column="1"
-                                Style="{DynamicResource SkinsView.AddSkinButton.Style}"
-                                Tag="{DynamicResource Icon.Add}" />
+                                Text="{localization:Loc Skins_Preview_Title}" />
+                            <components:InteractiveSkinViewer
+                                AnimationType="walk"
+                                CapePath="{Binding SkinsStore.SelectedSkin.FullCapePath}"
+                                Grid.Row="1"
+                                SkinPath="{Binding SkinsStore.SelectedSkin.FullSkinPath}"
+                                SkinVariant="{Binding SkinsStore.SelectedSkin.CoreModel.SkinVariant}" />
                         </Grid>
+                    </Border>
+                </Grid>
+                <Grid Grid.Column="1" Margin="10,0,0,0">
+                    <Border HorizontalAlignment="Left" Style="{DynamicResource SkinsView.Card.Style}">
 
-                        <ScrollViewer
-                            Grid.Row="1"
-                            Style="{DynamicResource SkinsView.SkinsScrollViewer.Style}"
-                            VerticalScrollBarVisibility="Hidden">
+                        <Border.Width>
+                            <MultiBinding Converter="{StaticResource SnappingConverter}">
+                                <Binding ElementName="RootPage" Path="ActualWidth" />
+                                <Binding Path="BorderThickness" RelativeSource="{RelativeSource Self}" />
+                                <Binding Path="Padding" RelativeSource="{RelativeSource Self}" />
+                            </MultiBinding>
+                        </Border.Width>
 
-                            <WrapPanel Orientation="Horizontal">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
 
-                                <ItemsControl ItemsSource="{Binding SkinsStore.Skins}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Padding="5,0"
+                                    Style="{DynamicResource SkinsView.SectionTitle.Style}"
+                                    Text="{localization:Loc Skins_Library_Title}" />
+                                <Button
+                                    Command="{Binding AddCharacterCommand}"
+                                    Content="{localization:Loc Skins_Library_AddSkinButton}"
+                                    Grid.Column="1"
+                                    Style="{DynamicResource SkinsView.AddSkinButton.Style}"
+                                    Tag="{DynamicResource Icon.Add}" />
+                            </Grid>
 
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <components:SkinCard
-                                                ApplyCommand="{Binding DataContext.ApplySkinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                Character="{Binding}"
-                                                DeleteCommand="{Binding DataContext.DeleteSkinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                EditCommand="{Binding DataContext.EditSkinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                Margin="5" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </WrapPanel>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
+                            <ScrollViewer
+                                Grid.Row="1"
+                                Style="{DynamicResource SkinsView.SkinsScrollViewer.Style}"
+                                VerticalScrollBarVisibility="Hidden">
+
+                                <WrapPanel Orientation="Horizontal">
+
+                                    <ItemsControl ItemsSource="{Binding SkinsStore.Skins}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <components:SkinCard
+                                                    ApplyCommand="{Binding DataContext.ApplySkinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    Character="{Binding}"
+                                                    DeleteCommand="{Binding DataContext.DeleteSkinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    EditCommand="{Binding DataContext.EditSkinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    Margin="5" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </WrapPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
             </Grid>
-        </Grid>
         </Grid>
         <Grid>
             <Grid.Style>
@@ -162,12 +160,8 @@
                         Margin="0,0,0,20"
                         Style="{DynamicResource SkinsView.OfflineIcon.Style}"
                         Width="64" />
-                    <TextBlock
-                        Style="{DynamicResource SkinsView.OfflineTitle.Style}"
-                        Text="{localization:Loc Skins_FunctionUnavailableTitle}" />
-                    <TextBlock
-                        Style="{DynamicResource SkinsView.OfflineDesc.Style}"
-                        Text="{localization:Loc Skins_FunctionUnavailableDesc}" />
+                    <TextBlock Style="{DynamicResource SkinsView.OfflineTitle.Style}" Text="{localization:Loc Skins_FunctionUnavailableTitle}" />
+                    <TextBlock Style="{DynamicResource SkinsView.OfflineDesc.Style}" Text="{localization:Loc Skins_FunctionUnavailableDesc}" />
                 </StackPanel>
             </Grid>
         </Grid>

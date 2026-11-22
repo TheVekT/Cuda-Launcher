@@ -8,18 +8,13 @@
     <Border Style="{DynamicResource CustomTitleBar.Container.Style}">
         <Grid MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Style="{DynamicResource CustomTitleBar.RootGrid.Style}">
 
-
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
-                <Image
-                    Source="{Binding Source='logo.png', Converter={StaticResource ImagePathConverter}}"
-                    Style="{DynamicResource CustomTitleBar.Logo.Style}" />
-                <TextBlock
-                    Style="{DynamicResource CustomTitleBar.Title.Style}"
-                    Text="{localization:Loc MainWindow_Title}" />
+                <Image Source="{Binding Source='logo.png', Converter={StaticResource ImagePathConverter}}" Style="{DynamicResource CustomTitleBar.Logo.Style}" />
+                <TextBlock Style="{DynamicResource CustomTitleBar.Title.Style}" Text="{localization:Loc MainWindow_Title}" />
             </StackPanel>
             <StackPanel
                 Grid.Column="1"

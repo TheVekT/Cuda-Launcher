@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
@@ -61,6 +62,18 @@ public partial class App
         }
 
         RegisterGlobalExceptionHandlers();
+
+        try
+        {
+            var profileDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Cache", "Profiles");
+            Directory.CreateDirectory(profileDir);
+            ProfileOptimization.SetProfileRoot(profileDir);
+            ProfileOptimization.StartProfile("Startup.profile");
+        }
+        catch
+        {
+            // Non-fatal: continue startup without multicore JIT profile
+        }
 
         base.OnStartup(e);
 

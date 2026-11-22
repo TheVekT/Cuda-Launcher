@@ -6,11 +6,9 @@
     mc:Ignorable="d"
     x:Class="Launcher.UI.WPF.Views.Instances.AddInstanceView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:behaviors="clr-namespace:Launcher.UI.WPF.Behaviors"
     xmlns:components="clr-namespace:Launcher.UI.WPF.Views.Instances.Components"
     xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:gif="http://wpfanimatedgif.codeplex.com"
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:instances="clr-namespace:Launcher.UI.WPF.ViewModels.Instances"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
@@ -19,7 +17,216 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <helpers:EnumToBooleanConverter x:Key="EnumToBoolConverter" />
+
+        <!--  Lazy-loaded Wizard Page 1 (instantiated once IsViewReady=True so skeleton paints immediately)  -->
+        <DataTemplate x:Key="Page1Template">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="0">
+                    <TextBlock Style="{DynamicResource AddInstanceView.Title.Style}" Text="{localization:Loc AddInstallation_Title}" />
+                    <TextBlock Style="{DynamicResource AddInstanceView.Subtitle.Style}" Text="{localization:Loc AddInstallation_Subtitle}" />
+                </StackPanel>
+                <ScrollViewer
+                    Grid.Row="1"
+                    HorizontalScrollBarVisibility="Disabled"
+                    Style="{DynamicResource AddInstanceView.ScrollViewer.Style}"
+                    VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,10,0,0">
+                            <TextBlock Style="{DynamicResource AddInstanceView.FieldLabel.Style}" Text="{localization:Loc AddInstallation_ModLoaderLabel}" />
+                            <ComboBox
+                                ItemContainerStyle="{DynamicResource AddInstanceView.LoaderComboBoxItem.Style}"
+                                ItemTemplate="{StaticResource ImageComboBoxItemTemplate}"
+                                ItemsSource="{Binding AvailableLoaders}"
+                                SelectedItem="{Binding SelectedModLoader}"
+                                Style="{DynamicResource AddInstanceView.LoaderComboBox.Style}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Margin="0,5">
+                            <TextBlock Style="{DynamicResource AddInstanceView.FieldLabel.Style}" Text="{localization:Loc AddInstallation_GameVersionLabel}" />
+                            <ComboBox
+                                ItemsSource="{Binding GameVersions}"
+                                MaxDropDownHeight="265"
+                                SelectedItem="{Binding SelectedGameVersion}"
+                                Style="{DynamicResource AddInstanceView.VersionComboBox.Style}"
+                                x:Name="SelectVersionComboBox" />
+                            <Grid>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedModLoader.Name}" Value="Vanilla">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Expander Header="{localization:Loc AddInstallation_LoaderVersionLabel}" Style="{DynamicResource AddInstanceView.LoaderExpander.Style}">
+                                    <ComboBox
+                                        ItemsSource="{Binding LoaderVersions}"
+                                        MaxDropDownHeight="230"
+                                        SelectedItem="{Binding SelectedLoaderVersion}"
+                                        Style="{DynamicResource AddInstanceView.VersionComboBox.Style}" />
+                                </Expander>
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Margin="0,5">
+                            <TextBlock Style="{DynamicResource AddInstanceView.FieldLabel.Style}" Text="{localization:Loc AddInstallation_NameLabel}" />
+                            <TextBox
+                                Style="{DynamicResource AddInstanceView.NameInput.Style}"
+                                Tag="{Binding SuggestedName}"
+                                Text="{Binding InstallationName, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{DynamicResource AddInstanceView.FieldHint.Style}" Text="{localization:Loc AddInstallation_NamePlaceholder}" />
+                        </StackPanel>
+                        <components:InstanceIconPickerControl
+                            Grid.Row="3"
+                            LabelText="{localization:Loc AddInstallation_InstallationIconLabel}"
+                            Style="{DynamicResource AddInstanceView.IconPicker.Style}"
+                            UploadText="{localization:Loc AddInstallation_InstallationIconUpload}" />
+                    </Grid>
+                </ScrollViewer>
+                <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" />
+                    <Button
+                        Command="{Binding ToggleCreatingPageCommand}"
+                        Grid.Column="1"
+                        IsDefault="True"
+                        Style="{DynamicResource AddInstanceView.NextButton.Style}"
+                        Tag="{DynamicResource Icon.ArrowLeft}"
+                        x:Name="NextButton">
+                        <Button.Content>
+                            <TextBlock FlowDirection="LeftToRight" Text="{localization:Loc AddInstallation_NextButton}" />
+                        </Button.Content>
+                    </Button>
+                </Grid>
+            </Grid>
+        </DataTemplate>
+
+        <!--  Lazy-loaded Wizard Page 2 (instantiated on first click of Next)  -->
+        <DataTemplate x:Key="Page2Template">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="0">
+                    <TextBlock Style="{DynamicResource AddInstanceView.Title.Style}" Text="{localization:Loc AddInstallation_ConfigureInstallationTitle}" />
+                    <TextBlock Style="{DynamicResource AddInstanceView.Subtitle.Style}" Text="{localization:Loc AddInstallation_ConfigureInstallationSubtitle}" />
+                </StackPanel>
+                <ScrollViewer
+                    Grid.Row="1"
+                    HorizontalScrollBarVisibility="Disabled"
+                    Style="{DynamicResource AddInstanceView.ScrollViewer.Style}"
+                    VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Style="{DynamicResource AddInstanceView.IsolationCard.Style}">
+                            <StackPanel Orientation="Vertical">
+                                <TextBlock Style="{DynamicResource AddInstanceView.IsolationTitle.Style}" Text="{localization:Loc AddInstallation_IsolationTitle}" />
+                                <TextBlock Style="{DynamicResource AddInstanceView.IsolationDesc.Style}" Text="{localization:Loc AddInstallation_IsolationDescription}" />
+                                <RadioButton
+                                    Content="{localization:Loc AddInstallation_OptionNoIsolation}"
+                                    GroupName="IsolationGroup"
+                                    IsChecked="{Binding SelectedIsolation, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Global}"
+                                    Style="{DynamicResource AddInstanceView.NoIsolationRadio.Style}"
+                                    Tag="{localization:Loc AddInstallation_OptionNoIsolationDesc}" />
+                                <RadioButton
+                                    Content="{localization:Loc AddInstallation_OptionFullIsolation}"
+                                    GroupName="IsolationGroup"
+                                    IsChecked="{Binding SelectedIsolation, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Full}"
+                                    Style="{DynamicResource AddInstanceView.FullIsolationRadio.Style}"
+                                    Tag="{localization:Loc AddInstallation_OptionFullIsolationDesc}" />
+                                <Grid Style="{StaticResource AnimatedVisibilityStyle}" helpers:VisibilityHelper.IsVisible="{Binding IsPartialIsolationVisible}">
+                                    <Grid Style="{DynamicResource AddInstanceView.PartialIsolationGrid.Style}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <RadioButton
+                                            Content="{localization:Loc AddInstallation_OptionPartialIsolation}"
+                                            Grid.Column="0"
+                                            GroupName="IsolationGroup"
+                                            IsChecked="{Binding SelectedIsolation, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Partial}"
+                                            Style="{DynamicResource AddInstanceView.PartialIsolationRadio.Style}"
+                                            Tag="{localization:Loc AddInstallation_OptionPartialIsolationDesc}" />
+                                        <Border Grid.Column="1" Style="{DynamicResource AddInstanceView.AlertBanner.Style}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <controls:IconPresenter
+                                                    Height="18"
+                                                    Style="{DynamicResource AddInstanceView.AlertIcon.Style}"
+                                                    VerticalAlignment="Center"
+                                                    Width="18" />
+                                                <TextBlock Style="{DynamicResource AddInstanceView.AlertText.Style}" Text="{localization:Loc AddInstallation_UAC_AlertLabel}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                                <TextBlock Margin="0,4,0,0">
+                                    <Hyperlink Command="{Binding OpenIsolationGuideCommand}" Style="{DynamicResource AddInstanceView.Hyperlink.Style}">
+                                        <Run FontSize="13" Text="{localization:Loc AddInstallation_IsolationGuideLabel}" />
+                                    </Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Row="1">
+                            <CheckBox
+                                IsChecked="{Binding InstallPerformanceMods}"
+                                Style="{DynamicResource AddInstanceView.PerformanceModsToggle.Style}"
+                                Visibility="{Binding IrisAndSodiumVisible, Converter={StaticResource BoolToVis}}">
+                                <CheckBox.Content>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Foreground="{DynamicResource ForegroundPrimaryBrush}" Text="{localization:Loc AddInstallation_AutoInstallIrisSodiumLabel}" />
+                                    </StackPanel>
+                                </CheckBox.Content>
+                            </CheckBox>
+                            <Expander Header="{localization:Loc AddInstallation_MoreOptionsLabel}" Style="{DynamicResource AddInstanceView.MoreOptionsExpander.Style}">
+                                <components:InstanceAdvancedSettingsPanel />
+                            </Expander>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+                <Grid Grid.Row="2" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button
+                        Command="{Binding ToggleCreatingPageCommand}"
+                        Content="{localization:Loc AddInstallation_BackButton}"
+                        Grid.Column="0"
+                        Style="{DynamicResource AddInstanceView.BackButton.Style}"
+                        Tag="{DynamicResource Icon.ArrowLeft}"
+                        x:Name="BackButton" />
+                    <Button
+                        Command="{Binding CreateInstanceCommand}"
+                        Content="{localization:Loc AddInstallation_CreateButton}"
+                        Grid.Column="1"
+                        IsDefault="True"
+                        Style="{DynamicResource AddInstanceView.CreateButton.Style}"
+                        Tag="{DynamicResource Icon.Add}"
+                        helpers:ButtonHelper.IsLoading="{Binding IsCreatingInstance}" />
+                </Grid>
+            </Grid>
+        </DataTemplate>
     </UserControl.Resources>
+
     <controls:OverlayCard
         CloseCommand="{Binding CloseSelfCommand}"
         IsSkeletonVisible="{Binding IsViewReady, Converter={StaticResource EqualConverter}, ConverterParameter=False}"
@@ -29,242 +236,13 @@
             <skeletons:AddInstanceSkeleton />
         </controls:OverlayCard.SkeletonContent>
         <Grid>
+            <Border
+                Visibility="{Binding CreatingPage1Visible, Converter={StaticResource BoolToVis}}"
+                x:Name="Page1Host" />
 
-                        <Grid Visibility="{Binding CreatingPage1Visible, Converter={StaticResource BoolToVis}}">
-                            <!-- <Grid Visibility="Collapsed"> -->
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <StackPanel Grid.Row="0">
-                                <TextBlock
-                                    Style="{DynamicResource AddInstanceView.Title.Style}"
-                                    Text="{localization:Loc AddInstallation_Title}" />
-                                <TextBlock
-                                    Style="{DynamicResource AddInstanceView.Subtitle.Style}"
-                                    Text="{localization:Loc AddInstallation_Subtitle}" />
-                            </StackPanel>
-                            <ScrollViewer
-                                Grid.Row="1"
-                                HorizontalScrollBarVisibility="Disabled"
-                                Style="{DynamicResource AddInstanceView.ScrollViewer.Style}"
-                                VerticalScrollBarVisibility="Auto">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <StackPanel Grid.Row="0" Margin="0,10,0,0">
-                                        <TextBlock
-                                            Style="{DynamicResource AddInstanceView.FieldLabel.Style}"
-                                            Text="{localization:Loc AddInstallation_ModLoaderLabel}" />
-                                        <ComboBox
-                                            ItemContainerStyle="{DynamicResource AddInstanceView.LoaderComboBoxItem.Style}"
-                                            ItemTemplate="{StaticResource ImageComboBoxItemTemplate}"
-                                            ItemsSource="{Binding AvailableLoaders}"
-                                            SelectedItem="{Binding SelectedModLoader}"
-                                            Style="{DynamicResource AddInstanceView.LoaderComboBox.Style}" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="1" Margin="0,5">
-                                        <TextBlock
-                                            Style="{DynamicResource AddInstanceView.FieldLabel.Style}"
-                                            Text="{localization:Loc AddInstallation_GameVersionLabel}" />
-                                        <ComboBox
-                                            ItemsSource="{Binding GameVersions}"
-                                            MaxDropDownHeight="265"
-                                            SelectedItem="{Binding SelectedGameVersion}"
-                                            Style="{DynamicResource AddInstanceView.VersionComboBox.Style}"
-                                            x:Name="SelectVersionComboBox" />
-                                        <Grid>
-                                            <Grid.Style>
-                                                <Style TargetType="Grid">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding SelectedModLoader.Name}" Value="Vanilla">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Grid.Style>
-                                            <Expander
-                                                Header="{localization:Loc AddInstallation_LoaderVersionLabel}"
-                                                Style="{DynamicResource AddInstanceView.LoaderExpander.Style}">
-                                                <ComboBox
-                                                    ItemsSource="{Binding LoaderVersions}"
-                                                    MaxDropDownHeight="230"
-                                                    SelectedItem="{Binding SelectedLoaderVersion}"
-                                                    Style="{DynamicResource AddInstanceView.VersionComboBox.Style}" />
-                                            </Expander>
-                                        </Grid>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="2" Margin="0,5">
-                                        <TextBlock
-                                            Style="{DynamicResource AddInstanceView.FieldLabel.Style}"
-                                            Text="{localization:Loc AddInstallation_NameLabel}" />
-                                        <TextBox
-                                            Style="{DynamicResource AddInstanceView.NameInput.Style}"
-                                            Tag="{Binding SuggestedName}"
-                                            Text="{Binding InstallationName, UpdateSourceTrigger=PropertyChanged}" />
-                                        <TextBlock
-                                            Style="{DynamicResource AddInstanceView.FieldHint.Style}"
-                                            Text="{localization:Loc AddInstallation_NamePlaceholder}" />
-                                    </StackPanel>
-                                    <components:InstanceIconPickerControl
-                                        Grid.Row="3"
-                                        LabelText="{localization:Loc AddInstallation_InstallationIconLabel}"
-                                        Style="{DynamicResource AddInstanceView.IconPicker.Style}"
-                                        UploadText="{localization:Loc AddInstallation_InstallationIconUpload}" />
-                                </Grid>
-                            </ScrollViewer>
-                            <Grid Grid.Row="2" Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" />
-                                <Button
-                                    Command="{Binding ToggleCreatingPageCommand}"
-                                    Grid.Column="1"
-                                    IsDefault="True"
-                                    Style="{DynamicResource AddInstanceView.NextButton.Style}"
-                                    Tag="{DynamicResource Icon.ArrowLeft}"
-                                    x:Name="NextButton">
-                                    <Button.Content>
-                                        <TextBlock FlowDirection="LeftToRight" Text="{localization:Loc AddInstallation_NextButton}" />
-                                    </Button.Content>
-                                </Button>
-
-                            </Grid>
-                        </Grid>
-
-                        <Grid Visibility="{Binding CreatingPage2Visible, Converter={StaticResource BoolToVis}}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <StackPanel Grid.Row="0">
-                                <TextBlock
-                                    Style="{DynamicResource AddInstanceView.Title.Style}"
-                                    Text="{localization:Loc AddInstallation_ConfigureInstallationTitle}" />
-                                <TextBlock
-                                    Style="{DynamicResource AddInstanceView.Subtitle.Style}"
-                                    Text="{localization:Loc AddInstallation_ConfigureInstallationSubtitle}" />
-                            </StackPanel>
-                            <ScrollViewer
-                                Grid.Row="1"
-                                HorizontalScrollBarVisibility="Disabled"
-                                Style="{DynamicResource AddInstanceView.ScrollViewer.Style}"
-                                VerticalScrollBarVisibility="Auto">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <Border Grid.Row="0" Style="{DynamicResource AddInstanceView.IsolationCard.Style}">
-                                        <StackPanel Orientation="Vertical">
-
-                                            <TextBlock
-                                                Style="{DynamicResource AddInstanceView.IsolationTitle.Style}"
-                                                Text="{localization:Loc AddInstallation_IsolationTitle}" />
-                                            <TextBlock
-                                                Style="{DynamicResource AddInstanceView.IsolationDesc.Style}"
-                                                Text="{localization:Loc AddInstallation_IsolationDescription}" />
-                                            <RadioButton
-                                                Content="{localization:Loc AddInstallation_OptionNoIsolation}"
-                                                GroupName="IsolationGroup"
-                                                IsChecked="{Binding SelectedIsolation, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Global}"
-                                                Style="{DynamicResource AddInstanceView.NoIsolationRadio.Style}"
-                                                Tag="{localization:Loc AddInstallation_OptionNoIsolationDesc}" />
-                                            <RadioButton
-                                                Content="{localization:Loc AddInstallation_OptionFullIsolation}"
-                                                GroupName="IsolationGroup"
-                                                IsChecked="{Binding SelectedIsolation, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Full}"
-                                                Style="{DynamicResource AddInstanceView.FullIsolationRadio.Style}"
-                                                Tag="{localization:Loc AddInstallation_OptionFullIsolationDesc}" />
-                                            <Grid
-                                                Style="{StaticResource AnimatedVisibilityStyle}"
-                                                helpers:VisibilityHelper.IsVisible="{Binding IsPartialIsolationVisible}">
-                                                <Grid Style="{DynamicResource AddInstanceView.PartialIsolationGrid.Style}">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <RadioButton
-                                                        Content="{localization:Loc AddInstallation_OptionPartialIsolation}"
-                                                        Grid.Column="0"
-                                                        GroupName="IsolationGroup"
-                                                        IsChecked="{Binding SelectedIsolation, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Partial}"
-                                                        Style="{DynamicResource AddInstanceView.PartialIsolationRadio.Style}"
-                                                        Tag="{localization:Loc AddInstallation_OptionPartialIsolationDesc}" />
-                                                    <Border Grid.Column="1" Style="{DynamicResource AddInstanceView.AlertBanner.Style}">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <controls:IconPresenter
-                                                                Height="18"
-                                                                Style="{DynamicResource AddInstanceView.AlertIcon.Style}"
-                                                                VerticalAlignment="Center"
-                                                                Width="18" />
-                                                            <TextBlock
-                                                                Style="{DynamicResource AddInstanceView.AlertText.Style}"
-                                                                Text="{localization:Loc AddInstallation_UAC_AlertLabel}" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                </Grid>
-                                            </Grid>
-                                            <TextBlock Margin="0,4,0,0">
-                                                <Hyperlink Command="{Binding OpenIsolationGuideCommand}" Style="{DynamicResource AddInstanceView.Hyperlink.Style}">
-                                                    <Run FontSize="13" Text="{localization:Loc AddInstallation_IsolationGuideLabel}" />
-                                                </Hyperlink>
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Grid.Row="1">
-                                        <CheckBox
-                                            IsChecked="{Binding InstallPerformanceMods}"
-                                            Style="{DynamicResource AddInstanceView.PerformanceModsToggle.Style}"
-                                            Visibility="{Binding IrisAndSodiumVisible, Converter={StaticResource BoolToVis}}">
-
-                                            <CheckBox.Content>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Foreground="{DynamicResource ForegroundPrimaryBrush}" Text="{localization:Loc AddInstallation_AutoInstallIrisSodiumLabel}" />
-                                                </StackPanel>
-                                            </CheckBox.Content>
-                                        </CheckBox>
-                                        <Expander
-                                            Header="{localization:Loc AddInstallation_MoreOptionsLabel}"
-                                            Style="{DynamicResource AddInstanceView.MoreOptionsExpander.Style}">
-                                            <components:InstanceAdvancedSettingsPanel />
-                                        </Expander>
-                                    </StackPanel>
-                                </Grid>
-                            </ScrollViewer>
-                            <Grid Grid.Row="2" Margin="0,8,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button
-                                    Command="{Binding ToggleCreatingPageCommand}"
-                                    Content="{localization:Loc AddInstallation_BackButton}"
-                                    Grid.Column="0"
-                                    Style="{DynamicResource AddInstanceView.BackButton.Style}"
-                                    Tag="{DynamicResource Icon.ArrowLeft}"
-                                    x:Name="BackButton" />
-                                <Button
-                                    Command="{Binding CreateInstanceCommand}"
-                                    Content="{localization:Loc AddInstallation_CreateButton}"
-                                    Grid.Column="1"
-                                    IsDefault="True"
-                                    Style="{DynamicResource AddInstanceView.CreateButton.Style}"
-                                    Tag="{DynamicResource Icon.Add}"
-                                    helpers:ButtonHelper.IsLoading="{Binding IsCreatingInstance}" />
-                            </Grid>
-                        </Grid>
-
-
-                    </Grid>
+            <Border
+                Visibility="{Binding CreatingPage2Visible, Converter={StaticResource BoolToVis}}"
+                x:Name="Page2Host" />
+        </Grid>
     </controls:OverlayCard>
 </UserControl>

@@ -23,13 +23,14 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
     private readonly IBrowserService _browserService;
     private readonly IIconsService _iconsService;
     private readonly JvmValidationController _jvmValidation;
+    private bool _isInitializing;
     
     //Stores
     private readonly InstancesStore _instancesStore;
     private readonly SettingsStore _settingsStore;
     
-    public bool CreatingPage1Visible { get; set; }
-    public bool CreatingPage2Visible { get; set; } = true;
+    public bool CreatingPage1Visible { get; set; } = true;
+    public bool CreatingPage2Visible { get; set; } = false;
     
     //Attributes
     public List<ModLoaderItem> AvailableLoaders { get; } = new()
@@ -140,32 +141,46 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
     
     public async Task InitializeAsync()
     {
+        _isInitializing = true;
         IsViewReady = false;
-        
-        InstallationName = string.Empty;
-        SelectedIsolation = IsolationType.Global;
-        SelectedMaxRam = SettingsStore.SelectedMaxRam;
-        IsGameFullscreen = SettingsStore.IsGameFullScreen;
-        SelectedResolution = SettingsStore.SelectedResolution;
-        IsEnableAutoBackups = SettingsStore.IsEnableAutoBackups;
-        SelectedBackupFrequency = SettingsStore.SelectedBackupFrequency;
-        MaxBackupCount = SettingsStore.MaxBackupCount;
-        JvmArguments = SettingsStore.JvmArguments;
-        UseGlobalGameSettings = true;
-        UseGlobalBackupSettings = true;
-        InstallPerformanceMods = false;
-        SelectedModLoader = AvailableLoaders.FirstOrDefault(l => l.Name == "Vanilla") 
-                            ?? AvailableLoaders.FirstOrDefault()!;
-        CreatingPage1Visible = true;
-        CreatingPage2Visible = false;
-        if (_instancesStore.IconList.Count > 0){
-            SelectedIcon = _instancesStore.IconList.FirstOrDefault()!;
+
+        // Let WPF render the skeleton frame immediately before populating heavy form bindings/data.
+        await _dispatcherService.YieldToRenderAsync();
+
+        try
+        {
+            InstallationName = string.Empty;
+            SelectedIsolation = IsolationType.Global;
+            SelectedMaxRam = SettingsStore.SelectedMaxRam;
+            IsGameFullscreen = SettingsStore.IsGameFullScreen;
+            SelectedResolution = SettingsStore.SelectedResolution;
+            IsEnableAutoBackups = SettingsStore.IsEnableAutoBackups;
+            SelectedBackupFrequency = SettingsStore.SelectedBackupFrequency;
+            MaxBackupCount = SettingsStore.MaxBackupCount;
+            JvmArguments = SettingsStore.JvmArguments;
+            UseGlobalGameSettings = true;
+            UseGlobalBackupSettings = true;
+            InstallPerformanceMods = false;
+            SelectedModLoader = AvailableLoaders.FirstOrDefault(l => l.Name == "Vanilla")
+                                ?? AvailableLoaders.FirstOrDefault()!;
+            CreatingPage1Visible = true;
+            CreatingPage2Visible = false;
+            OnPropertyChanged(nameof(CreatingPage1Visible));
+            OnPropertyChanged(nameof(CreatingPage2Visible));
+
+            if (_instancesStore.IconList.Count > 0)
+            {
+                SelectedIcon = _instancesStore.IconList.FirstOrDefault()!;
+            }
+
+            await RefreshGameVersions();
+            RefreshPerfomanceModsVisibility();
         }
-        
-        await Task.Delay(10);
-        
-        await RefreshGameVersions();
-        
+        finally
+        {
+            _isInitializing = false;
+        }
+
         IsViewReady = true;
     }
 
@@ -328,7 +343,8 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
     // ReSharper disable once UnusedParameterInPartialMethod
     partial void OnSelectedGameVersionChanged(string? value)
     {
-        _ = RefreshLoaderVersions(); 
+        if (!_isInitializing)
+            _ = RefreshLoaderVersions();
     }
 
     // ReSharper disable once UnusedParameterInPartialMethod
@@ -366,8 +382,11 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
         else if (SelectedIsolation == IsolationType.Global)
             SelectedIsolation = IsolationType.Full;
         
-        _ = RefreshGameVersions();
-        _ = RefreshLoaderVersions();
+        if (!_isInitializing)
+        {
+            _ = RefreshGameVersions();
+            _ = RefreshLoaderVersions();
+        }
         RefreshPerfomanceModsVisibility();
     }
     

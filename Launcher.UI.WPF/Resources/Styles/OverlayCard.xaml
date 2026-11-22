@@ -31,9 +31,7 @@
                                             Style="{DynamicResource OverlayCard.Subtitle.Style}"
                                             Text="{TemplateBinding Subtitle}"
                                             x:Name="PART_Subtitle" />
-                                        <ContentPresenter
-                                            Content="{TemplateBinding HeaderContent}"
-                                            x:Name="PART_HeaderContent" />
+                                        <ContentPresenter Content="{TemplateBinding HeaderContent}" x:Name="PART_HeaderContent" />
                                     </StackPanel>
 
                                     <ContentPresenter

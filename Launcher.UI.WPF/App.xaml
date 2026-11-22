@@ -24,7 +24,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <helpers:EqualConverter x:Key="EqualConverter" />
-            <helpers:EqualConverter x:Key="NotEqualConverter" Invert="True" />
+            <helpers:EqualConverter Invert="True" x:Key="NotEqualConverter" />
             <helpers:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
             <helpers:PercentToScaleConverter x:Key="PercentToScaleConverter" />

@@ -31,7 +31,7 @@
     <Color x:Key="OverlayHoverButtonBackground">#16FFFFFF</Color>
     <Color x:Key="SurfacePopup">#F51C1C1C</Color>
     <Color x:Key="ModalBackdropScrim">#10000000</Color>
-    <BlurEffect Radius="0" RenderingBias="Performance" x:Key="ModalBackdropEffect" />
+    <x:Null x:Key="ModalBackdropEffect" />
 
     <!--  Text & Content  -->
     <Color x:Key="ForegroundPrimary">#FFFFFF</Color>

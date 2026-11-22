@@ -14,7 +14,6 @@
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
     <Grid>
         <Button Style="{DynamicResource PlayView.EditBannerButton.Style}" Tag="{DynamicResource Icon.EditBanner}" />
         <Border Style="{DynamicResource PlayView.PlayContainer.Style}">

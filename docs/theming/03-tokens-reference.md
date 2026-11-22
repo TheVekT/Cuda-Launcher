@@ -165,7 +165,7 @@ Because `mscorlib` (`sys:Double`) is blocked in external themes by `XamlSecurity
 | `DefaultShadowDepth` | `helpers:DoubleValue` (`double`) | `4` | Shadow offset distance in DIPs |
 | `DefaultShadowBlurRadius` | `helpers:DoubleValue` (`double`) | `16` | Shadow blur radius (`0` for crisp hard-edge Neo-Brutalism / Pixel-Art shadows) |
 | `DefaultShadowDirection` | `helpers:DoubleValue` (`double`) | `270` | Shadow light angle in degrees (`270` = straight down, `315` = bottom-right) |
-| `ModalBackdropEffect` | `BlurEffect` | `Radius="0"` | Optional `BlurEffect` applied to `MainPanel` while an overlay modal is open (`Radius="12".."20"` for frosted modals) |
+| `ModalBackdropEffect` | `Effect` (`BlurEffect` or `x:Null`) | `{x:Null}` | Optional `BlurEffect` applied to `MainPanel` while an overlay modal is open (`Radius="6".."16"` for frosted modals; leave `{x:Null}` or omit when no blur is needed — never use `BlurEffect Radius="0"`, which still allocates a full-window GPU offscreen texture) |
 
 Derived effect keys in `Effects.xaml` (can also be overridden directly in `Theme.xaml`):
 - `DefaultShadowEffect` (`ContextMenuStyle`)

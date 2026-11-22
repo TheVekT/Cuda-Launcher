@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -22,6 +23,8 @@ public enum IconRenderMode
 /// </summary>
 public class IconPresenter : Control
 {
+    private static readonly ConditionalWeakTable<Geometry, StrongBox<bool>> HeuristicCache = new();
+
     private readonly Viewbox _viewbox;
     private readonly Grid _canvasGrid;
     private Path? _activePath;
@@ -252,6 +255,16 @@ public class IconPresenter : Control
     }
 
     private static bool IsFilledGeometryHeuristic(Geometry geometry)
+    {
+        if (HeuristicCache.TryGetValue(geometry, out var cached))
+            return cached.Value;
+
+        bool result = ComputeIsFilledGeometry(geometry);
+        HeuristicCache.AddOrUpdate(geometry, new StrongBox<bool>(result));
+        return result;
+    }
+
+    private static bool ComputeIsFilledGeometry(Geometry geometry)
     {
         if (geometry is GeometryGroup group)
         {

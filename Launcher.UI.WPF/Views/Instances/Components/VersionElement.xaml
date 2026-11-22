@@ -9,9 +9,7 @@
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid
-        Style="{DynamicResource VersionElement.Card.Style}"
-        x:Name="VersionCard">
+    <Grid Style="{DynamicResource VersionElement.Card.Style}" x:Name="VersionCard">
         <Border Style="{DynamicResource VersionElement.Container.Style}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -24,7 +22,8 @@
                     Height="40"
                     Margin="0,0,10,0"
                     Width="40"
-                    gif:ImageBehavior.AnimatedSource="{Binding Path=(helpers:VersionElementHelper.Icon), RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    helpers:CachedImageHelper.DecodePixelWidth="48"
+                    helpers:CachedImageHelper.SourcePath="{Binding Path=(helpers:VersionElementHelper.Icon), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 <Grid Grid.Column="1" Margin="0,5">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -32,21 +31,15 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal">
-                        <TextBlock
-                            Style="{DynamicResource VersionElement.Title.Style}"
-                            Text="{Binding Path=(helpers:VersionElementHelper.VersionName), RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                        <TextBlock
-                            Style="{DynamicResource VersionElement.LoaderText.Style}"
-                            Text="{Binding Path=(helpers:VersionElementHelper.ModLoader), RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <TextBlock Style="{DynamicResource VersionElement.Title.Style}" Text="{Binding Path=(helpers:VersionElementHelper.VersionName), RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <TextBlock Style="{DynamicResource VersionElement.LoaderText.Style}" Text="{Binding Path=(helpers:VersionElementHelper.ModLoader), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                     </StackPanel>
                     <StackPanel Grid.Row="2" Orientation="Horizontal">
                         <TextBlock Style="{DynamicResource VersionElement.MetaText.Style}">
                             <Run Text="{localization:Loc VersionElement_VersionLabel}" />
                             <Run Text="{Binding Path=(helpers:VersionElementHelper.GameVersion), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         </TextBlock>
-                        <TextBlock
-                            Margin="12,0,0,0"
-                            Style="{DynamicResource VersionElement.MetaText.Style}">
+                        <TextBlock Margin="12,0,0,0" Style="{DynamicResource VersionElement.MetaText.Style}">
                             <Run Text="{localization:Loc VersionElement_LastPlayedLabel}" />
                             <Run Text="{Binding Path=(helpers:VersionElementHelper.LastPlayed), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         </TextBlock>

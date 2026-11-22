@@ -9,105 +9,92 @@
     xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:game="clr-namespace:Launcher.UI.WPF.ViewModels.Game"
-    xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <controls:OverlayCard CloseCommand="{Binding CloseSelfCommand}" Width="512">
         <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel
+                Grid.Row="0"
+                Margin="0,0,0,10"
+                Orientation="Horizontal">
+                <Border Style="{DynamicResource CrashView.AlertBadge.Style}">
+                    <controls:IconPresenter Style="{DynamicResource CrashView.AlertIcon.Style}" />
+                </Border>
+                <TextBlock Style="{DynamicResource CrashView.Title.Style}" Text="{localization:Loc CrashReportView_Title}" />
+            </StackPanel>
+            <StackPanel
+                Grid.Row="1"
+                Margin="0,0,0,10"
+                Orientation="Horizontal">
+                <TextBlock Style="{DynamicResource CrashView.Label.Style}" Text="{localization:Loc CrashReportView_ExitCode}" />
+                <TextBlock Style="{DynamicResource CrashView.ValueText.Style}" Text="{Binding ExitCode}" />
+            </StackPanel>
+            <StackPanel
+                Grid.Row="2"
+                Margin="0,0,0,10"
+                Orientation="Vertical">
+                <TextBlock
+                    Margin="0,0,0,8"
+                    Style="{DynamicResource CrashView.Label.Style}"
+                    Text="{localization:Loc CrashReportView_StackTrace}" />
+                <Border Style="{DynamicResource CrashView.StackTraceBorder.Style}">
+                    <ScrollViewer
+                        HorizontalScrollBarVisibility="Auto"
+                        Style="{DynamicResource CrashView.StackTraceScrollViewer.Style}"
+                        VerticalScrollBarVisibility="Auto">
+                        <TextBlock Style="{DynamicResource CrashView.StackTraceText.Style}" Text="{Binding StackTrace}" />
+                    </ScrollViewer>
+                </Border>
+            </StackPanel>
+            <Grid Grid.Row="3">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CrashReportFile}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <StackPanel
-                    Grid.Row="0"
                     Margin="0,0,0,10"
-                    Orientation="Horizontal">
-                    <Border Style="{DynamicResource CrashView.AlertBadge.Style}">
-                        <controls:IconPresenter Style="{DynamicResource CrashView.AlertIcon.Style}" />
-                    </Border>
-                    <TextBlock
-                        Style="{DynamicResource CrashView.Title.Style}"
-                        Text="{localization:Loc CrashReportView_Title}" />
+                    Orientation="Horizontal"
+                    Style="{DynamicResource CrashView.FilePanel.Style}">
+                    <TextBlock Style="{DynamicResource CrashView.Label.Style}" Text="{localization:Loc CrashReportView_FromFile}" />
+                    <TextBlock Style="{DynamicResource CrashView.ValueText.Style}" Text="{Binding CrashReportFile}" />
                 </StackPanel>
-                <StackPanel
-                    Grid.Row="1"
-                    Margin="0,0,0,10"
-                    Orientation="Horizontal">
-                    <TextBlock
-                        Style="{DynamicResource CrashView.Label.Style}"
-                        Text="{localization:Loc CrashReportView_ExitCode}" />
-                    <TextBlock
-                        Style="{DynamicResource CrashView.ValueText.Style}"
-                        Text="{Binding ExitCode}" />
-                </StackPanel>
-                <StackPanel
-                    Grid.Row="2"
-                    Margin="0,0,0,10"
-                    Orientation="Vertical">
-                    <TextBlock
-                        Margin="0,0,0,8"
-                        Style="{DynamicResource CrashView.Label.Style}"
-                        Text="{localization:Loc CrashReportView_StackTrace}" />
-                    <Border Style="{DynamicResource CrashView.StackTraceBorder.Style}">
-                        <ScrollViewer
-                            HorizontalScrollBarVisibility="Auto"
-                            Style="{DynamicResource CrashView.StackTraceScrollViewer.Style}"
-                            VerticalScrollBarVisibility="Auto">
-                            <TextBlock
-                                Style="{DynamicResource CrashView.StackTraceText.Style}"
-                                Text="{Binding StackTrace}" />
-                        </ScrollViewer>
-                    </Border>
-                </StackPanel>
-                <Grid Grid.Row="3">
-                    <Grid.Style>
-                        <Style TargetType="Grid">
-                            <Setter Property="Visibility" Value="Visible" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding CrashReportFile}" Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Grid.Style>
-                    <StackPanel
-                        Margin="0,0,0,10"
-                        Orientation="Horizontal"
-                        Style="{DynamicResource CrashView.FilePanel.Style}">
-                        <TextBlock
-                            Style="{DynamicResource CrashView.Label.Style}"
-                            Text="{localization:Loc CrashReportView_FromFile}" />
-                        <TextBlock
-                            Style="{DynamicResource CrashView.ValueText.Style}"
-                            Text="{Binding CrashReportFile}" />
-                    </StackPanel>
-                </Grid>
-                <Grid Grid.Row="4" Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" />
-                    <Button
-                        Command="{Binding CopyStackTraceCommand}"
-                        Content="{localization:Loc CrashReportView_CopyError}"
-                        Grid.Column="1"
-                        IsDefault="True"
-                        Style="{DynamicResource CrashView.CopyButton.Style}"
-                        Tag="{DynamicResource Icon.Copy}" />
-                    <Button
-                        Command="{Binding CloseSelfCommand}"
-                        Content="{localization:Loc CrashReportView_Close}"
-                        Grid.Column="2"
-                        IsDefault="True"
-                        Style="{DynamicResource CrashView.CloseButton.Style}" />
-
-                </Grid>
             </Grid>
+            <Grid Grid.Row="4" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" />
+                <Button
+                    Command="{Binding CopyStackTraceCommand}"
+                    Content="{localization:Loc CrashReportView_CopyError}"
+                    Grid.Column="1"
+                    IsDefault="True"
+                    Style="{DynamicResource CrashView.CopyButton.Style}"
+                    Tag="{DynamicResource Icon.Copy}" />
+                <Button
+                    Command="{Binding CloseSelfCommand}"
+                    Content="{localization:Loc CrashReportView_Close}"
+                    Grid.Column="2"
+                    IsDefault="True"
+                    Style="{DynamicResource CrashView.CloseButton.Style}" />
+
+            </Grid>
+        </Grid>
     </controls:OverlayCard>
 </UserControl>

@@ -7,7 +7,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--  ====================================================================  -->
-    <!--  MainWindow                                                            -->
+    <!--  MainWindow  -->
     <!--  ====================================================================  -->
 
     <Style
@@ -55,11 +55,7 @@
         x:Key="MainWindow.LoginButton.Style" />
 
     <Style TargetType="Border" x:Key="MainWindow.BannerContainer.Style">
-        <Setter Property="Effect">
-            <Setter.Value>
-                <BlurEffect Radius="0" />
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Effect" Value="{x:Null}" />
         <Setter Property="helpers:BorderHelper.ClipToCornerRadius" Value="True" />
     </Style>
 

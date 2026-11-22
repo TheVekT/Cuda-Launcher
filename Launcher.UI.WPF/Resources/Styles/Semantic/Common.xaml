@@ -7,7 +7,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--  ====================================================================  -->
-    <!--  OverlayCard                                                           -->
+    <!--  OverlayCard  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="Border" x:Key="OverlayCard.Container.Style">
@@ -62,7 +62,7 @@
     </Style>
 
     <!--  ====================================================================  -->
-    <!--  CustomTitleBar                                                        -->
+    <!--  CustomTitleBar  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="Border" x:Key="CustomTitleBar.Container.Style">
@@ -99,7 +99,7 @@
         x:Key="CustomTitleBar.CloseButton.Style" />
 
     <!--  ====================================================================  -->
-    <!--  NotificationCard                                                      -->
+    <!--  NotificationCard  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="Border" x:Key="Notification.ShadowLayer.Style">
@@ -181,7 +181,7 @@
     </Style>
 
     <!--  ====================================================================  -->
-    <!--  Common Dialogs (ConfirmView & ProgressView)                           -->
+    <!--  Common Dialogs (ConfirmView & ProgressView)  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="Border" x:Key="Common.ConfirmDialog.TitleContainer.Style">

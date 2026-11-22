@@ -7,7 +7,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--  ====================================================================  -->
-    <!--  AddInstanceView                                                       -->
+    <!--  AddInstanceView  -->
     <!--  ====================================================================  -->
 
     <Style
@@ -224,7 +224,7 @@
     </Style>
 
     <!--  ====================================================================  -->
-    <!--  EditInstanceView                                                      -->
+    <!--  EditInstanceView  -->
     <!--  ====================================================================  -->
 
     <Style
@@ -337,7 +337,7 @@
     </Style>
 
     <!--  ====================================================================  -->
-    <!--  InstallationsView & VersionElement                                    -->
+    <!--  InstallationsView & VersionElement  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="TextBlock" x:Key="InstallationsView.Title.Style">
@@ -426,7 +426,7 @@
     </Style>
 
     <!--  ====================================================================  -->
-    <!--  InstanceAdvancedSettingsPanel & InstanceIconPickerControl             -->
+    <!--  InstanceAdvancedSettingsPanel & InstanceIconPickerControl  -->
     <!--  ====================================================================  -->
 
     <Style
@@ -573,7 +573,7 @@
 
 
     <!--  ====================================================================  -->
-    <!--  Skeletons                                                             -->
+    <!--  Skeletons  -->
     <!--  ====================================================================  -->
 
     <Style TargetType="Grid" x:Key="AddInstanceSkeleton.Root.Style" />

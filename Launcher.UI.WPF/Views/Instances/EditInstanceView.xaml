@@ -10,7 +10,6 @@
     xmlns:components="clr-namespace:Launcher.UI.WPF.Views.Instances.Components"
     xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:gif="http://wpfanimatedgif.codeplex.com"
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:instances="clr-namespace:Launcher.UI.WPF.ViewModels.Instances"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
@@ -18,12 +17,101 @@
     xmlns:skeletons="clr-namespace:Launcher.UI.WPF.Views.Instances.Skeletons"
     xmlns:viewModels="clr-namespace:Launcher.UI.WPF.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!--  Lazy-loaded General Tab (instantiated once IsViewReady=True so skeleton paints immediately)  -->
+        <DataTemplate x:Key="GeneralTabTemplate">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                Style="{DynamicResource EditInstanceView.ScrollViewer.Style}"
+                VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="0,5">
+                        <TextBlock
+                            Style="{DynamicResource EditInstanceView.FieldLabel.Style}"
+                            Text="{localization:Loc InstallationSettings_NameLabel}" />
+                        <TextBox
+                            Style="{DynamicResource EditInstanceView.NameInput.Style}"
+                            Tag="{Binding SuggestedName}"
+                            Text="{Binding InstallationName, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock
+                            Style="{DynamicResource EditInstanceView.FieldHint.Style}"
+                            Text="{localization:Loc InstallationSettings_NamePlaceholder}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Margin="0,5">
+                        <TextBlock
+                            Style="{DynamicResource EditInstanceView.FieldLabel.Style}"
+                            Text="{localization:Loc InstallationSettings_ModLoaderLabel}" />
+                        <ComboBox
+                            IsEnabled="False"
+                            ItemContainerStyle="{DynamicResource EditInstanceView.LoaderComboBoxItem.Style}"
+                            ItemTemplate="{StaticResource ImageComboBoxItemTemplate}"
+                            ItemsSource="{Binding AvailableLoaders}"
+                            SelectedItem="{Binding SelectedModLoader}"
+                            Style="{DynamicResource EditInstanceView.LoaderComboBox.Style}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Margin="0,5">
+                        <TextBlock
+                            Style="{DynamicResource EditInstanceView.FieldLabel.Style}"
+                            Text="{localization:Loc InstallationSettings_GameVersionLabel}" />
+                        <ComboBox
+                            IsEnabled="False"
+                            SelectedIndex="0"
+                            Style="{DynamicResource EditInstanceView.VersionComboBox.Style}"
+                            x:Name="SelectVersionComboBox">
+                            <ComboBoxItem Content="{Binding SelectedGameVersion}" />
+                        </ComboBox>
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedModLoader.Name}" Value="Vanilla">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Expander
+                                Header="{localization:Loc InstallationSettings_LoaderVersionLabel}"
+                                Style="{DynamicResource EditInstanceView.LoaderExpander.Style}">
+                                <ComboBox
+                                    ItemsSource="{Binding LoaderVersions}"
+                                    MaxDropDownHeight="230"
+                                    SelectedItem="{Binding SelectedLoaderVersion}"
+                                    Style="{DynamicResource EditInstanceView.VersionComboBox.Style}" />
+                            </Expander>
+                        </Grid>
+                    </StackPanel>
+                    <components:InstanceIconPickerControl
+                        Grid.Row="3"
+                        LabelText="{localization:Loc InstallationSettings_InstallationIconLabel}"
+                        Style="{DynamicResource EditInstanceView.IconPicker.Style}"
+                        UploadText="{localization:Loc InstallationSettings_InstallationIconUpload}" />
+                </Grid>
+            </ScrollViewer>
+        </DataTemplate>
+
+        <!--  Lazy-loaded Advanced Tab (instantiated only on first click of Advanced tab)  -->
+        <DataTemplate x:Key="AdvancedTabTemplate">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Hidden"
+                Style="{DynamicResource EditInstanceView.ScrollViewer.Style}"
+                VerticalScrollBarVisibility="Auto">
+                <components:InstanceAdvancedSettingsPanel />
+            </ScrollViewer>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <controls:OverlayCard
         CloseCommand="{Binding CloseSelfCommand}"
         IsSkeletonVisible="{Binding IsViewReady, Converter={StaticResource EqualConverter}, ConverterParameter=False}"
         Style="{DynamicResource EditInstanceView.OverlayCard.Style}"
-        Subtitle="{localization:Loc InstallationSettings_Subtitle}"
-        Title="{localization:Loc InstallationSettings_Title}"
         Width="512">
         <controls:OverlayCard.SkeletonContent>
             <skeletons:EditInstanceSkeleton />
@@ -42,6 +130,7 @@
                             x:Name="TabGeneral" />
 
                         <RadioButton
+                            Checked="OnAdvancedTabChecked"
                             Content="{localization:Loc InstallationSettings_Tabs_Advanced}"
                             GroupName="InstanceSettingsTabs"
                             IsChecked="False"
@@ -52,90 +141,13 @@
             </Border>
         </controls:OverlayCard.HeaderContent>
         <Grid>
-            <ScrollViewer
-                            HorizontalScrollBarVisibility="Disabled"
-                            Style="{DynamicResource EditInstanceView.ScrollViewer.Style}"
-                            VerticalScrollBarVisibility="Auto"
-                            Visibility="{Binding ElementName=TabGeneral, Path=IsChecked, Converter={StaticResource BoolToVis}}">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <StackPanel Grid.Row="0" Margin="0,5">
-                                    <TextBlock
-                                        Style="{DynamicResource EditInstanceView.FieldLabel.Style}"
-                                        Text="{localization:Loc InstallationSettings_NameLabel}" />
-                                    <TextBox
-                                        Style="{DynamicResource EditInstanceView.NameInput.Style}"
-                                        Tag="{Binding SuggestedName}"
-                                        Text="{Binding InstallationName, UpdateSourceTrigger=PropertyChanged}" />
-                                    <TextBlock
-                                        Style="{DynamicResource EditInstanceView.FieldHint.Style}"
-                                        Text="{localization:Loc InstallationSettings_NamePlaceholder}" />
-                                </StackPanel>
-                                <StackPanel Grid.Row="1" Margin="0,5">
-                                    <TextBlock
-                                        Style="{DynamicResource EditInstanceView.FieldLabel.Style}"
-                                        Text="{localization:Loc InstallationSettings_ModLoaderLabel}" />
-                                    <ComboBox
-                                        IsEnabled="False"
-                                        ItemContainerStyle="{DynamicResource EditInstanceView.LoaderComboBoxItem.Style}"
-                                        ItemTemplate="{StaticResource ImageComboBoxItemTemplate}"
-                                        ItemsSource="{Binding AvailableLoaders}"
-                                        SelectedItem="{Binding SelectedModLoader}"
-                                        Style="{DynamicResource EditInstanceView.LoaderComboBox.Style}" />
-                                </StackPanel>
-                                <StackPanel Grid.Row="2" Margin="0,5">
-                                    <TextBlock
-                                        Style="{DynamicResource EditInstanceView.FieldLabel.Style}"
-                                        Text="{localization:Loc InstallationSettings_GameVersionLabel}" />
-                                    <ComboBox
-                                        IsEnabled="False"
-                                        SelectedIndex="0"
-                                        Style="{DynamicResource EditInstanceView.VersionComboBox.Style}"
-                                        x:Name="SelectVersionComboBox">
-                                        <ComboBoxItem Content="{Binding SelectedGameVersion}" />
-                                    </ComboBox>
-                                    <Grid>
-                                        <Grid.Style>
-                                            <Style TargetType="Grid">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding SelectedModLoader.Name}" Value="Vanilla">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Grid.Style>
-                                        <Expander
-                                            Header="{localization:Loc InstallationSettings_LoaderVersionLabel}"
-                                            Style="{DynamicResource EditInstanceView.LoaderExpander.Style}">
-                                            <ComboBox
-                                                ItemsSource="{Binding LoaderVersions}"
-                                                MaxDropDownHeight="230"
-                                                SelectedItem="{Binding SelectedLoaderVersion}"
-                                                Style="{DynamicResource EditInstanceView.VersionComboBox.Style}" />
-                                        </Expander>
-                                    </Grid>
-                                </StackPanel>
-                                <components:InstanceIconPickerControl
-                                    Grid.Row="3"
-                                    LabelText="{localization:Loc InstallationSettings_InstallationIconLabel}"
-                                    Style="{DynamicResource EditInstanceView.IconPicker.Style}"
-                                    UploadText="{localization:Loc InstallationSettings_InstallationIconUpload}" />
-                            </Grid>
-                        </ScrollViewer>
-                        <ScrollViewer
-                            Grid.Row="1"
-                            HorizontalScrollBarVisibility="Hidden"
-                            Style="{DynamicResource EditInstanceView.ScrollViewer.Style}"
-                            VerticalScrollBarVisibility="Auto"
-                            Visibility="{Binding ElementName=TabAdvanced, Path=IsChecked, Converter={StaticResource BoolToVis}}">
-                            <components:InstanceAdvancedSettingsPanel />
-                        </ScrollViewer>
+            <Border
+                Visibility="{Binding ElementName=TabGeneral, Path=IsChecked, Converter={StaticResource BoolToVis}}"
+                x:Name="GeneralTabHost" />
+
+            <Border
+                Visibility="{Binding ElementName=TabAdvanced, Path=IsChecked, Converter={StaticResource BoolToVis}}"
+                x:Name="AdvancedTabHost" />
         </Grid>
         <controls:OverlayCard.FooterContent>
             <Grid Margin="0,8,0,0">
