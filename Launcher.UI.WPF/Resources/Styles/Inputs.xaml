@@ -1,5 +1,6 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -27,16 +28,15 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Path
-                                Data="{DynamicResource Icon.Search}"
+                            <controls:IconPresenter
+                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
                                 Grid.Column="0"
-                                Height="12"
+                                Height="16"
                                 Margin="10,0"
-                                Stretch="Uniform"
-                                Stroke="{DynamicResource ForegroundPrimaryBrush}"
+                                Source="{DynamicResource Icon.Search}"
                                 StrokeThickness="1"
                                 VerticalAlignment="Center"
-                                Width="12" />
+                                Width="16" />
                             <ScrollViewer
                                 Focusable="False"
                                 Grid.Column="1"

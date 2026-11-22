@@ -260,7 +260,7 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
         <Setter Property="Height" Value="35" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="10" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -272,7 +272,7 @@
         <Setter Property="Height" Value="35" />
         <Setter Property="Margin" Value="8,0,0,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Trash}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -282,7 +282,7 @@
         <Setter Property="Height" Value="35" />
         <Setter Property="Margin" Value="8,0,0,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Accept}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style TargetType="Border" x:Key="Common.ConfirmDialog.AlertBadge.Style">

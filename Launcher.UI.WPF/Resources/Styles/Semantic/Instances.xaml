@@ -110,7 +110,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Tag" Value="{DynamicResource Icon.ArrowLeft}" />
         <Setter Property="Width" Value="75" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="11" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style TargetType="Border" x:Key="AddInstanceView.IsolationCard.Style">
@@ -279,7 +279,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Tag" Value="{DynamicResource Icon.ArrowLeft}" />
         <Setter Property="Width" Value="75" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="11" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -291,7 +291,7 @@
         <Setter Property="Margin" Value="8,0,0,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Add}" />
         <Setter Property="helpers:ButtonHelper.BalanceText" Value="True" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <!--  ====================================================================  -->
@@ -400,7 +400,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,4,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="10" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -411,7 +411,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="4,0,0,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Accept}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="12" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <!--  ====================================================================  -->
@@ -431,7 +431,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Add}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -514,7 +514,7 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Settings}" />
         <Setter Property="Width" Value="35" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -527,7 +527,7 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Trash}" />
         <Setter Property="Width" Value="35" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <!--  ====================================================================  -->

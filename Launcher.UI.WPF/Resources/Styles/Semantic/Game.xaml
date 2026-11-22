@@ -148,7 +148,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Copy}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="12" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -197,7 +197,7 @@
         <Setter Property="Margin" Value="5,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Add}" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style TargetType="ScrollViewer" x:Key="SkinsView.SkinsScrollViewer.Style">
@@ -349,7 +349,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,4,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="10" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
@@ -360,7 +360,7 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="4,0,0,0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Accept}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="12" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style TargetType="Border" x:Key="SkinCard.Container.Style">
@@ -428,7 +428,7 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Dots}" />
         <Setter Property="Width" Value="25" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style

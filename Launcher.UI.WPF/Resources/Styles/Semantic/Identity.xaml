@@ -96,7 +96,7 @@
         x:Key="LoginView.AddAccountButton.Style">
         <Setter Property="Height" Value="30" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Add}" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="12" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style TargetType="TextBlock" x:Key="LoginView.AccountTypeLabel.Style">
@@ -234,7 +234,7 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Tag" Value="{DynamicResource Icon.Dots}" />
         <Setter Property="Width" Value="25" />
-        <Setter Property="helpers:ButtonHelper.IconSize" Value="12" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="16" />
     </Style>
 
     <Style
