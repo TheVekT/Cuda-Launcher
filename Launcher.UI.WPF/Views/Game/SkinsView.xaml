@@ -21,17 +21,10 @@
     </UserControl.Resources>
 
     <Grid>
-        <Grid HorizontalAlignment="Center" Margin="0,24,0,24">
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IdentityStore.CurrentAccount.IsOffline}" Value="False">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
+        <Grid
+            HorizontalAlignment="Center"
+            Margin="0,24,0,24"
+            Style="{DynamicResource SkinsView.AuthenticatedGrid.Style}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -42,12 +35,8 @@
                 VerticalAlignment="Top"
                 x:Name="SkinPreview">
                 <Border
-                    Background="{DynamicResource BackgroundCardBrush}"
-                    BorderBrush="{DynamicResource BorderSecondaryBrush}"
-                    BorderThickness="{DynamicResource DefaultBorderThickness}"
-                    CornerRadius="{DynamicResource DefaultCorner}"
                     Height="370"
-                    Padding="10"
+                    Style="{DynamicResource SkinsView.Card.Style}"
                     Width="280">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -55,13 +44,10 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <TextBlock
-                            FontSize="15"
-                            Foreground="{DynamicResource ForegroundPrimaryBrush}"
                             Grid.Row="0"
-                            HorizontalAlignment="Left"
                             Padding="10,0"
-                            Text="{localization:Loc Skins_Preview_Title}"
-                            VerticalAlignment="Center" />
+                            Style="{DynamicResource SkinsView.SectionTitle.Style}"
+                            Text="{localization:Loc Skins_Preview_Title}" />
                         <components:InteractiveSkinViewer
                             AnimationType="walk"
                             CapePath="{Binding SkinsStore.SelectedSkin.FullCapePath}"
@@ -73,12 +59,8 @@
             </Grid>
             <Grid Grid.Column="1" Margin="10,0,0,0">
                 <Border
-                    Background="{DynamicResource BackgroundCardBrush}"
-                    BorderBrush="{DynamicResource BorderSecondaryBrush}"
-                    BorderThickness="{DynamicResource DefaultBorderThickness}"
-                    CornerRadius="{DynamicResource DefaultCorner}"
                     HorizontalAlignment="Left"
-                    Padding="10">
+                    Style="{DynamicResource SkinsView.Card.Style}">
 
                     <Border.Width>
                         <MultiBinding Converter="{StaticResource SnappingConverter}">
@@ -100,30 +82,20 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
-                                FontSize="15"
-                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
                                 Grid.Column="0"
-                                HorizontalAlignment="Left"
                                 Padding="5,0"
-                                Text="{localization:Loc Skins_Library_Title}"
-                                VerticalAlignment="Center" />
+                                Style="{DynamicResource SkinsView.SectionTitle.Style}"
+                                Text="{localization:Loc Skins_Library_Title}" />
                             <Button
                                 Command="{Binding AddCharacterCommand}"
                                 Content="{localization:Loc Skins_Library_AddSkinButton}"
-                                FontSize="13"
                                 Grid.Column="1"
-                                Height="30"
-                                Margin="5,0"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Tag="{DynamicResource Icon.Add}"
-                                VerticalAlignment="Center"
-                                helpers:ButtonHelper.IconSize="13" />
+                                Style="{DynamicResource SkinsView.AddSkinButton.Style}" />
                         </Grid>
 
                         <ScrollViewer
                             Grid.Row="1"
-                            Margin="0,5,0,5"
-                            Padding="0,0,0,0"
+                            Style="{DynamicResource SkinsView.SkinsScrollViewer.Style}"
                             VerticalScrollBarVisibility="Hidden">
 
                             <WrapPanel Orientation="Horizontal">
@@ -152,20 +124,7 @@
                 </Border>
             </Grid>
         </Grid>
-        <Grid>
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IdentityStore.CurrentAccount}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding IdentityStore.CurrentAccount.IsOffline}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
+        <Grid Style="{DynamicResource SkinsView.OfflineGrid.Style}">
             <StackPanel
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
@@ -174,22 +133,13 @@
                     Height="64"
                     Margin="0,0,0,20"
                     Width="64">
-                    <Path
-                        Data="{DynamicResource Icon.Lock}"
-                        Stroke="{DynamicResource ForegroundSecondaryBrush}"
-                        StrokeThickness="1.33" />
+                    <Path Style="{DynamicResource SkinsView.OfflineIcon.Style}" />
                 </Viewbox>
                 <TextBlock
-                    FontSize="24"
-                    FontWeight="Bold"
-                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                    HorizontalAlignment="Center"
+                    Style="{DynamicResource SkinsView.OfflineTitle.Style}"
                     Text="{localization:Loc Skins_FunctionUnavailableTitle}" />
                 <TextBlock
-                    FontSize="16"
-                    Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                    HorizontalAlignment="Center"
-                    Margin="0,10,0,0"
+                    Style="{DynamicResource SkinsView.OfflineDesc.Style}"
                     Text="{localization:Loc Skins_FunctionUnavailableDesc}" />
             </StackPanel>
         </Grid>

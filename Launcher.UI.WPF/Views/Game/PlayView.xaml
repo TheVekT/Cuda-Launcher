@@ -16,23 +16,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Grid>
-        <Button
-            Height="35"
-            HorizontalAlignment="Right"
-            Margin="0,0,20,10"
-            Opacity="0.5"
-            Padding="0"
-            Style="{StaticResource DefaultButtonStyle}"
-            Tag="{DynamicResource Icon.EditBanner}"
-            VerticalAlignment="Bottom"
-            Width="35" />
-        <Border
-            Background="{DynamicResource BackgroundAccentBrush}"
-            BorderThickness="{DynamicResource SecondaryBorderThickness}"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            HorizontalAlignment="Center"
-            Margin="0,0,0,-30"
-            VerticalAlignment="Bottom">
+        <Button Style="{DynamicResource PlayView.EditBannerButton.Style}" />
+        <Border Style="{DynamicResource PlayView.PlayContainer.Style}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom">
                 <Border Padding="0">
                     <Grid
@@ -52,30 +37,22 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock
-                                FontSize="11"
-                                Foreground="{DynamicResource ForegroundOnAccentBrush}"
+                                Style="{DynamicResource PlayView.StatusText.Style}"
                                 Text="{Binding AppStore.LoadingStatusText}"
-                                TextTrimming="CharacterEllipsis"
                                 x:Name="StatusText" />
 
                             <TextBlock
-                                FontSize="11"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource ForegroundOnAccentBrush}"
                                 Grid.Column="1"
                                 Margin="10,0,0,0"
+                                Style="{DynamicResource PlayView.PercentText.Style}"
                                 Text="{Binding AppStore.LoadingPercentText}"
                                 x:Name="PercentText" />
                         </Grid>
 
                         <ProgressBar
-                            Background="{DynamicResource BackgroundSurfaceBrush}"
-                            BorderThickness="{DynamicResource SecondaryBorderThickness}"
-                            Foreground="{DynamicResource ForegroundOnAccentBrush}"
                             Grid.Row="1"
-                            Height="4"
-                            Margin="6,0"
                             Maximum="100"
+                            Style="{DynamicResource PlayView.ProgressBar.Style}"
                             Value="{Binding AppStore.LoadingProgress}"
                             x:Name="InstallProgressBar" />
 

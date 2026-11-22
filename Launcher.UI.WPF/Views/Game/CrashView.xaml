@@ -26,69 +26,39 @@
                     Grid.Row="0"
                     Margin="0,0,0,10"
                     Orientation="Horizontal">
-                    <Border
-                        CornerRadius="{DynamicResource DefaultCorner}"
-                        Height="32"
-                        Padding="5"
-                        VerticalAlignment="Center"
-                        Width="32">
-                        <Border.Background>
-                            <SolidColorBrush Color="{DynamicResource ColorDanger}" Opacity="0.2" />
-                        </Border.Background>
-                        <Path
-                            Data="{DynamicResource Icon.XCircle}"
-                            Stretch="Uniform"
-                            Stroke="{DynamicResource DangerForegroundBrush}"
-                            StrokeThickness="1.33" />
+                    <Border Style="{DynamicResource CrashView.AlertBadge.Style}">
+                        <Path Style="{DynamicResource CrashView.AlertIcon.Style}" />
                     </Border>
                     <TextBlock
-                        FontSize="16"
-                        FontWeight="Bold"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                        Margin="10,0,0,0"
-                        Text="{localization:Loc CrashReportView_Title}"
-                        VerticalAlignment="Center" />
+                        Style="{DynamicResource CrashView.Title.Style}"
+                        Text="{localization:Loc CrashReportView_Title}" />
                 </StackPanel>
                 <StackPanel
                     Grid.Row="1"
                     Margin="0,0,0,10"
                     Orientation="Horizontal">
                     <TextBlock
-                        FontSize="14"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                        Text="{localization:Loc CrashReportView_ExitCode}"
-                        VerticalAlignment="Center" />
+                        Style="{DynamicResource CrashView.Label.Style}"
+                        Text="{localization:Loc CrashReportView_ExitCode}" />
                     <TextBlock
-                        FontSize="14"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                        Margin="5,0,0,0"
-                        Text="{Binding ExitCode}"
-                        VerticalAlignment="Center" />
+                        Style="{DynamicResource CrashView.ValueText.Style}"
+                        Text="{Binding ExitCode}" />
                 </StackPanel>
                 <StackPanel
                     Grid.Row="2"
                     Margin="0,0,0,10"
                     Orientation="Vertical">
                     <TextBlock
-                        FontSize="14"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
                         Margin="0,0,0,8"
-                        Text="{localization:Loc CrashReportView_StackTrace}"
-                        VerticalAlignment="Center" />
-                    <Border
-                        Background="{DynamicResource BackgroundTransparentBrush}"
-                        BorderBrush="{DynamicResource BorderSecondaryBrush}"
-                        BorderThickness="{DynamicResource DefaultBorderThickness}"
-                        CornerRadius="{DynamicResource DefaultCorner}"
-                        Padding="5">
+                        Style="{DynamicResource CrashView.Label.Style}"
+                        Text="{localization:Loc CrashReportView_StackTrace}" />
+                    <Border Style="{DynamicResource CrashView.StackTraceBorder.Style}">
                         <ScrollViewer
                             HorizontalScrollBarVisibility="Auto"
-                            MaxHeight="300"
-                            Style="{StaticResource MinimalScrollViewer}"
+                            Style="{DynamicResource CrashView.StackTraceScrollViewer.Style}"
                             VerticalScrollBarVisibility="Auto">
                             <TextBlock
-                                FontSize="13"
-                                Foreground="{DynamicResource ForegroundSecondaryBrush}"
+                                Style="{DynamicResource CrashView.StackTraceText.Style}"
                                 Text="{Binding StackTrace}" />
                         </ScrollViewer>
                     </Border>
@@ -96,28 +66,14 @@
                 <StackPanel
                     Grid.Row="3"
                     Margin="0,0,0,10"
-                    Orientation="Horizontal">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding CrashReportFile}" Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                            <Setter Property="Visibility" Value="Visible" />
-                        </Style>
-                    </StackPanel.Style>
+                    Orientation="Horizontal"
+                    Style="{DynamicResource CrashView.FilePanel.Style}">
                     <TextBlock
-                        FontSize="14"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                        Text="{localization:Loc CrashReportView_FromFile}"
-                        VerticalAlignment="Center" />
+                        Style="{DynamicResource CrashView.Label.Style}"
+                        Text="{localization:Loc CrashReportView_FromFile}" />
                     <TextBlock
-                        FontSize="14"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                        Margin="5,0,0,0"
-                        Text="{Binding CrashReportFile}"
-                        VerticalAlignment="Center" />
+                        Style="{DynamicResource CrashView.ValueText.Style}"
+                        Text="{Binding CrashReportFile}" />
                 </StackPanel>
                 <Grid Grid.Row="4" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
@@ -129,22 +85,15 @@
                     <Button
                         Command="{Binding CopyStackTraceCommand}"
                         Content="{localization:Loc CrashReportView_CopyError}"
-                        FontSize="13"
                         Grid.Column="1"
-                        Height="30"
                         IsDefault="True"
-                        Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{DynamicResource Icon.Copy}"
-                        helpers:ButtonHelper.IconSize="12" />
+                        Style="{DynamicResource CrashView.CopyButton.Style}" />
                     <Button
                         Command="{Binding CloseSelfCommand}"
                         Content="{localization:Loc CrashReportView_Close}"
-                        FontSize="13"
                         Grid.Column="2"
-                        Height="30"
                         IsDefault="True"
-                        Margin="8,0,0,0"
-                        Style="{StaticResource AccentButtonStyle}" />
+                        Style="{DynamicResource CrashView.CloseButton.Style}" />
 
                 </Grid>
             </Grid>

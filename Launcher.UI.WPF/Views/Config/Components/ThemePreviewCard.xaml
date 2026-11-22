@@ -18,64 +18,38 @@
     <Grid>
         <Border
             Background="{Binding P_AppBackground, ElementName=CardRoot}"
-            BorderThickness="2"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Padding="10">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="BorderBrush" Value="{Binding P_BorderPrimary, ElementName=CardRoot}" />
-
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsSelected, ElementName=CardRoot}" Value="True">
-                            <Setter Property="BorderBrush" Value="{DynamicResource BackgroundAccentBrush}" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
+            Style="{DynamicResource ThemePreviewCard.Container.Style}">
             <StackPanel Orientation="Vertical">
 
                 <Border
                     Background="{Binding P_BackgroundSurface, ElementName=CardRoot}"
                     BorderBrush="{Binding P_BorderSecondary, ElementName=CardRoot}"
-                    CornerRadius="4"
-                    Height="25"
-                    Margin="0,4" />
+                    Style="{DynamicResource ThemePreviewCard.PreviewSurface.Style}" />
 
                 <Border
                     Background="{Binding P_InputBackground, ElementName=CardRoot}"
-                    CornerRadius="4"
-                    Height="15"
-                    HorizontalAlignment="Left"
-                    Margin="0,4"
-                    Width="110" />
+                    Style="{DynamicResource ThemePreviewCard.PreviewInput.Style}" />
 
                 <Border
                     Background="{Binding P_BackgroundAccent, ElementName=CardRoot}"
-                    CornerRadius="4"
-                    Height="15"
-                    HorizontalAlignment="Left"
-                    Margin="0,4"
-                    Width="80">
+                    Style="{DynamicResource ThemePreviewCard.PreviewAccent.Style}">
                     <TextBlock
                         FontFamily="{Binding P_GlobalFont, ElementName=CardRoot}"
-                        FontSize="11"
                         Foreground="{Binding P_ForegroundOnAccent, ElementName=CardRoot}"
-                        HorizontalAlignment="Center"
-                        Text="{localization:Loc ThemePreviewCard_ButtonLabel}"
-                        VerticalAlignment="Center" />
+                        Style="{DynamicResource ThemePreviewCard.PreviewAccentText.Style}"
+                        Text="{localization:Loc ThemePreviewCard_ButtonLabel}" />
                 </Border>
 
                 <TextBlock
                     FontFamily="{Binding P_GlobalFont, ElementName=CardRoot}"
-                    FontSize="12"
                     Foreground="{Binding P_ForegroundPrimary, ElementName=CardRoot}"
-                    Margin="0,4"
+                    Style="{DynamicResource ThemePreviewCard.Title.Style}"
                     Text="{Binding ThemeName, ElementName=CardRoot}" />
 
                 <TextBlock
                     FontFamily="{Binding P_GlobalFont, ElementName=CardRoot}"
-                    FontSize="10"
-                    Foreground="{Binding P_ForegroundSecondary, ElementName=CardRoot}">
+                    Foreground="{Binding P_ForegroundSecondary, ElementName=CardRoot}"
+                    Style="{DynamicResource ThemePreviewCard.Author.Style}">
                     <TextBlock.Text>
                         <MultiBinding Converter="{StaticResource StringFormatConverter}">
                             <localization:Loc Key="ThemePreviewCard_CreatedByLabel" />

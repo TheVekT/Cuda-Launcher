@@ -12,25 +12,18 @@
 
     <StackPanel Orientation="Vertical">
         <TextBlock
-            FontSize="12"
-            FontWeight="Bold"
-            Foreground="{DynamicResource ForegroundPrimaryBrush}"
+            Style="{DynamicResource InstanceIconPicker.Label.Style}"
             Text="{Binding LabelText, ElementName=IconPickerRoot}" />
 
-        <Border
-            Background="{DynamicResource OverlayBackgroundSurfaceBrush}"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Margin="0,5,0,0"
-            MaxHeight="120"
-            Padding="5">
+        <Border Style="{DynamicResource InstanceIconPicker.GridContainer.Style}">
 
             <ListBox
-                Background="Transparent"
-                BorderThickness="0"
+                ItemContainerStyle="{DynamicResource InstanceIconPicker.GridListBoxItem.Style}"
                 ItemsSource="{Binding InstancesStore.IconList}"
                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                 ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                SelectedItem="{Binding SelectedIcon}">
+                SelectedItem="{Binding SelectedIcon}"
+                Style="{DynamicResource InstanceIconPicker.GridListBox.Style}">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="8" VerticalAlignment="Top" />
@@ -49,48 +42,13 @@
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
-
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="Padding" Value="2" />
-                        <Setter Property="Margin" Value="2" />
-                        <Setter Property="HorizontalContentAlignment" Value="Center" />
-                        <Setter Property="Cursor" Value="Hand" />
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListBoxItem">
-                                    <Border
-                                        Background="Transparent"
-                                        BorderBrush="Transparent"
-                                        BorderThickness="1"
-                                        CornerRadius="{DynamicResource DefaultCorner}"
-                                        Padding="{TemplateBinding Padding}"
-                                        x:Name="Bd">
-                                        <ContentPresenter />
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsSelected" Value="True">
-                                            <Setter Property="BorderBrush" TargetName="Bd" Value="{DynamicResource BorderAccentBrush}" />
-                                            <Setter Property="Background" TargetName="Bd" Value="{DynamicResource OverlayHoverButtonBackgroundBrush}" />
-                                        </Trigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" TargetName="Bd" Value="{DynamicResource OverlayHoverButtonBackgroundBrush}" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListBox.ItemContainerStyle>
             </ListBox>
         </Border>
 
         <Button
             Command="{Binding SelectIconCommand}"
             Content="{Binding UploadText, ElementName=IconPickerRoot}"
-            Height="50"
-            Margin="0,5,0,0"
-            Style="{StaticResource UploadDropZoneStyle}"
+            Style="{DynamicResource InstanceIconPicker.UploadDropZone.Style}"
             behaviors:FileDragDropBehavior.DropCommand="{Binding DropIconCommand}" />
     </StackPanel>
 </UserControl>

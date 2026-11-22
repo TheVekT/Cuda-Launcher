@@ -54,23 +54,9 @@
     </UserControl.Triggers>
 
     <Grid>
-        <Border Background="{DynamicResource BackgroundCardBrush}" CornerRadius="{DynamicResource DefaultCorner}">
-            <Border.Effect>
-                <DropShadowEffect
-                    BlurRadius="15"
-                    Color="Black"
-                    Opacity="0.4"
-                    RenderingBias="Quality"
-                    ShadowDepth="4" />
-            </Border.Effect>
-        </Border>
+        <Border Style="{DynamicResource Notification.ShadowLayer.Style}" />
 
-        <Border
-            Background="{DynamicResource BackgroundCardBrush}"
-            BorderBrush="{DynamicResource BorderSecondaryBrush}"
-            BorderThickness="{DynamicResource DefaultBorderThickness}"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Padding="15">
+        <Border Style="{DynamicResource Notification.Container.Style}">
 
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -84,123 +70,32 @@
                     Grid.Column="0"
                     Height="20"
                     Margin="0,0,12,0"
+                    Style="{DynamicResource Notification.ContentGrid.Style}"
                     VerticalAlignment="Top"
                     Width="20">
-                    <Grid.Style>
-                        <Style TargetType="Grid">
-                            <Setter Property="Tag" Value="{x:Null}" />
-                        </Style>
-                    </Grid.Style>
 
                     <!--  Info / Error Viewbox Icon  -->
                     <Viewbox Stretch="Uniform" x:Name="VectorIconHost">
-                        <Path Stretch="Uniform" x:Name="VectorIconPath">
-                            <Path.Style>
-                                <Style TargetType="Path">
-                                    <Setter Property="Data" Value="{DynamicResource Icon.Info}" />
-                                    <Setter Property="Fill" Value="{DynamicResource ForegroundPrimaryBrush}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Error}">
-                                            <Setter Property="Data" Value="{DynamicResource Icon.XCircle}" />
-                                            <Setter Property="Fill" Value="{x:Null}" />
-                                            <Setter Property="Stroke" Value="{DynamicResource DangerForegroundBrush}" />
-                                            <Setter Property="StrokeThickness" Value="1.33" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Success}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Warning}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Path.Style>
-                        </Path>
+                        <Path Style="{DynamicResource Notification.VectorIcon.Style}" x:Name="VectorIconPath" />
                     </Viewbox>
 
                     <!--  Success / Warning Badge Icon  -->
-                    <Border CornerRadius="16">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Success}">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Setter Property="Background" Value="{DynamicResource ForegroundPrimaryBrush}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Warning}">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Setter Property="Background" Value="{DynamicResource AlertForegroundBrush}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-
-                        <Path
-                            HorizontalAlignment="Center"
-                            Stretch="Uniform"
-                            Stroke="{DynamicResource BackgroundCardBrush}"
-                            VerticalAlignment="Center">
-                            <Path.Style>
-                                <Style TargetType="Path">
-                                    <Setter Property="Data" Value="{DynamicResource Icon.Accept}" />
-                                    <Setter Property="Height" Value="12" />
-                                    <Setter Property="Width" Value="12" />
-                                    <Setter Property="StrokeThickness" Value="1.75" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding NotificationType, ElementName=NotificationRoot}" Value="{x:Static enums:NotificationType.Warning}">
-                                            <Setter Property="Data" Value="{DynamicResource Icon.Alert}" />
-                                            <Setter Property="Height" Value="13" />
-                                            <Setter Property="Width" Value="13" />
-                                            <Setter Property="StrokeThickness" Value="1.33" />
-                                            <Setter Property="StrokeStartLineCap" Value="Round" />
-                                            <Setter Property="StrokeEndLineCap" Value="Round" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Path.Style>
-                        </Path>
+                    <Border Style="{DynamicResource Notification.Badge.Style}">
+                        <Path Style="{DynamicResource Notification.BadgeIcon.Style}" />
                     </Border>
                 </Grid>
 
                 <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                    <TextBlock
-                        FontFamily="{DynamicResource GlobalFont}"
-                        FontSize="14"
-                        FontWeight="Bold"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                        Margin="0,0,0,4"
-                        Text="{Binding Title}"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        FontFamily="{DynamicResource GlobalFont}"
-                        FontSize="12"
-                        Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                        Text="{Binding Message}"
-                        TextWrapping="Wrap" />
+                    <TextBlock Style="{DynamicResource Notification.Title.Style}" Text="{Binding Title}" />
+                    <TextBlock Style="{DynamicResource Notification.Message.Style}" Text="{Binding Message}" />
                 </StackPanel>
 
                 <Button
                     Click="CloseButton_Click"
-                    Cursor="Hand"
                     Grid.Column="2"
-                    Height="10"
-                    HorizontalAlignment="Right"
-                    Margin="4,0,0,0"
-                    VerticalAlignment="Top"
-                    Width="10">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="Transparent">
-                                <ContentPresenter />
-                            </Border>
-                        </ControlTemplate>
-                    </Button.Template>
+                    Style="{DynamicResource Notification.CloseButton.Style}">
                     <Viewbox Stretch="Uniform">
-                        <Path
-                            Data="{DynamicResource Icon.Close}"
-                            Stroke="{DynamicResource ForegroundPlaceholderBrush}"
-                            StrokeThickness="2" />
+                        <Path Style="{DynamicResource Notification.CloseIcon.Style}" />
                     </Viewbox>
                 </Button>
             </Grid>

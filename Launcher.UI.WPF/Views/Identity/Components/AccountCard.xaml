@@ -8,16 +8,8 @@
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid
-        Height="50"
-        Margin="0,5"
-        x:Name="AccountCardPanel">
-        <Border
-            Background="{DynamicResource OverlayButtonBackgroundBrush}"
-            BorderBrush="{DynamicResource OverlayBorderPrimaryBrush}"
-            BorderThickness="{DynamicResource DefaultBorderThickness}"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Padding="8">
+    <Grid Style="{DynamicResource AccountCard.Container.Style}" x:Name="AccountCardPanel">
+        <Border Style="{DynamicResource AccountCard.CardBorder.Style}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -25,22 +17,8 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border
-                    Background="{DynamicResource OverlayButtonBackgroundBrush}"
-                    CornerRadius="20"
-                    Grid.Column="0"
-                    Height="30"
-                    VerticalAlignment="Center"
-                    Width="30">
-                    <Path
-                        Data="{DynamicResource Icon.Account}"
-                        Height="13"
-                        Margin="10,0"
-                        Stretch="Uniform"
-                        Stroke="{DynamicResource ForegroundPrimaryBrush}"
-                        StrokeThickness="1"
-                        VerticalAlignment="Center"
-                        Width="13" />
+                <Border Grid.Column="0" Style="{DynamicResource AccountCard.AvatarBorder.Style}">
+                    <Path Style="{DynamicResource AccountCard.AvatarIcon.Style}" />
                 </Border>
                 <StackPanel
                     Grid.Column="1"
@@ -48,13 +26,11 @@
                     Orientation="Vertical"
                     VerticalAlignment="Center">
                     <TextBlock
-                        FontSize="12"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                        Style="{DynamicResource AccountCard.Username.Style}"
                         Text="{Binding Path=(helpers:AccountCardHelper.AccountName), RelativeSource={RelativeSource AncestorType=UserControl}}"
                         x:Name="AccountCardName" />
                     <TextBlock
-                        FontSize="11"
-                        Foreground="{DynamicResource ForegroundSecondaryBrush}"
+                        Style="{DynamicResource AccountCard.AccountType.Style}"
                         Text="{Binding Path=(helpers:AccountCardHelper.AccountType), RelativeSource={RelativeSource AncestorType=UserControl}}"
                         x:Name="AccountCardType" />
                 </StackPanel>
@@ -62,56 +38,16 @@
                     Command="{Binding Path=(helpers:AccountCardHelper.UseCommand), RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding Path=(helpers:AccountCardHelper.CommandParameter), RelativeSource={RelativeSource AncestorType=UserControl}}"
                     Content="{localization:Loc AccountCard_UseButton}"
-                    FontSize="13"
                     Grid.Column="2"
-                    Margin="5,0"
-                    MinWidth="60"
-                    helpers:ButtonHelper.BalanceText="True">
-                    <Button.Style>
-                        <Style BasedOn="{StaticResource AccentButtonStyle}" TargetType="Button">
-
-                            <Setter Property="Opacity" Value="0" />
-
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=AccountCardPanel}" Value="True">
-                                    <DataTrigger.EnterActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation
-                                                    Duration="0:0:0.2"
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    To="1" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.EnterActions>
-                                    <DataTrigger.ExitActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation
-                                                    Duration="0:0:0.2"
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    To="0" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.ExitActions>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                    Style="{DynamicResource AccountCard.UseButton.Style}" />
                 <Button
-                    Background="Transparent"
-                    BorderThickness="0"
                     Click="OpenContextMenu"
                     Grid.Column="3"
-                    Style="{StaticResource OverlayDefaultButtonStyle}"
-                    Tag="{DynamicResource Icon.Dots}"
-                    Width="25"
-                    helpers:AccountCardHelper.MenuContext="{Binding RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    helpers:ButtonHelper.IconSize="12">
+                    Style="{DynamicResource AccountCard.OptionsButton.Style}"
+                    helpers:AccountCardHelper.MenuContext="{Binding RelativeSource={RelativeSource AncestorType=UserControl}}">
 
                     <Button.ContextMenu>
-                        <ContextMenu Style="{StaticResource ContextMenuStyle}">
+                        <ContextMenu Style="{DynamicResource AccountCard.ContextMenu.Style}">
 
                             <MenuItem
                                 Command="{Binding Path=PlacementTarget.(helpers:AccountCardHelper.MenuContext).(helpers:AccountCardHelper.RenameAccountCommand), RelativeSource={RelativeSource AncestorType=ContextMenu}}"

@@ -418,6 +418,8 @@
     <Style TargetType="Button" x:Key="UploadDropZoneStyle">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="AllowDrop" Value="True" />
 
@@ -451,11 +453,9 @@
                                         StrokeThickness="1.33"
                                         Width="16" />
                                 </Grid>
-                                <TextBlock
-                                    FontFamily="{DynamicResource GlobalFont}"
-                                    FontSize="12"
-                                    Foreground="{TemplateBinding Foreground}"
-                                    Text="{TemplateBinding Content}"
+                                <ContentPresenter
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
                                     x:Name="TextDisplay" />
                             </StackPanel>
                         </Border>

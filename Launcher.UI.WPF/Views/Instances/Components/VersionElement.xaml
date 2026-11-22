@@ -10,16 +10,9 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid
-        Height="60"
-        Margin="0,5,0,0"
-        VerticalAlignment="Top"
+        Style="{DynamicResource VersionElement.Card.Style}"
         x:Name="VersionCard">
-        <Border
-            Background="{DynamicResource BackgroundCardBrush}"
-            BorderBrush="{DynamicResource BorderPrimaryBrush}"
-            BorderThickness="{DynamicResource DefaultBorderThickness}"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Padding="10,5">
+        <Border Style="{DynamicResource VersionElement.Container.Style}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -40,85 +33,35 @@
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Orientation="Horizontal">
                         <TextBlock
-                            FontSize="13"
-                            Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                            Style="{DynamicResource VersionElement.Title.Style}"
                             Text="{Binding Path=(helpers:VersionElementHelper.VersionName), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                            Margin="12,0,0,0"
+                            Style="{DynamicResource VersionElement.LoaderText.Style}"
                             Text="{Binding Path=(helpers:VersionElementHelper.ModLoader), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                     </StackPanel>
                     <StackPanel Grid.Row="2" Orientation="Horizontal">
-                        <TextBlock FontSize="12" Foreground="{DynamicResource ForegroundSecondaryBrush}">
+                        <TextBlock Style="{DynamicResource VersionElement.MetaText.Style}">
                             <Run Text="{localization:Loc VersionElement_VersionLabel}" />
                             <Run Text="{Binding Path=(helpers:VersionElementHelper.GameVersion), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         </TextBlock>
                         <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                            Margin="12,0,0,0">
+                            Margin="12,0,0,0"
+                            Style="{DynamicResource VersionElement.MetaText.Style}">
                             <Run Text="{localization:Loc VersionElement_LastPlayedLabel}" />
                             <Run Text="{Binding Path=(helpers:VersionElementHelper.LastPlayed), RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         </TextBlock>
                     </StackPanel>
                 </Grid>
-                <StackPanel
-                    Grid.Column="2"
-                    Opacity="0"
-                    Orientation="Horizontal"
-                    VerticalAlignment="Center">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=VersionCard}" Value="True">
-                                    <DataTrigger.EnterActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation
-                                                    Duration="0:0:0.2"
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    To="1" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.EnterActions>
-                                    <DataTrigger.ExitActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation
-                                                    Duration="0:0:0.2"
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    To="0" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.ExitActions>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
+                <StackPanel Grid.Column="2" Style="{DynamicResource VersionElement.ActionsPanel.Style}">
                     <Button
                         Command="{Binding Path=(helpers:VersionElementHelper.OpenSettingsCommand), RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding Path=(helpers:VersionElementHelper.Instance), RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                        Height="35"
-                        Margin="0,0,5,0"
-                        Padding="0"
-                        Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{DynamicResource Icon.Settings}"
-                        Width="35"
-                        helpers:ButtonHelper.IconSize="13"
+                        Style="{DynamicResource VersionElement.SettingsButton.Style}"
                         x:Name="SettingsBtn" />
                     <Button
                         Command="{Binding Path=(helpers:VersionElementHelper.DeleteCommand), RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding Path=(helpers:VersionElementHelper.Instance), RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        FontSize="12"
-                        Foreground="{DynamicResource DangerForegroundBrush}"
-                        Height="35"
-                        Padding="0"
-                        Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{DynamicResource Icon.Trash}"
-                        Width="35"
-                        helpers:ButtonHelper.IconSize="13"
+                        Style="{DynamicResource VersionElement.DeleteButton.Style}"
                         x:Name="DeleteBtn" />
                 </StackPanel>
             </Grid>

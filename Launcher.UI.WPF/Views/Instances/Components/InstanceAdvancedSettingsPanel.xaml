@@ -15,29 +15,17 @@
     <StackPanel Orientation="Vertical">
         <CheckBox
             Content="{localization:Loc InstallationSettings_InheritGameSettings}"
-            FontSize="13"
             IsChecked="{Binding UseGlobalGameSettings}"
-            Margin="0,5,0,0"
-            Style="{StaticResource DefaultToggleSwitchStyle}"
-            VerticalAlignment="Top"
-            helpers:ScaleHelper.ScaleFactor="0.8"
+            Style="{DynamicResource InstanceSettings.InheritToggle.Style}"
             x:Name="InheritGameSettings" />
 
-        <StackPanel IsEnabled="{Binding IsChecked, ElementName=InheritGameSettings, Converter={StaticResource EqualConverter}, ConverterParameter=False}" Orientation="Vertical">
-            <StackPanel.Style>
-                <Style TargetType="StackPanel">
-                    <Setter Property="IsEnabled" Value="{Binding IsChecked, ElementName=InheritGameSettings, Converter={StaticResource EqualConverter}, ConverterParameter=False}" />
-                    <Setter Property="Opacity" Value="1" />
-                    <Style.Triggers>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.5" />
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </StackPanel.Style>
+        <StackPanel
+            IsEnabled="{Binding IsChecked, ElementName=InheritGameSettings, Converter={StaticResource EqualConverter}, ConverterParameter=False}"
+            Orientation="Vertical"
+            Style="{DynamicResource InstanceSettings.SettingsSection.Style}">
             <StackPanel Orientation="Vertical">
                 <StackPanel Margin="0,5" Orientation="Vertical">
-                    <TextBlock FontSize="13" Foreground="{DynamicResource ForegroundPrimaryBrush}">
+                    <TextBlock Style="{DynamicResource InstanceSettings.SectionTitle.Style}">
                         <TextBlock.Text>
                             <MultiBinding Converter="{StaticResource StringFormatConverter}">
                                 <localization:Loc Key="InstallationSettings_AllocatedMemoryLabel" />
@@ -49,35 +37,29 @@
                         IsSnapToTickEnabled="True"
                         Maximum="{Binding SettingsStore.MaxPhysicalRam}"
                         Minimum="1024"
-                        Style="{StaticResource DefaultSliderStyle}"
+                        Style="{DynamicResource InstanceSettings.Slider.Style}"
                         TickFrequency="512"
                         Value="{Binding SelectedMaxRam}"
                         x:Name="AllocatedMemory" />
                 </StackPanel>
                 <CheckBox
                     Content="{localization:Loc InstallationSettings_FullscreenModeLabel}"
-                    FontSize="13"
                     IsChecked="{Binding IsGameFullscreen}"
-                    Margin="0,5,0,0"
-                    Style="{StaticResource DefaultToggleSwitchStyle}"
-                    VerticalAlignment="Top"
-                    helpers:ScaleHelper.ScaleFactor="0.8"
+                    Style="{DynamicResource InstanceSettings.FullscreenToggle.Style}"
                     x:Name="FullscreenModeCheckbox" />
                 <StackPanel
                     Margin="0,5"
                     Orientation="Vertical"
-                    Style="{StaticResource AnimatedVisibilityStyle}"
+                    Style="{DynamicResource InstanceSettings.ResolutionPanel.Style}"
                     helpers:VisibilityHelper.IsVisible="{Binding Path=IsChecked, ElementName=FullscreenModeCheckbox, Converter={StaticResource EqualConverter}, ConverterParameter=False}">
                     <TextBlock
-                        FontSize="13"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
                         Margin="0,0,0,5"
+                        Style="{DynamicResource InstanceSettings.SectionTitle.Style}"
                         Text="{localization:Loc InstallationSettings_WindowResolutionLabel}" />
                     <ComboBox
-                        Height="30"
                         ItemsSource="{Binding SettingsStore.AvailableResolutions}"
                         SelectedItem="{Binding SelectedResolution}"
-                        Style="{StaticResource OverlayComboBox}">
+                        Style="{DynamicResource InstanceSettings.ComboBox.Style}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding}" x:Name="ResolutionText" />
@@ -91,15 +73,12 @@
                     </ComboBox>
                 </StackPanel>
                 <TextBlock
-                    FontSize="13"
-                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
                     Margin="0,5,0,0"
+                    Style="{DynamicResource InstanceSettings.SectionTitle.Style}"
                     Text="{localization:Loc InstallationSettings_EditJVMArgumentsLabel}"
                     TextWrapping="Wrap" />
                 <TextBox
-                    FontSize="12"
-                    Margin="0,5"
-                    Style="{StaticResource DefaultTextInputStyle}"
+                    Style="{DynamicResource InstanceSettings.JvmInput.Style}"
                     Tag="JVM Arguments"
                     Text="{Binding JvmArguments, UpdateSourceTrigger=PropertyChanged}"
                     behaviors:JvmArgumentsValidationBehavior.ErrorMessage="{Binding JvmArgumentsValidationError}"
@@ -112,48 +91,31 @@
         <StackPanel Orientation="Vertical">
             <CheckBox
                 Content="{localization:Loc InstallationSettings_InheritBackupSettings}"
-                FontSize="13"
                 IsChecked="{Binding UseGlobalBackupSettings}"
                 IsEnabled="{Binding SelectedIsolation, Converter={StaticResource NotEqualConverter}, ConverterParameter=Global}"
                 Margin="0,5"
-                Style="{StaticResource DefaultToggleSwitchStyle}"
-                VerticalAlignment="Top"
-                helpers:ScaleHelper.ScaleFactor="0.8"
+                Style="{DynamicResource InstanceSettings.InheritToggle.Style}"
                 x:Name="EnableBackupInherit" />
 
-            <StackPanel IsEnabled="{Binding IsChecked, ElementName=EnableBackupInherit, Converter={StaticResource EqualConverter}, ConverterParameter=False}" Orientation="Vertical">
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="IsEnabled" Value="{Binding IsChecked, ElementName=EnableBackupInherit, Converter={StaticResource EqualConverter}, ConverterParameter=False}" />
-                        <Setter Property="Opacity" Value="1" />
-                        <Style.Triggers>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5" />
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
+            <StackPanel
+                IsEnabled="{Binding IsChecked, ElementName=EnableBackupInherit, Converter={StaticResource EqualConverter}, ConverterParameter=False}"
+                Orientation="Vertical"
+                Style="{DynamicResource InstanceSettings.SettingsSection.Style}">
                 <Border Padding="0,5">
                     <StackPanel>
                         <CheckBox
                             Content="{localization:Loc InstallationSettings_EnableBackups}"
-                            FontSize="12"
                             IsChecked="{Binding IsEnableAutoBackups}"
-                            Margin="0,0,0,5"
-                            Style="{StaticResource DefaultToggleSwitchStyle}"
-                            VerticalAlignment="Top"
-                            helpers:ScaleHelper.ScaleFactor="0.8"
+                            Style="{DynamicResource InstanceSettings.BackupToggle.Style}"
                             x:Name="EnableBackupsCheckbox" />
                         <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource ForegroundPrimaryBrush}"
                             Margin="0,0,0,6"
+                            Style="{DynamicResource InstanceSettings.BackupLabel.Style}"
                             Text="{localization:Loc InstallationSettings_BackupFreqLabel}" />
                         <ComboBox
-                            Height="30"
                             ItemsSource="{Binding SettingsStore.BackupFrequencyValues}"
                             SelectedItem="{Binding SelectedBackupFrequency}"
-                            Style="{StaticResource OverlayComboBox}">
+                            Style="{DynamicResource InstanceSettings.ComboBox.Style}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock x:Name="FreqText" />
@@ -176,21 +138,14 @@
                         </ComboBox>
                         <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
                             <TextBlock
-                                FontSize="12"
-                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
                                 Margin="0,0,10,0"
+                                Style="{DynamicResource InstanceSettings.BackupLabel.Style}"
                                 Text="{localization:Loc InstallationSettings_BackupsLimitLabel}"
                                 VerticalAlignment="Center" />
                             <TextBox
-                                Background="Transparent"
-                                FontSize="12"
                                 MaxLength="1"
-                                Padding="4"
-                                Style="{StaticResource DefaultTextInputStyle}"
+                                Style="{DynamicResource InstanceSettings.BackupCountInput.Style}"
                                 Text="{Binding MaxBackupCount}"
-                                TextAlignment="Center"
-                                VerticalAlignment="Center"
-                                Width="25"
                                 behaviors:NumericTextBoxBehavior.IsEnabled="True" />
                         </StackPanel>
                     </StackPanel>

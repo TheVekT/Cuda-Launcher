@@ -25,7 +25,7 @@
         <ScrollViewer
             HorizontalScrollBarVisibility="Disabled"
             Margin="0,5,0,0"
-            Style="{StaticResource MinimalScrollViewer}"
+            Style="{DynamicResource SkinEditorView.ScrollViewer.Style}"
             VerticalScrollBarVisibility="Auto">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -36,29 +36,19 @@
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,5">
                             <TextBlock
-                                FontSize="12"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
                                 Text="{localization:Loc SkinEditorMenu_NameLabel}" />
                             <TextBox
-                                FontSize="12"
-                                Height="35"
-                                Margin="0,5,0,0"
-                                Style="{StaticResource DefaultTextInputStyle}"
+                                Style="{DynamicResource SkinEditorView.NameInput.Style}"
                                 Tag="{Binding SuggestedName}"
                                 Text="{Binding CharacterName, UpdateSourceTrigger=PropertyChanged}" />
                             <TextBlock
-                                Background="Transparent"
-                                FontSize="11"
-                                Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                                Margin="0,5,0,0"
+                                Style="{DynamicResource SkinEditorView.FieldHint.Style}"
                                 Text="{localization:Loc SkinEditorMenu_NamePlaceholder}" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Margin="0,5">
                             <TextBlock
-                                FontSize="12"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
                                 Text="{localization:Loc SkinEditorMenu_UploadSkinLabel}" />
                             <Image
                                 Height="40"
@@ -67,79 +57,48 @@
                                 RenderOptions.BitmapScalingMode="NearestNeighbor"
                                 Source="{Binding TempSkinFilePath}"
                                 Stretch="Uniform"
-                                Width="40">
-                                <Image.Style>
-                                    <Style TargetType="Image">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding TempSkinFilePath}" Value="{x:Null}">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Image.Style>
-                            </Image>
+                                Style="{DynamicResource SkinEditorView.PreviewImage.Style}"
+                                Width="40" />
                             <Button
                                 Command="{Binding ImportSkinFileCommand}"
                                 Content="{localization:Loc SkinEditorMenu_UploadButtonText}"
-                                FontSize="14"
-                                Height="35"
-                                Margin="0,5,0,0"
-                                Style="{StaticResource OverlayDefaultButtonStyle}"
-                                Tag="{DynamicResource Icon.Upload}" />
+                                Style="{DynamicResource SkinEditorView.UploadButton.Style}" />
                             <TextBlock
-                                Background="Transparent"
-                                FontSize="11"
-                                Foreground="{DynamicResource AlertForegroundBrush}"
-                                Margin="0,5,0,0"
+                                Style="{DynamicResource SkinEditorView.ValidationText.Style}"
                                 Text="{Binding SkinValidationResult}"
                                 Visibility="{Binding SkinValidationResult, Converter={StaticResource NotNullToVisibilityConverter}}" />
                             <TextBlock
-                                Background="Transparent"
-                                FontSize="11"
-                                Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                                Margin="0,5,0,0"
+                                Style="{DynamicResource SkinEditorView.FieldHint.Style}"
                                 Text="{localization:Loc SkinEditorMenu_UploadSkinPlaceholder}" />
                         </StackPanel>
                         <StackPanel Grid.Row="2" Margin="0,5">
                             <TextBlock
-                                FontSize="12"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
                                 Text="{localization:Loc SkinEditorMenu_SkinVersionLabel}" />
                             <RadioButton
                                 Content="{localization:Loc SkinEditorMenu_OptionClassicModel}"
                                 GroupName="ModelTypeGroup"
                                 IsChecked="{Binding SelectedModelType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Classic}"
-                                Margin="0,10,0,0"
-                                Style="{StaticResource PointOptionRadioStyle}" />
+                                Style="{DynamicResource SkinEditorView.ModelOptionRadio.Style}" />
                             <RadioButton
                                 Content="{localization:Loc SkinEditorMenu_OptionSlimModel}"
                                 GroupName="ModelTypeGroup"
                                 IsChecked="{Binding SelectedModelType, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Slim}"
-                                Margin="0,10,0,0"
-                                Style="{StaticResource PointOptionRadioStyle}" />
+                                Style="{DynamicResource SkinEditorView.ModelOptionRadio.Style}" />
                         </StackPanel>
                         <StackPanel Grid.Row="3" Margin="0,5">
                             <TextBlock
-                                FontSize="12"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                Style="{DynamicResource SkinEditorView.FieldLabel.Style}"
                                 Text="{localization:Loc SkinEditorMenu_SelectCapeLabel}" />
-                            <Border
-                                Background="{DynamicResource OverlayBackgroundSurfaceBrush}"
-                                CornerRadius="{DynamicResource DefaultCorner}"
-                                Margin="0,5,0,0"
-                                MaxHeight="155"
-                                Padding="5">
+                            <Border Style="{DynamicResource SkinEditorView.CapesContainer.Style}">
 
                                 <ListBox
-                                    Background="Transparent"
-                                    BorderThickness="0"
+                                    ItemContainerStyle="{DynamicResource SkinEditorView.CapesListBoxItem.Style}"
                                     ItemsSource="{Binding AvailableCapes}"
                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                     ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                                    SelectedItem="{Binding SelectedCape}">
+                                    SelectedItem="{Binding SelectedCape}"
+                                    Style="{DynamicResource SkinEditorView.CapesListBox.Style}">
                                     <ListBox.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <UniformGrid Columns="5" VerticalAlignment="Top" />
@@ -195,39 +154,6 @@
 
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
-
-                                    <ListBox.ItemContainerStyle>
-                                        <Style TargetType="ListBoxItem">
-                                            <Setter Property="Padding" Value="2" />
-                                            <Setter Property="Margin" Value="2" />
-                                            <Setter Property="HorizontalContentAlignment" Value="Center" />
-                                            <Setter Property="Cursor" Value="Hand" />
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="ListBoxItem">
-                                                        <Border
-                                                            Background="Transparent"
-                                                            BorderBrush="Transparent"
-                                                            BorderThickness="1"
-                                                            CornerRadius="{DynamicResource DefaultCorner}"
-                                                            Padding="{TemplateBinding Padding}"
-                                                            x:Name="Bd">
-                                                            <ContentPresenter />
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsSelected" Value="True">
-                                                                <Setter Property="BorderBrush" TargetName="Bd" Value="{DynamicResource BorderAccentBrush}" />
-                                                                <Setter Property="Background" TargetName="Bd" Value="{DynamicResource OverlayHoverButtonBackgroundBrush}" />
-                                                            </Trigger>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter Property="Background" TargetName="Bd" Value="{DynamicResource OverlayHoverButtonBackgroundBrush}" />
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </ListBox.ItemContainerStyle>
                                 </ListBox>
                             </Border>
                         </StackPanel>
@@ -242,25 +168,15 @@
                     <Button
                         Command="{Binding CloseSelfCommand}"
                         Content="{localization:Loc SkinEditorMenu_CancelButton}"
-                        FontSize="13"
                         Grid.Column="0"
-                        Height="30"
-                        Margin="0,0,4,0"
-                        Style="{StaticResource DefaultButtonStyle}"
-                        Tag="{DynamicResource Icon.Close}"
-                        helpers:ButtonHelper.IconSize="10"
+                        Style="{DynamicResource SkinEditorView.CancelButton.Style}"
                         x:Name="CancelButton" />
                     <Button
                         Command="{Binding SaveCommand}"
                         Content="{localization:Loc SkinEditorMenu_CreateButton}"
-                        FontSize="13"
                         Grid.Column="1"
-                        Height="30"
                         IsDefault="True"
-                        Margin="4,0,0,0"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Tag="{DynamicResource Icon.Accept}"
-                        helpers:ButtonHelper.IconSize="12"
+                        Style="{DynamicResource SkinEditorView.SaveButton.Style}"
                         x:Name="SaveButton" />
                 </Grid>
             </controls:OverlayCard.FooterContent>

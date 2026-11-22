@@ -16,29 +16,10 @@
         <helpers:StringFormatConverter x:Key="StringFormatConverter" />
     </UserControl.Resources>
     <Grid>
-        <Border
-            Background="{DynamicResource OverlayBackgroundSurfaceBrush}"
-            BorderThickness="2"
-            CornerRadius="{DynamicResource DefaultCorner}"
-            Padding="10">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="BorderBrush" Value="{DynamicResource OverlayBorderPrimaryBrush}" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsSelected, ElementName=CardRoot}" Value="True">
-                            <Setter Property="BorderBrush" Value="{DynamicResource BackgroundAccentBrush}" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
+        <Border Style="{DynamicResource IconPackPreviewCard.Container.Style}">
 
             <StackPanel Orientation="Vertical">
-                <Border
-                    Background="{DynamicResource OverlayBackgroundPrimaryBrush}"
-                    CornerRadius="4"
-                    Height="66"
-                    Margin="0,2,0,8"
-                    Padding="10,6">
+                <Border Style="{DynamicResource IconPackPreviewCard.PreviewGridBorder.Style}">
                     <ItemsControl ItemsSource="{Binding PreviewGeometries, ElementName=CardRoot}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -66,47 +47,9 @@
                     </ItemsControl>
                 </Border>
 
-                <TextBlock
-                    FontFamily="{DynamicResource GlobalFont}"
-                    FontSize="12"
-                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                    Margin="0,2"
-                    TextTrimming="CharacterEllipsis">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Text" Value="{Binding PackName, ElementName=CardRoot}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsAuto, ElementName=CardRoot}" Value="True">
-                                    <Setter Property="Text" Value="{localization:Loc IconPackPreviewCard_AutoName}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                <TextBlock Style="{DynamicResource IconPackPreviewCard.Title.Style}" />
 
-                <TextBlock
-                    FontFamily="{DynamicResource GlobalFont}"
-                    FontSize="10"
-                    Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                    TextTrimming="CharacterEllipsis">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Text">
-                                <Setter.Value>
-                                    <MultiBinding Converter="{StaticResource StringFormatConverter}">
-                                        <localization:Loc Key="IconPackPreviewCard_CreatedByLabel" />
-                                        <Binding ElementName="CardRoot" Path="PackAuthor" />
-                                    </MultiBinding>
-                                </Setter.Value>
-                            </Setter>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsAuto, ElementName=CardRoot}" Value="True">
-                                    <Setter Property="Text" Value="{localization:Loc IconPackPreviewCard_AutoAuthor}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                <TextBlock Style="{DynamicResource IconPackPreviewCard.Author.Style}" />
             </StackPanel>
         </Border>
     </Grid>

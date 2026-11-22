@@ -1,0 +1,354 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
+    xmlns:enums="clr-namespace:Launcher.UI.WPF.Helpers.Enums"
+    xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
+    xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  ====================================================================  -->
+    <!--  OverlayCard                                                           -->
+    <!--  ====================================================================  -->
+
+    <Style TargetType="Border" x:Key="OverlayCard.Container.Style">
+        <Setter Property="Background" Value="{DynamicResource OverlayBackgroundPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OverlayBorderPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="OverlayCard.Title.Style">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="Margin" Value="0,0,24,5" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="OverlayCard.Subtitle.Style">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="Margin" Value="0,0,24,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="OverlayCard.CloseButton.Style">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="Width" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,20,20,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent">
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Path" x:Key="OverlayCard.CloseIcon.Style">
+        <Setter Property="Data" Value="{DynamicResource Icon.Close}" />
+        <Setter Property="Stroke" Value="{DynamicResource ForegroundPlaceholderBrush}" />
+        <Setter Property="StrokeThickness" Value="1.33" />
+    </Style>
+
+    <!--  ====================================================================  -->
+    <!--  CustomTitleBar                                                        -->
+    <!--  ====================================================================  -->
+
+    <Style TargetType="Border" x:Key="CustomTitleBar.Container.Style">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+    </Style>
+
+    <Style TargetType="Grid" x:Key="CustomTitleBar.RootGrid.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundTransparentBrush}" />
+    </Style>
+
+    <Style TargetType="Image" x:Key="CustomTitleBar.Logo.Style">
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Margin" Value="20,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Width" Value="18" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="CustomTitleBar.Title.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="Margin" Value="12,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource TitleBarButtonStyle}"
+        TargetType="Button"
+        x:Key="CustomTitleBar.Button.Style" />
+
+    <Style
+        BasedOn="{StaticResource TitleBarCloseButtonStyle}"
+        TargetType="Button"
+        x:Key="CustomTitleBar.CloseButton.Style" />
+
+    <!--  ====================================================================  -->
+    <!--  NotificationCard                                                      -->
+    <!--  ====================================================================  -->
+
+    <Style TargetType="Border" x:Key="Notification.ShadowLayer.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect
+                    BlurRadius="15"
+                    Color="Black"
+                    Opacity="0.4"
+                    RenderingBias="Quality"
+                    ShadowDepth="4" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Border" x:Key="Notification.Container.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSecondaryBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="Padding" Value="15" />
+    </Style>
+
+    <Style TargetType="Grid" x:Key="Notification.ContentGrid.Style">
+        <Setter Property="Tag" Value="{x:Null}" />
+    </Style>
+
+    <Style TargetType="Path" x:Key="Notification.VectorIcon.Style">
+        <Setter Property="Data" Value="{DynamicResource Icon.Info}" />
+        <Setter Property="Fill" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding NotificationType, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Static enums:NotificationType.Error}">
+                <Setter Property="Data" Value="{DynamicResource Icon.XCircle}" />
+                <Setter Property="Fill" Value="{x:Null}" />
+                <Setter Property="Stroke" Value="{DynamicResource DangerForegroundBrush}" />
+                <Setter Property="StrokeThickness" Value="1.33" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding NotificationType, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Static enums:NotificationType.Success}">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding NotificationType, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Static enums:NotificationType.Warning}">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="Border" x:Key="Notification.Badge.Style">
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding NotificationType, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Static enums:NotificationType.Success}">
+                <Setter Property="Visibility" Value="Visible" />
+                <Setter Property="Background" Value="{DynamicResource ForegroundPrimaryBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding NotificationType, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Static enums:NotificationType.Warning}">
+                <Setter Property="Visibility" Value="Visible" />
+                <Setter Property="Background" Value="{DynamicResource AlertForegroundBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="Path" x:Key="Notification.BadgeIcon.Style">
+        <Setter Property="Data" Value="{DynamicResource Icon.Accept}" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Stroke" Value="{DynamicResource BackgroundCardBrush}" />
+        <Setter Property="StrokeThickness" Value="1.75" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Width" Value="12" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding NotificationType, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Static enums:NotificationType.Warning}">
+                <Setter Property="Data" Value="{DynamicResource Icon.Alert}" />
+                <Setter Property="Height" Value="13" />
+                <Setter Property="Width" Value="13" />
+                <Setter Property="StrokeThickness" Value="1.33" />
+                <Setter Property="StrokeStartLineCap" Value="Round" />
+                <Setter Property="StrokeEndLineCap" Value="Round" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="Notification.Title.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="Notification.Message.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource GlobalFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="Notification.CloseButton.Style">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent">
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Path" x:Key="Notification.CloseIcon.Style">
+        <Setter Property="Data" Value="{DynamicResource Icon.Close}" />
+        <Setter Property="Stroke" Value="{DynamicResource ForegroundPlaceholderBrush}" />
+        <Setter Property="StrokeThickness" Value="2" />
+    </Style>
+
+    <!--  ====================================================================  -->
+    <!--  Common Dialogs (ConfirmView & ProgressView)                           -->
+    <!--  ====================================================================  -->
+
+    <Style TargetType="Border" x:Key="Common.ConfirmDialog.TitleContainer.Style">
+        <Setter Property="Padding" Value="30,0" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="Common.ConfirmDialog.Title.Style">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="Common.ConfirmDialog.Message.Style">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,10" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="Common.ConfirmDialog.Divider.Style">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderAccentBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,0.1" />
+        <Setter Property="Height" Value="1" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource DefaultButtonStyle}"
+        TargetType="Button"
+        x:Key="Common.ConfirmDialog.CancelButton.Style">
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Tag" Value="{DynamicResource Icon.Close}" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="10" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource AccentButtonStyle}"
+        TargetType="Button"
+        x:Key="Common.ConfirmDialog.DeleteButton.Style">
+        <Setter Property="Background" Value="{DynamicResource DangerForegroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="Tag" Value="{DynamicResource Icon.Trash}" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource AccentButtonStyle}"
+        TargetType="Button"
+        x:Key="Common.ConfirmDialog.ConfirmButton.Style">
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="Tag" Value="{DynamicResource Icon.Accept}" />
+        <Setter Property="helpers:ButtonHelper.IconSize" Value="13" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="Common.ConfirmDialog.AlertBadge.Style">
+        <Setter Property="Background" Value="{DynamicResource AlertBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource SecondaryCorner}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="12,12,0,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style TargetType="Path" x:Key="Common.ConfirmDialog.AlertIcon.Style">
+        <Setter Property="Data" Value="{DynamicResource Icon.Alert}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Stroke" Value="{DynamicResource AlertForegroundBrush}" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeThickness" Value="1.33" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="Common.ProgressDialog.TitleContainer.Style">
+        <Setter Property="Padding" Value="30,0" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="Common.ProgressDialog.Title.Style">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="Common.ProgressDialog.Message.Style">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,10,0,20" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="Common.ProgressDialog.ProgressMask.Style">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <Style TargetType="ProgressBar" x:Key="Common.ProgressDialog.ProgressBar.Style">
+        <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="Common.ProgressDialog.ProgressText.Style">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPlaceholderBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource DefaultButtonStyle}"
+        TargetType="Button"
+        x:Key="Common.ProgressDialog.CancelButton.Style">
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Margin" Value="0,15,0,0" />
+    </Style>
+
+</ResourceDictionary>

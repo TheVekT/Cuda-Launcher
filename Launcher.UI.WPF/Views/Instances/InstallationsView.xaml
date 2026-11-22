@@ -36,21 +36,15 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock
-                    FontSize="20"
-                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
                     Grid.Column="0"
-                    Text="{localization:Loc Installations_Header_Title}"
-                    VerticalAlignment="Center" />
+                    Style="{DynamicResource InstallationsView.Title.Style}"
+                    Text="{localization:Loc Installations_Header_Title}" />
                 <StackPanel Grid.Column="1" />
                 <Button
                     Command="{Binding OpenAddVersionCommand}"
                     Content="{localization:Loc Installations_Header_NewInstallationButton}"
-                    FontSize="13"
                     Grid.Column="2"
-                    Height="30"
-                    Style="{StaticResource AccentButtonStyle}"
-                    Tag="{DynamicResource Icon.Add}"
-                    helpers:ButtonHelper.IconSize="13" />
+                    Style="{DynamicResource InstallationsView.AddButton.Style}" />
             </Grid>
             <Grid Grid.Row="1">
                 <Grid Height="30">
@@ -68,7 +62,7 @@
                     <ComboBox
                         Grid.Column="1"
                         SelectedIndex="{Binding InstancesStore.SelectedSortIndex}"
-                        Style="{StaticResource DefaultComboBox}"
+                        Style="{DynamicResource InstallationsView.SortComboBox.Style}"
                         Width="180">
 
                         <ComboBoxItem Content="{localization:Loc Installations_Sort_LastPlayed}" />

@@ -12,6 +12,8 @@
                     <localization:LocalizationProxy x:Key="LocalizationProxy" />
                     <helpers:EdgeAdornerConverter x:Key="EdgeConverter" />
                     <helpers:ImagePathConverter x:Key="ImagePathConverter" />
+                    <helpers:TypeMatchConverter x:Key="TypeMatchConverter" />
+                    <helpers:StringFormatConverter x:Key="StringFormatConverter" />
                 </ResourceDictionary>
 
                 <ResourceDictionary Source="Resources/Styles/Theme.Default.xaml" />

@@ -5,8 +5,8 @@
     xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border Background="{DynamicResource AppBackgroundBrush}">
-        <Grid Background="{DynamicResource BackgroundTransparentBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+    <Border Style="{DynamicResource CustomTitleBar.Container.Style}">
+        <Grid MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Style="{DynamicResource CustomTitleBar.RootGrid.Style}">
 
 
             <Grid.ColumnDefinitions>
@@ -15,18 +15,11 @@
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
                 <Image
-                    Height="18"
-                    Margin="20,0,0,0"
                     Source="{Binding Source='logo.png', Converter={StaticResource ImagePathConverter}}"
-                    VerticalAlignment="Center"
-                    Width="18" />
+                    Style="{DynamicResource CustomTitleBar.Logo.Style}" />
                 <TextBlock
-                    FontFamily="{DynamicResource GlobalFont}"
-                    FontSize="13"
-                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                    Margin="12,0,0,0"
-                    Text="{localization:Loc MainWindow_Title}"
-                    VerticalAlignment="Center" />
+                    Style="{DynamicResource CustomTitleBar.Title.Style}"
+                    Text="{localization:Loc MainWindow_Title}" />
             </StackPanel>
             <StackPanel
                 Grid.Column="1"
@@ -37,19 +30,19 @@
                 <Button
                     Click="MinimizeButton_Click"
                     Content="&#xE921;"
-                    Style="{StaticResource TitleBarButtonStyle}"
+                    Style="{DynamicResource CustomTitleBar.Button.Style}"
                     x:Name="MinimizeButton" />
 
                 <Button
                     Click="MaximizeButton_Click"
                     Content="&#xE922;"
-                    Style="{StaticResource TitleBarButtonStyle}"
+                    Style="{DynamicResource CustomTitleBar.Button.Style}"
                     x:Name="MaximizeButton" />
 
                 <Button
                     Click="CloseButton_Click"
                     Content="&#xE8BB;"
-                    Style="{StaticResource TitleBarCloseButtonStyle}"
+                    Style="{DynamicResource CustomTitleBar.CloseButton.Style}"
                     x:Name="CloseButton" />
 
             </StackPanel>

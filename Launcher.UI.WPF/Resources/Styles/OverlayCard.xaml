@@ -24,19 +24,12 @@
 
                                     <StackPanel Grid.Row="0" x:Name="PART_HeaderPanel">
                                         <TextBlock
-                                            FontSize="16"
-                                            FontWeight="Bold"
-                                            Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                                            Margin="0,0,24,5"
+                                            Style="{DynamicResource OverlayCard.Title.Style}"
                                             Text="{TemplateBinding Title}"
-                                            TextWrapping="Wrap"
                                             x:Name="PART_Title" />
                                         <TextBlock
-                                            FontSize="13"
-                                            Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                                            Margin="0,0,24,0"
+                                            Style="{DynamicResource OverlayCard.Subtitle.Style}"
                                             Text="{TemplateBinding Subtitle}"
-                                            TextWrapping="Wrap"
                                             x:Name="PART_Subtitle" />
                                         <ContentPresenter
                                             Content="{TemplateBinding HeaderContent}"
@@ -67,10 +60,7 @@
                             Style="{DynamicResource OverlayCard.CloseButton.Style}"
                             x:Name="PART_CloseButton">
                             <Viewbox Stretch="Uniform">
-                                <Path
-                                    Data="{DynamicResource Icon.Close}"
-                                    Stroke="{DynamicResource ForegroundPlaceholderBrush}"
-                                    StrokeThickness="1.33" />
+                                <Path Style="{DynamicResource OverlayCard.CloseIcon.Style}" />
                             </Viewbox>
                         </Button>
                     </Grid>

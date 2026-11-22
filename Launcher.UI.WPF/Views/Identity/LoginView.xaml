@@ -26,25 +26,16 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <TextBlock
-                        FontSize="16"
-                        FontWeight="Bold"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
                         Grid.Row="0"
-                        Margin="0,0,0,5"
+                        Style="{DynamicResource LoginView.Title.Style}"
                         Text="{localization:Loc LoginMenu_Manager_Title}" />
                     <TextBlock
-                        FontSize="13"
-                        Foreground="{DynamicResource ForegroundSecondaryBrush}"
                         Grid.Row="1"
+                        Style="{DynamicResource LoginView.Subtitle.Style}"
                         Text="{localization:Loc LoginMenu_Manager_Subtitle}" />
                     <Border
-                        Background="{DynamicResource OverlayButtonBackgroundBrush}"
-                        BorderBrush="{DynamicResource BackgroundAccentBrush}"
-                        BorderThickness="{DynamicResource DefaultBorderThickness}"
-                        CornerRadius="{DynamicResource DefaultCorner}"
                         Grid.Row="2"
-                        Height="60"
-                        Margin="0,10"
+                        Style="{DynamicResource LoginView.SelectedAccountCard.Style}"
                         x:Name="SelectedAccount">
                         <Grid Margin="10">
                             <Grid.ColumnDefinitions>
@@ -52,22 +43,8 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border
-                                Background="{DynamicResource OverlayButtonBackgroundBrush}"
-                                CornerRadius="20"
-                                Grid.Column="0"
-                                Height="35"
-                                VerticalAlignment="Center"
-                                Width="35">
-                                <Path
-                                    Data="{DynamicResource Icon.Account}"
-                                    Height="16"
-                                    Margin="10,0"
-                                    Stretch="Uniform"
-                                    Stroke="{DynamicResource ForegroundPrimaryBrush}"
-                                    StrokeThickness="1"
-                                    VerticalAlignment="Center"
-                                    Width="16" />
+                            <Border Grid.Column="0" Style="{DynamicResource LoginView.SelectedAvatarBorder.Style}">
+                                <Path Style="{DynamicResource LoginView.SelectedAvatarIcon.Style}" />
                             </Border>
                             <StackPanel
                                 Grid.Column="1"
@@ -75,41 +52,15 @@
                                 Orientation="Vertical"
                                 VerticalAlignment="Center">
                                 <TextBlock
-                                    FontSize="14"
-                                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                    Style="{DynamicResource LoginView.SelectedAccountName.Style}"
                                     Text="{Binding IdentityStore.CurrentAccount.Username}"
                                     x:Name="AccountName" />
                                 <TextBlock
-                                    FontSize="13"
-                                    Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                                    x:Name="AccountType">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="{localization:Loc AccountCard_MicrosoftType}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IdentityStore.CurrentAccount.IsOffline}" Value="True">
-                                                    <Setter Property="Text" Value="{localization:Loc AccountCard_OfflineType}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                    Style="{DynamicResource LoginView.SelectedAccountType.Style}"
+                                    x:Name="AccountType" />
                             </StackPanel>
-                            <Border
-                                Background="{DynamicResource BackgroundAccentBrush}"
-                                CornerRadius="16"
-                                Grid.Column="2"
-                                Height="22"
-                                Width="22">
-                                <Path
-                                    Data="{DynamicResource Icon.Accept}"
-                                    Height="13"
-                                    HorizontalAlignment="Center"
-                                    Stretch="Uniform"
-                                    Stroke="{DynamicResource OverlayBackgroundSurfaceBrush}"
-                                    StrokeThickness="2"
-                                    VerticalAlignment="Center"
-                                    Width="13" />
+                            <Border Grid.Column="2" Style="{DynamicResource LoginView.SelectedBadge.Style}">
+                                <Path Style="{DynamicResource LoginView.SelectedBadgeIcon.Style}" />
                             </Border>
 
                         </Grid>
@@ -121,10 +72,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
-                                FontSize="13"
-                                Foreground="{DynamicResource ForegroundPrimaryBrush}"
                                 Grid.Column="0"
-                                VerticalAlignment="Center">
+                                Style="{DynamicResource LoginView.AccountListTitle.Style}">
                                 <TextBlock.Text>
                                     <MultiBinding Converter="{StaticResource StringFormatConverter}">
                                         <localization:Loc Key="LoginMenu_Manager_AccountListTitle" />
@@ -137,10 +86,7 @@
                                 Command="{Binding AddNewAccountCommand}"
                                 Content="{localization:Loc LoginMenu_Manager_AddAccountButton}"
                                 Grid.Column="1"
-                                Height="30"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Tag="{DynamicResource Icon.Add}"
-                                helpers:ButtonHelper.IconSize="12" />
+                                Style="{DynamicResource LoginView.AddAccountButton.Style}" />
                         </Grid>
                         <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Hidden">
 
@@ -179,36 +125,28 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <TextBlock
-                        FontSize="16"
-                        FontWeight="Bold"
-                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
                         Grid.Row="0"
-                        Margin="0,0,0,5"
+                        Style="{DynamicResource LoginView.Title.Style}"
                         Text="{localization:Loc LoginMenu_Add_Title}" />
                     <TextBlock
-                        FontSize="13"
-                        Foreground="{DynamicResource ForegroundSecondaryBrush}"
                         Grid.Row="1"
+                        Style="{DynamicResource LoginView.Subtitle.Style}"
                         Text="{localization:Loc LoginMenu_Add_Subtitle}" />
                     <StackPanel Grid.Row="2" Margin="0,10">
                         <TextBlock
-                            FontSize="14"
-                            Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                            Margin="0,5,0,0"
+                            Style="{DynamicResource LoginView.AccountTypeLabel.Style}"
                             Text="{localization:Loc LoginMenu_Add_AccountTypeLabel}" />
                         <RadioButton
                             Content="{localization:Loc LoginMenu_Add_MicrosoftTypeLabel}"
                             GroupName="AccountTypeGroup"
                             IsChecked="True"
-                            Margin="0,8,0,0"
-                            Style="{StaticResource PointOptionRadioStyle}"
+                            Style="{DynamicResource LoginView.AccountTypeRadio.Style}"
                             x:Name="MicrosoftTypeRadio" />
                         <RadioButton
                             Content="{localization:Loc LoginMenu_Add_OfflineTypeLabel}"
                             GroupName="AccountTypeGroup"
                             IsChecked="False"
-                            Margin="0,8,0,0"
-                            Style="{StaticResource PointOptionRadioStyle}"
+                            Style="{DynamicResource LoginView.AccountTypeRadio.Style}"
                             x:Name="OfflineTypeRadio" />
                     </StackPanel>
                     <StackPanel
@@ -216,21 +154,13 @@
                         Orientation="Vertical"
                         Visibility="{Binding ElementName=MicrosoftTypeRadio, Path=IsChecked, Converter={StaticResource BoolToVis}}">
                         <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource ForegroundSecondaryBrush}"
-                            Margin="0,5"
+                            Style="{DynamicResource LoginView.MicrosoftDesc.Style}"
                             Text="{localization:Loc LoginMenu_Add_MicrosoftDescription}" />
                         <Button
                             Command="{Binding MicrosoftLoginCommand}"
                             Content="{localization:Loc LoginMenu_Add_MicrosoftButton}"
-                            FontSize="14"
-                            Height="40"
                             IsDefault="True"
-                            Margin="0,10,0,0"
-                            Style="{StaticResource AccentButtonStyle}"
-                            Tag="{DynamicResource Icon.Account}"
-                            helpers:ButtonHelper.BalanceText="True"
-                            helpers:ButtonHelper.IconSize="16"
+                            Style="{DynamicResource LoginView.MicrosoftLoginButton.Style}"
                             helpers:ButtonHelper.IsLoading="{Binding IsLoggingIn}" />
                     </StackPanel>
                     <StackPanel
@@ -238,22 +168,15 @@
                         Orientation="Vertical"
                         Visibility="{Binding ElementName=OfflineTypeRadio, Path=IsChecked, Converter={StaticResource BoolToVis}}">
                         <TextBox
-                            Margin="0,8"
-                            Style="{StaticResource DefaultTextInputStyle}"
+                            Style="{DynamicResource LoginView.OfflineInput.Style}"
                             Tag="Enter Username"
                             x:Name="OfflineUsernameBox" />
                         <Button
                             Command="{Binding OfflineLoginCommand}"
                             CommandParameter="{Binding ElementName=OfflineUsernameBox, Path=Text}"
                             Content="{localization:Loc LoginMenu_Add_OfflineButton}"
-                            FontSize="14"
-                            Height="40"
                             IsDefault="True"
-                            Margin="0,5,0,0"
-                            Style="{StaticResource AccentButtonStyle}"
-                            Tag="{DynamicResource Icon.Account}"
-                            helpers:ButtonHelper.BalanceText="True"
-                            helpers:ButtonHelper.IconSize="16" />
+                            Style="{DynamicResource LoginView.OfflineLoginButton.Style}" />
                     </StackPanel>
                 </Grid>
             </StackPanel>
