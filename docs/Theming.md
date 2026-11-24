@@ -26,6 +26,7 @@ Create custom **Themes** (`.zip`) and **Icon Packs** (`.zip` or `.xaml`) for `La
 | **Icon Pack (Standalone or Bundled)** | [04 Icon Packs](theming/04-icon-packs.md) | `02`, `03`, `05`, `06` |
 | **Gradients, Frosted Glass & Targeted Styles (Tier 2)** | `01`, `02`, `03`, [05 Advanced Styling](theming/05-advanced-styling.md) + `Safe` styles in [06 Catalog](theming/06-semantic-styles-catalog.md) | `ControlTemplate` contracts |
 | **Custom `ControlTemplate`s & Animations (Tier 3–4)** | [02 Design Guidelines](theming/02-design-guidelines.md), [05 Advanced Styling](theming/05-advanced-styling.md), [06 Catalog](theming/06-semantic-styles-catalog.md) | — |
+| **Adding New Launcher UI (Contributors)** | [UI Development Guide](UI-Development-Guide.md) | — |
 
 ---
 
