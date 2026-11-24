@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using FluentResults;
@@ -14,9 +13,10 @@ using Launcher.Engine.Config.Abstractions;
 
 namespace Launcher.Desktop.Customization;
 
-public sealed partial class ThemeProvider : IThemeProvider
+public sealed class ThemeProvider : IThemeProvider
 {
     private const string LogPrefix = nameof(ThemeProvider);
+    private static readonly string[] ThemePatchTargetFiles = ["Theme.xaml", "Icons.xaml"];
 
     private readonly ILauncherPathsService _pathsService;
     private readonly IXamlSecurityValidator _xamlValidator;
@@ -25,12 +25,6 @@ public sealed partial class ThemeProvider : IThemeProvider
     private readonly string[] _defaultThemeFiles = [IconPackConstants.DefaultDarkThemeFile, "default-light.zip"];
     private readonly ConcurrentDictionary<string, XamlValidationResult> _validationCache = new(StringComparer.Ordinal);
     private volatile IReadOnlyList<ThemePackage> _cachedThemes = [];
-
-    [GeneratedRegex(@"(^|[\s,'""])(?:\.[\\/]|[\\/])?Fonts[\\/]", RegexOptions.IgnoreCase)]
-    private static partial Regex FontsRelativeRegex();
-
-    [GeneratedRegex(@"(^|[\s,'""])(?:\.[\\/]|[\\/])?Images[\\/]", RegexOptions.IgnoreCase)]
-    private static partial Regex ImagesRelativeRegex();
 
     public ThemeProvider(ILauncherPathsService pathsService, IXamlSecurityValidator xamlValidator)
     {
@@ -202,19 +196,13 @@ public sealed partial class ThemeProvider : IThemeProvider
                     XamlValidationResult.Fail("Theme.xaml was not found at the root of the archive."),
                     ThemePreviewData.Empty);
             }
-
-            try
-            {
-                string rawXaml = await File.ReadAllTextAsync(themeXamlPath, Encoding.UTF8, ct).ConfigureAwait(false);
-                string baseUri = new Uri(themeCacheDir + Path.DirectorySeparatorChar).AbsoluteUri;
-                string rewritten = RewriteRelativeAssetPaths(rawXaml, baseUri);
-                await File.WriteAllTextAsync(themeXamlPath, rewritten, Encoding.UTF8, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                Debug.WriteLine($"[{LogPrefix}] Failed to rewrite relative asset paths in Theme.xaml: {ex.Message}");
-            }
         }
+
+        await XamlAssetPathRewriter.EnsurePackagePatchedAsync(
+            themeCacheDir,
+            ThemePatchTargetFiles,
+            LogPrefix,
+            ct).ConfigureAwait(false);
 
         PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, themeId, themeHash, LogPrefix);
 
@@ -248,49 +236,6 @@ public sealed partial class ThemeProvider : IThemeProvider
         {
             return (XamlValidationResult.Fail(ex.Message), ThemePreviewData.Empty);
         }
-    }
-
-    private static string RewriteRelativeAssetPaths(string xamlContent, string baseUri)
-    {
-        var settings = new XmlReaderSettings
-        {
-            DtdProcessing = DtdProcessing.Prohibit,
-            XmlResolver = null
-        };
-
-        using var sr = new StringReader(xamlContent);
-        using var xr = XmlReader.Create(sr, settings);
-        var doc = XDocument.Load(xr, LoadOptions.PreserveWhitespace);
-
-        foreach (var element in doc.Descendants())
-        {
-            foreach (var attr in element.Attributes())
-            {
-                if (attr.IsNamespaceDeclaration) continue;
-                string updated = RewriteRelativeValue(attr.Value, baseUri);
-                if (!string.Equals(updated, attr.Value, StringComparison.Ordinal))
-                    attr.Value = updated;
-            }
-
-            foreach (var textNode in element.Nodes().OfType<XText>())
-            {
-                string updated = RewriteRelativeValue(textNode.Value, baseUri);
-                if (!string.Equals(updated, textNode.Value, StringComparison.Ordinal))
-                    textNode.Value = updated;
-            }
-        }
-
-        return doc.ToString(SaveOptions.DisableFormatting);
-    }
-
-    private static string RewriteRelativeValue(string value, string baseUri)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Contains("://", StringComparison.Ordinal))
-            return value;
-
-        string result = FontsRelativeRegex().Replace(value, $"$1{baseUri}Fonts/");
-        result = ImagesRelativeRegex().Replace(result, $"$1{baseUri}Images/");
-        return result;
     }
 
     private static string? FindBannerPath(string themeCacheDir)

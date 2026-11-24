@@ -66,9 +66,10 @@ This means you can directly override `*Brush` keys (e.g., `<LinearGradientBrush 
 > [!CAUTION]
 > Any other CLR namespace (including `Launcher.UI.WPF.Services`, `ViewModels`, `Stores`) or any other `assembly=` value (`mscorlib`, `System`, `System.Diagnostics.Process`, etc.) is immediately rejected by `XamlSecurityValidator`. Use `helpers:DoubleValue` instead of `sys:Double`.
 
-### 2.2. Blacklisted Tags & Path Security
-- **Blacklisted elements:** `ObjectDataProvider`, `XmlDataProvider`, `Code` (`x:Code`), `EventSetter`, `FactoryMethod`, `Arguments`, `Frame`, `WebBrowser`, `WebView2`, `MediaElement`.
-- **Allowed presentation features:** `DropShadowEffect`, `BlurEffect`, `OpacityMask`, `LinearGradientBrush`, `RadialGradientBrush`, `DrawingBrush`, `ImageBrush`, `Storyboard`, all standard WPF animations & easings, `{Binding}`, `{TemplateBinding}`.
+### 2.2. Blacklisted Tags, Network Restrictions & Path Security
+- **Blacklisted elements:** `ObjectDataProvider`, `XmlDataProvider`, `Code` (`x:Code`), `EventSetter`, `FactoryMethod`, `Arguments`, `Frame`, `WebBrowser`, `WebView2`, `MediaElement`, `SoundPlayerAction`.
+- **Allowed presentation features:** `DropShadowEffect`, `BlurEffect`, `OpacityMask`, `LinearGradientBrush`, `RadialGradientBrush`, `DrawingBrush`, `ImageBrush`, `BitmapImage`, `CroppedBitmap`, `Storyboard`, all standard WPF animations & easings, `{Binding}`, `{TemplateBinding}`.
+- **No External Network URIs:** `http://`, `https://`, and `ftp://` are rejected in all attribute values (outside `xmlns` declarations) and text/`CDATA` nodes across both `Theme.xaml` and `Icons.xaml`. Only local relative paths inside supported asset folders (`Fonts/`, `Images/`, `Icons/`, `Textures/`, `Assets/` + any nested subdirectories) or local `file:///` URIs are permitted.
 - **Path traversal (`..`, `../`, `..\`, `%2e%2e`)** is rejected in all attributes, text nodes, and `CDATA`.
 
 ---

@@ -42,7 +42,8 @@ public sealed class XamlSecurityValidator(XamlSecurityOptions? options = null) :
         "Frame",
         "WebBrowser",
         "WebView2",
-        "MediaElement"
+        "MediaElement",
+        "SoundPlayerAction"
     };
 
     private static readonly HashSet<string> AllowedIconPackElements = new(StringComparer.Ordinal)
@@ -67,7 +68,11 @@ public sealed class XamlSecurityValidator(XamlSecurityOptions? options = null) :
         "DrawingImage",
         "GeometryDrawing",
         "ImageDrawing",
+        "BitmapImage",
+        "CroppedBitmap",
         "GlyphRunDrawing",
+        "GlyphRun",
+        "GlyphTypeface",
         "DrawingCollection",
         "GeometryCollection",
         "SolidColorBrush",
@@ -94,7 +99,19 @@ public sealed class XamlSecurityValidator(XamlSecurityOptions? options = null) :
         "Opacity",
         "Geometry1",
         "Geometry2",
-        "Drawing"
+        "Drawing",
+        "ImageSource",
+        "UriSource",
+        "Source",
+        "SourceRect",
+        "Rect",
+        "CacheOption",
+        "DecodePixelWidth",
+        "DecodePixelHeight",
+        "ForegroundBrush",
+        "GlyphRun",
+        "GlyphTypeface",
+        "FontUri"
     };
 
     public static XmlReaderSettings CreateSecureXmlReaderSettings() => new()
@@ -151,9 +168,13 @@ public sealed class XamlSecurityValidator(XamlSecurityOptions? options = null) :
                                 if (!attrNsCheck.IsValid)
                                     return attrNsCheck;
                             }
-                            else if (ContainsPathTraversal(reader.Value))
+                            else
                             {
-                                return XamlValidationResult.Fail($"Forbidden path traversal ('..') in attribute '{reader.Name}'.");
+                                if (ContainsPathTraversal(reader.Value))
+                                    return XamlValidationResult.Fail($"Forbidden path traversal ('..') in attribute '{reader.Name}'.");
+
+                                if (ContainsDisallowedNetworkScheme(reader.Value))
+                                    return XamlValidationResult.Fail($"Forbidden external network URI in attribute '{reader.Name}'. Only local relative paths or file:/// URIs are allowed.");
                             }
                         }
 
@@ -164,6 +185,9 @@ public sealed class XamlSecurityValidator(XamlSecurityOptions? options = null) :
                 {
                     if (ContainsPathTraversal(reader.Value))
                         return XamlValidationResult.Fail("Forbidden path traversal ('..') in resource path.");
+
+                    if (ContainsDisallowedNetworkScheme(reader.Value))
+                        return XamlValidationResult.Fail("Forbidden external network URI in XAML value. Only local relative paths or file:/// URIs are allowed.");
                 }
             }
 
@@ -257,4 +281,28 @@ public sealed class XamlSecurityValidator(XamlSecurityOptions? options = null) :
                decoded.Contains("\\..", StringComparison.Ordinal) ||
                decoded.Equals("..", StringComparison.Ordinal);
     }
+
+    private static bool ContainsDisallowedNetworkScheme(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        if (HasDisallowedNetworkScheme(value))
+            return true;
+
+        try
+        {
+            string decoded = Uri.UnescapeDataString(value);
+            return !string.Equals(decoded, value, StringComparison.Ordinal) && HasDisallowedNetworkScheme(decoded);
+        }
+        catch (UriFormatException)
+        {
+            return false;
+        }
+    }
+
+    private static bool HasDisallowedNetworkScheme(string value) =>
+        value.Contains("http://", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("https://", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("ftp://", StringComparison.OrdinalIgnoreCase);
 }

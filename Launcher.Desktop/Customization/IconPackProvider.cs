@@ -16,6 +16,7 @@ namespace Launcher.Desktop.Customization;
 public sealed class IconPackProvider : IIconPackProvider
 {
     private const string LogPrefix = nameof(IconPackProvider);
+    private static readonly string[] IconPackPatchTargetFiles = ["Icons.xaml"];
 
     private readonly IXamlSecurityValidator _xamlValidator;
     private readonly string _iconPacksRoot;
@@ -198,6 +199,12 @@ public sealed class IconPackProvider : IIconPackProvider
                     []);
             }
 
+            await XamlAssetPathRewriter.EnsurePackagePatchedAsync(
+                cacheDir,
+                IconPackPatchTargetFiles,
+                LogPrefix,
+                ct).ConfigureAwait(false);
+
             metadata = await PackageArchiveStore.ReadManifestAsync(cacheDir, packId, LogPrefix, ct).ConfigureAwait(false);
         }
         else if (ext.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
@@ -293,6 +300,7 @@ public sealed class IconPackProvider : IIconPackProvider
                     item = new IconPreviewItem(key, IconPreviewKind.GeometryPath, data);
             }
             else if (el.Name.LocalName is "DrawingGroup" or "DrawingImage" or "GeometryDrawing"
+                     or "ImageDrawing" or "BitmapImage" or "CroppedBitmap" or "GlyphRunDrawing"
                      or "PathGeometry" or "GeometryGroup" or "EllipseGeometry" or "RectangleGeometry" or "LineGeometry" or "CombinedGeometry")
             {
                 var clone = new XElement(el);

@@ -15,7 +15,10 @@ my-slate-theme.zip
 ├── Icons.xaml             # Optional theme-bundled icon overrides at the archive root
 ├── banner.png             # Optional background banner (.png, .jpg, or .jpeg in root or Banner/)
 ├── Fonts/                 # Optional bundled font files (.ttf, .otf)
-└── Images/                # Optional custom image assets
+├── Images/                # Optional custom image assets
+├── Icons/                 # Optional custom icon assets (supports nested folders)
+├── Textures/              # Optional custom textures / UI tiles
+└── Assets/                # Optional general asset root (e.g. Assets/UI/Icons/...)
 ```
 
 > [!WARNING]
@@ -24,7 +27,8 @@ my-slate-theme.zip
 ### Packaging & Naming Rules
 - **Encoding:** Save `.xaml` and `.json` files as **UTF-8 without BOM** with forward slashes (`/`) in ZIP paths.
 - **Theme ID:** `themeId` is derived strictly from the `.zip` filename without extension (`manifest.json` does **not** use an `id` field).
-- **Relative Assets:** References to `Fonts/...` and `Images/...` in XML attributes or element text inside `Theme.xaml` are rewritten automatically to absolute `file://` URIs pointing into the extracted cache directory.
+- **Relative Assets (Automatic Patching):** References to `Fonts/...`, `Images/...`, `Icons/...`, `Textures/...`, and `Assets/...` (including any nested subdirectories such as `Assets/UI/Icons/play.png`) in XML attributes or element text inside **both** `Theme.xaml` and bundled `Icons.xaml` are rewritten automatically to URL-escaped `file:///` URIs pointing into the extracted cache directory.
+- **Offline Security Policy:** External network URIs (`http://`, `https://`, `ftp://`) are strictly forbidden in `Theme.xaml` and `Icons.xaml`. Bundle all images and fonts inside the `.zip` archive.
 
 ---
 

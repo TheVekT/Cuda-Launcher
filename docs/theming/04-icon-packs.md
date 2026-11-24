@@ -1,6 +1,6 @@
 # 04 — Icon Packs & `IconPresenter` Specification
 
-Icon packs override any subset of the launcher's 28 vector `Icon.*` resources independently of the active color theme.
+Icon packs override any subset of the launcher's 28 `Icon.*` resources (vector, multi-color drawing, raster PNG/ICO, sprite atlas, or icon-font glyph) independently of the active color theme.
 
 ---
 
@@ -8,8 +8,20 @@ Icon packs override any subset of the launcher's 28 vector `Icon.*` resources in
 
 Icon packs are imported into `%AssetsDirectory%/IconPacks/` and extracted (for `.zip`) to `%CacheDirectory%/IconPacks/<packId>/<sha256>/`.
 
-- **`.zip` Icon Pack:** Must contain `Icons.xaml` at archive root (+ optional `manifest.json`). Must **not** contain `Theme.xaml`.
-- **Standalone `.xaml` Icon Pack:** Must be a `<ResourceDictionary>` passing `XamlSecurityValidator.ValidateIconPack` with at least one `Icon.*` key.
+```text
+my-pixel-icons.zip
+├── manifest.json          # Optional metadata (name, author, description, version)
+├── Icons.xaml             # Required at the archive root
+├── Images/                # Optional raster PNG/ICO/BMP assets (nested folders supported)
+├── Icons/                 # Optional icon assets
+├── Textures/              # Optional texture/atlas assets
+├── Assets/                # Optional structured asset tree (e.g. Assets/UI/Icons/...)
+└── Fonts/                 # Optional icon font files (.ttf, .otf)
+```
+
+- **`.zip` Icon Pack:** Must contain `Icons.xaml` at archive root (+ optional `manifest.json` and asset folders). Must **not** contain `Theme.xaml`.
+- **Standalone `.xaml` Icon Pack:** Must be a `<ResourceDictionary>` passing `XamlSecurityValidator.ValidateIconPack` with at least one `Icon.*` key (vector-only, since there are no bundled archive folders).
+- **Automatic Relative Path Patching:** During `.zip` extraction (for both standalone icon packs and theme-bundled `Icons.xaml`), all relative references starting with `Fonts/`, `Images/`, `Icons/`, `Textures/`, or `Assets/` (including nested subfolders like `Assets/UI/Icons/play.png` and paths with spaces or `\`) are rewritten in an XML-safe, URL-escaped pass into absolute `file:///` URIs pointing to the extracted cache directory.
 - **Resolution Order:** `_iconPackSlot` (standalone pack) → `_themeIconsSlot` (theme-bundled `Icons.xaml`) → built-in `Icons.xaml`.
 - **Partial Overrides:** Omitted `Icon.*` keys automatically fall back down the chain.
 - **Reserved ID:** `"auto"` resets `_iconPackSlot` to theme/default icons.
@@ -18,16 +30,16 @@ Icon packs are imported into `%AssetsDirectory%/IconPacks/` and extracted (for `
 
 ## 2. Security Whitelist (`ValidateIconPack`)
 
-Icon packs use a **strict single-pass whitelist** (`XamlSecurityValidator.ValidateIconPack`). Custom `clr-namespace:` declarations are **prohibited** in `Icons.xaml`.
+Icon packs use a **strict single-pass whitelist** (`XamlSecurityValidator.ValidateIconPack`). Custom `clr-namespace:` declarations, path traversal (`..`), and external network URIs (`http://`, `https://`, `ftp://`) are **strictly prohibited** in `Icons.xaml`.
 
 | Category | Allowed Element Local Names |
 | :--- | :--- |
 | **Root** | `ResourceDictionary` |
 | **Geometries** | `Geometry`, `GeometryGroup`, `PathGeometry`, `PathFigure`, `LineSegment`, `BezierSegment`, `QuadraticBezierSegment`, `ArcSegment`, `PolyLineSegment`, `PolyBezierSegment`, `PolyQuadraticBezierSegment`, `RectangleGeometry`, `EllipseGeometry`, `LineGeometry`, `CombinedGeometry`, `GeometryCollection` |
-| **Drawings** | `DrawingGroup`, `DrawingImage`, `GeometryDrawing`, `ImageDrawing`, `GlyphRunDrawing`, `DrawingCollection` |
+| **Drawings & Raster** | `DrawingGroup`, `DrawingImage`, `GeometryDrawing`, `ImageDrawing`, `BitmapImage`, `CroppedBitmap`, `GlyphRunDrawing`, `GlyphRun`, `GlyphTypeface`, `DrawingCollection` |
 | **Paints & Pens** | `SolidColorBrush`, `Color`, `Pen` |
 | **Transforms** | `TranslateTransform`, `ScaleTransform`, `RotateTransform`, `SkewTransform`, `MatrixTransform`, `TransformGroup` |
-| **Property-Element Syntax** | `<Owner.Property>` where `Owner` is listed above and `Property` is one of `Pen`, `Brush`, `Geometry`, `Children`, `Figures`, `Segments`, `Transform`, `ClipGeometry`, `Opacity`, `Geometry1`, `Geometry2`, `Drawing` |
+| **Property-Element Syntax** | `<Owner.Property>` where `Owner` is listed above and `Property` is one of `Pen`, `Brush`, `Geometry`, `Children`, `Figures`, `Segments`, `Transform`, `ClipGeometry`, `Opacity`, `Geometry1`, `Geometry2`, `Drawing`, `ImageSource`, `UriSource`, `Source`, `SourceRect`, `Rect`, `CacheOption`, `DecodePixelWidth`, `DecodePixelHeight`, `ForegroundBrush`, `GlyphRun`, `GlyphTypeface`, `FontUri` |
 
 ---
 
@@ -81,10 +93,14 @@ Keys marked **Yes** in *Preview* are extracted (in priority order) for `IconPack
 3. **Multi-Color `DrawingGroup` / `DrawingImage`:**
    - Preserve their author-defined brushes and **ignore** parent `Foreground`.
    - **Calibration Canvas & Safe Inset:** Add a transparent `<RectangleGeometry Rect="0,0,24,24" />` as the first child of `DrawingGroup` so narrow glyphs lock cleanly to the `24×24` canvas, and keep visible shape coordinates inside a **1px inner safe inset (`1..23`)** to prevent edge clipping and subpixel blur when `SnapsToDevicePixels` / `UseLayoutRounding` is active.
+4. **Raster PNG / Pixel-Art Icons (`BitmapImage`, `ImageDrawing`, `CroppedBitmap`):**
+   - `IconPresenter` renders `ImageSource` (`BitmapImage`, `CroppedBitmap`, `DrawingImage`) and `Drawing` (`ImageDrawing`, `DrawingGroup`) inside a `Stretch="Uniform"` `Image` that inherits `RenderOptions.BitmapScalingMode` from the active theme's `GlobalBitmapScalingMode` (`NearestNeighbor` keeps 16×16 / 24×24 pixel-art crisp with zero blur).
+   - **Always set `CacheOption="OnLoad"` on `<BitmapImage>`:** This loads pixel data into memory immediately and releases the file handle on disk so cache cleanup works cleanly when you re-import a newer `.zip`.
+   - **Self-Contained Previews:** For `CroppedBitmap` icons to appear in the Settings preview card, nest `<BitmapImage>` inline inside `<CroppedBitmap.Source>` rather than referencing a shared `{StaticResource}` key.
 
 ---
 
-## 5. Minimal Valid `Icons.xaml`
+## 5. Minimal Valid `Icons.xaml` (Vector + Raster Examples)
 
 ```xml
 <ResourceDictionary
@@ -96,6 +112,23 @@ Keys marked **Yes** in *Preview* are extracted (in priority order) for `IconPack
 
     <!-- Monochrome Compound Fill icon on 20x20 grid (auto-detected as Fill) -->
     <Geometry x:Key="Icon.Info">M10 1.67C5.4 1.67 1.67 5.4 1.67 10C1.67 14.6 5.4 18.33 10 18.33C14.6 18.33 18.33 14.6 18.33 10C18.33 5.4 14.6 1.67 10 1.67ZM10.83 14.17H9.17V9.17H10.83V14.17ZM10.83 7.5H9.17V5.83H10.83V7.5Z</Geometry>
+
+    <!-- Direct raster PNG icon (recommended: CacheOption="OnLoad") -->
+    <BitmapImage x:Key="Icon.Settings" UriSource="Images/settings.png" CacheOption="OnLoad" />
+
+    <!-- Raster PNG via ImageDrawing with explicit virtual rect -->
+    <ImageDrawing x:Key="Icon.Folder" Rect="0,0,16,16">
+        <ImageDrawing.ImageSource>
+            <BitmapImage UriSource="Assets/UI/Icons/folder.png" CacheOption="OnLoad" />
+        </ImageDrawing.ImageSource>
+    </ImageDrawing>
+
+    <!-- Sprite-sheet slice via CroppedBitmap -->
+    <CroppedBitmap x:Key="Icon.Skin" SourceRect="0,0,16,16">
+        <CroppedBitmap.Source>
+            <BitmapImage UriSource="Textures/icons-atlas.png" CacheOption="OnLoad" />
+        </CroppedBitmap.Source>
+    </CroppedBitmap>
 
     <!-- Multi-color DrawingGroup calibrated to 24x24 -->
     <DrawingGroup x:Key="Icon.Play">

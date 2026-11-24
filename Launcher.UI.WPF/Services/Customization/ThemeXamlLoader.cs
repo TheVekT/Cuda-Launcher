@@ -29,7 +29,8 @@ public sealed partial class ThemeXamlLoader(IXamlSecurityValidator xamlValidator
         try
         {
             string xamlContent = File.ReadAllText(xamlPath, Encoding.UTF8);
-            return LoadDictionaryFromContent(xamlContent, isIconPack);
+            string? baseDirectory = Path.GetDirectoryName(Path.GetFullPath(xamlPath));
+            return LoadDictionaryFromContent(xamlContent, isIconPack, baseDirectory);
         }
         catch (Exception ex)
         {
@@ -37,7 +38,10 @@ public sealed partial class ThemeXamlLoader(IXamlSecurityValidator xamlValidator
         }
     }
 
-    public Result<ResourceDictionary> LoadDictionaryFromContent(string xamlContent, bool isIconPack = false)
+    public Result<ResourceDictionary> LoadDictionaryFromContent(
+        string xamlContent,
+        bool isIconPack = false,
+        string? baseDirectory = null)
     {
         var validation = isIconPack
             ? xamlValidator.ValidateIconPack(xamlContent)
@@ -53,7 +57,7 @@ public sealed partial class ThemeXamlLoader(IXamlSecurityValidator xamlValidator
                 : RewriteAssemblyAliasForRuntime(xamlContent);
 
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(loadableXaml));
-            var parserContext = CreateWpfParserContext();
+            var parserContext = CreateWpfParserContext(baseDirectory);
 
             if (XamlReader.Load(stream, parserContext) is not ResourceDictionary dictionary)
                 return Result.Fail<ResourceDictionary>("Root XAML element must be a ResourceDictionary.");
@@ -93,11 +97,20 @@ public sealed partial class ThemeXamlLoader(IXamlSecurityValidator xamlValidator
         return InternalClrNamespaceRegex().Replace(xamlContent, $"$1;assembly={RuntimeAssemblyName}");
     }
 
-    private static ParserContext CreateWpfParserContext()
+    private static ParserContext CreateWpfParserContext(string? baseDirectory = null)
     {
         var parserContext = new ParserContext();
         parserContext.XmlnsDictionary.Add("", "http://schemas.microsoft.com/winfx/2006/xaml/presentation");
         parserContext.XmlnsDictionary.Add("x", "http://schemas.microsoft.com/winfx/2006/xaml");
+
+        if (!string.IsNullOrWhiteSpace(baseDirectory))
+        {
+            string normalizedDir = Path.GetFullPath(baseDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                + Path.DirectorySeparatorChar;
+            parserContext.BaseUri = new Uri(normalizedDir, UriKind.Absolute);
+        }
+
         return parserContext;
     }
 }
