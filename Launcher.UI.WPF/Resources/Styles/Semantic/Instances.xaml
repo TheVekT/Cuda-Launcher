@@ -208,7 +208,7 @@
         x:Key="AddInstanceView.BackButton.Style">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
-        <Setter Property="Width" Value="75" />
+        <Setter Property="MinWidth" Value="75" />
         <Setter Property="helpers:ButtonHelper.IconSize" Value="{DynamicResource DefaultButtonIconSize}" />
     </Style>
 

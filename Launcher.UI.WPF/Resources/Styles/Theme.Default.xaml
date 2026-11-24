@@ -59,7 +59,7 @@
 
     <Color x:Key="PlayContainerBackground">#FFFFFF</Color>
     <Color x:Key="PlayContainerBorder">#00000000</Color>
-    <Color x:Key="PlayContainerForeground">#FFFFFFFF</Color>
+    <Color x:Key="PlayContainerForeground">#000000</Color>
     <CornerRadius x:Key="PlayContainerCorner">6</CornerRadius>
     <Thickness x:Key="PlayContainerBorderThickness">0</Thickness>
 
