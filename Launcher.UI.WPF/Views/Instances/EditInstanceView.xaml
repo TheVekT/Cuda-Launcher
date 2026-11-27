@@ -112,6 +112,8 @@
         CloseCommand="{Binding CloseSelfCommand}"
         IsSkeletonVisible="{Binding IsViewReady, Converter={StaticResource EqualConverter}, ConverterParameter=False}"
         Style="{DynamicResource EditInstanceView.OverlayCard.Style}"
+        Subtitle="{localization:Loc InstallationSettings_Subtitle}"
+        Title="{localization:Loc InstallationSettings_Title}"
         Width="512">
         <controls:OverlayCard.SkeletonContent>
             <skeletons:EditInstanceSkeleton />
