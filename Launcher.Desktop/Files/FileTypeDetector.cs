@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
 using Launcher.Desktop.Customization.Internal;
+using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Files.Abstractions;
 using Launcher.Desktop.Files.Models;
 
@@ -74,7 +75,8 @@ public class FileTypeDetector : IFileTypeDetector
             var root = doc.RootElement;
 
             if (root.TryGetProperty("Meta", out var metaElement) &&
-                metaElement.TryGetProperty("Code", out _))
+                metaElement.ValueKind == JsonValueKind.Object &&
+                (metaElement.TryGetProperty("Code", out _) || root.TryGetProperty("Translations", out _)))
             {
                 return ParsedFileType.LauncherLocalization;
             }
@@ -93,11 +95,23 @@ public class FileTypeDetector : IFileTypeDetector
         {
             using var archive = ZipFile.OpenRead(filePath);
 
-            bool hasThemeXaml = PackageArchiveStore.FindRootEntry(archive, "Theme.xaml") != null;
-            bool hasIconsXaml = PackageArchiveStore.FindRootEntry(archive, "Icons.xaml") != null;
+            // Detect launcher customization packages strictly from root manifest.json.
+            if (PackageArchiveStore.TryReadManifest(archive, out var manifest, out var manifestError))
+            {
+                if (manifestError != null)
+                {
+                    Debug.WriteLine($"[FileTypeDetector] Invalid manifest.json in '{filePath}': {manifestError}");
+                }
+                else if (!string.IsNullOrWhiteSpace(manifest?.Type))
+                {
+                    var declaredType = manifest.Type.Trim();
+                    if (declaredType.Equals(PackageManifestConstants.TypeTheme, StringComparison.OrdinalIgnoreCase))
+                        return ParsedFileType.LauncherTheme;
 
-            if (hasThemeXaml) return ParsedFileType.LauncherTheme;
-            if (hasIconsXaml) return ParsedFileType.LauncherIconPack;
+                    if (declaredType.Equals(PackageManifestConstants.TypeIconPack, StringComparison.OrdinalIgnoreCase))
+                        return ParsedFileType.LauncherIconPack;
+                }
+            }
 
             var isWorldSave = false;
             var isResourcepack = false;

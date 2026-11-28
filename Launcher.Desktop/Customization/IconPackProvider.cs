@@ -49,7 +49,7 @@ public sealed class IconPackProvider : IIconPackProvider
             .ToArray();
 
         var list = new List<IconPackPackage>(files.Length);
-        var activeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var activeCacheKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var filePath in files)
         {
@@ -60,7 +60,7 @@ public sealed class IconPackProvider : IIconPackProvider
                 if (package != null)
                 {
                     list.Add(package);
-                    activeIds.Add(package.Metadata.Id);
+                    activeCacheKeys.Add(Path.GetFileNameWithoutExtension(filePath));
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -69,7 +69,7 @@ public sealed class IconPackProvider : IIconPackProvider
             }
         }
 
-        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeIds, LogPrefix);
+        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeCacheKeys, LogPrefix);
 
         var sorted = list.OrderBy(p => p.Metadata.Name, StringComparer.OrdinalIgnoreCase).ToList();
         _cachedPacks = sorted;
@@ -111,6 +111,10 @@ public sealed class IconPackProvider : IIconPackProvider
             try
             {
                 using var archive = ZipFile.OpenRead(sourceArchivePath);
+
+                var contractResult = PackageArchiveStore.ValidateArchiveManifestContract(archive, PackageManifestConstants.TypeIconPack);
+                if (contractResult.IsFailed)
+                    return contractResult;
 
                 if (PackageArchiveStore.FindRootEntry(archive, "Theme.xaml") != null)
                     return Result.Fail("Archive is a launcher theme (contains Theme.xaml), not an icon pack.");
@@ -171,7 +175,7 @@ public sealed class IconPackProvider : IIconPackProvider
         if (!File.Exists(iconsXamlPath))
         {
             return new IconPackPackage(
-                new PackageMetadata(packId, packId, "Unknown", string.Empty, "1.0.0"),
+                CreateInvalidMetadata(packId),
                 fileName,
                 string.Empty,
                 fileHash,
@@ -185,10 +189,40 @@ public sealed class IconPackProvider : IIconPackProvider
             LogPrefix,
             ct).ConfigureAwait(false);
 
-        var metadata = await PackageArchiveStore.ReadManifestAsync(cacheDir, packId, LogPrefix, ct).ConfigureAwait(false);
+        var manifestResult = await PackageArchiveStore.ReadManifestAsync(
+            cacheDir,
+            PackageManifestConstants.TypeIconPack,
+            LogPrefix,
+            ct).ConfigureAwait(false);
+
+        if (manifestResult.IsFailed)
+        {
+            return new IconPackPackage(
+                CreateInvalidMetadata(packId),
+                fileName,
+                string.Empty,
+                fileHash,
+                XamlValidationResult.Fail(manifestResult.Errors[0].Message),
+                []);
+        }
+
+        var metadata = manifestResult.Value;
         var (validation, previews) = await ValidateAndExtractPreviewsAsync(iconsXamlPath, ct).ConfigureAwait(false);
         return new IconPackPackage(metadata, fileName, iconsXamlPath, fileHash, validation, previews);
     }
+
+    private static PackageMetadata CreateInvalidMetadata(string cacheKey) =>
+        new(
+            SchemaVersion: PackageManifestConstants.CurrentSchemaVersion,
+            Id: cacheKey,
+            Type: PackageManifestConstants.TypeIconPack,
+            Name: cacheKey,
+            Version: PackageManifestConstants.DefaultVersion,
+            Author: "Unknown",
+            Description: string.Empty,
+            MinLauncherVersion: null,
+            ThemeApi: null,
+            License: null);
 
     private async Task<(XamlValidationResult Validation, IReadOnlyList<IconPreviewItem> Previews)> ValidateAndExtractPreviewsAsync(
         string iconsXamlPath,

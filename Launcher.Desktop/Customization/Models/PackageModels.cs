@@ -18,18 +18,38 @@ public static class IconPackConstants
     ];
 }
 
+public static class PackageManifestConstants
+{
+    public const int CurrentSchemaVersion = 1;
+    public const int CurrentThemeApi = 1;
+    public const string DefaultVersion = "1.0.0";
+    public const string TypeTheme = "theme";
+    public const string TypeIconPack = "icon-pack";
+}
+
 internal sealed record PackageManifestDto(
+    int? SchemaVersion,
+    string? Id,
+    string? Type,
     string? Name,
+    string? Version,
     string? Author,
     string? Description,
-    string? Version);
+    string? MinLauncherVersion,
+    int? ThemeApi,
+    string? License);
 
 public sealed record PackageMetadata(
+    int SchemaVersion,
     string Id,
+    string Type,
     string Name,
+    string Version,
     string Author,
     string Description,
-    string Version);
+    string? MinLauncherVersion,
+    int? ThemeApi,
+    string? License);
 
 public sealed record ThemePreviewData(
     string? FontFamily,

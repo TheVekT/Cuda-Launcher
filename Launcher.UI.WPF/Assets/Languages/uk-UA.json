@@ -1,9 +1,11 @@
 {
   "Meta": {
+    "Id": "thevekt.uk-ua",
     "Name": "Українська",
     "Code": "uk-UA",
-    "Author": "TheVekT",
-    "Version": "1.0.0"
+    "Version": "1.0.0",
+    "MinLauncherVersion": "0.1.0",
+    "Author": "TheVekT"
   },
   "Translations": {
     "MainWindow.Title": "Cuda Launcher",

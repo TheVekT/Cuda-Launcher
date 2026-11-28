@@ -49,7 +49,7 @@ public sealed class ThemeProvider : IThemeProvider
 
         var zipFiles = Directory.GetFiles(_themesRoot, "*.zip");
         var list = new List<ThemePackage>(zipFiles.Length);
-        var activeThemeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var activeCacheKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var zipPath in zipFiles)
         {
@@ -60,7 +60,7 @@ public sealed class ThemeProvider : IThemeProvider
                 if (package != null)
                 {
                     list.Add(package);
-                    activeThemeIds.Add(package.Metadata.Id);
+                    activeCacheKeys.Add(Path.GetFileNameWithoutExtension(zipPath));
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -69,7 +69,7 @@ public sealed class ThemeProvider : IThemeProvider
             }
         }
 
-        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeThemeIds, LogPrefix);
+        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeCacheKeys, LogPrefix);
 
         var sortedThemes = list.OrderBy(t =>
             {
@@ -123,6 +123,10 @@ public sealed class ThemeProvider : IThemeProvider
             try
             {
                 using var archive = ZipFile.OpenRead(themeFilePath);
+
+                var contractResult = PackageArchiveStore.ValidateArchiveManifestContract(archive, PackageManifestConstants.TypeTheme);
+                if (contractResult.IsFailed)
+                    return contractResult;
 
                 var themeEntry = PackageArchiveStore.FindRootEntry(archive, "Theme.xaml");
                 if (themeEntry == null)
@@ -188,7 +192,7 @@ public sealed class ThemeProvider : IThemeProvider
             {
                 Debug.WriteLine($"[{LogPrefix}] Theme.xaml not found at archive root '{zipPath}'.");
                 return new ThemePackage(
-                    new PackageMetadata(themeId, themeId, "Unknown", string.Empty, "1.0.0"),
+                    CreateInvalidMetadata(themeId),
                     fileName,
                     string.Empty,
                     null,
@@ -206,12 +210,43 @@ public sealed class ThemeProvider : IThemeProvider
 
         PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, themeId, themeHash, LogPrefix);
 
-        var metadata = await PackageArchiveStore.ReadManifestAsync(themeCacheDir, themeId, LogPrefix, ct).ConfigureAwait(false);
+        var manifestResult = await PackageArchiveStore.ReadManifestAsync(
+            themeCacheDir,
+            PackageManifestConstants.TypeTheme,
+            LogPrefix,
+            ct).ConfigureAwait(false);
+
+        if (manifestResult.IsFailed)
+        {
+            return new ThemePackage(
+                CreateInvalidMetadata(themeId),
+                fileName,
+                string.Empty,
+                null,
+                themeHash,
+                XamlValidationResult.Fail(manifestResult.Errors[0].Message),
+                ThemePreviewData.Empty);
+        }
+
+        var metadata = manifestResult.Value;
         string? bannerPath = FindBannerPath(themeCacheDir);
         var (validation, preview) = await ValidateAndExtractPreviewAsync(themeXamlPath, ct).ConfigureAwait(false);
 
         return new ThemePackage(metadata, fileName, themeXamlPath, bannerPath, themeHash, validation, preview);
     }
+
+    private static PackageMetadata CreateInvalidMetadata(string cacheKey) =>
+        new(
+            SchemaVersion: PackageManifestConstants.CurrentSchemaVersion,
+            Id: cacheKey,
+            Type: PackageManifestConstants.TypeTheme,
+            Name: cacheKey,
+            Version: PackageManifestConstants.DefaultVersion,
+            Author: "Unknown",
+            Description: string.Empty,
+            MinLauncherVersion: null,
+            ThemeApi: null,
+            License: null);
 
     private async Task<(XamlValidationResult Validation, ThemePreviewData Preview)> ValidateAndExtractPreviewAsync(
         string themeXamlPath,
