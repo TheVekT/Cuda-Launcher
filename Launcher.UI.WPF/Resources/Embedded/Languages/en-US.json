@@ -267,6 +267,8 @@
     "Errors.ImportIconPack.Title": "Icon pack import failed",
     "Errors.ImportIconPack.Desc": "Invalid icon pack file: {0}",
     "Errors.ImportLanguage.Title": "Localization import failed",
-    "Errors.ImportLanguage.Desc": "Invalid localization file: {0}"
+    "Errors.ImportLanguage.Desc": "Invalid localization file: {0}",
+    "Errors.ImportInstanceIcon.Title": "Icon import failed",
+    "Errors.ImportInstanceIcon.Desc": "Invalid icon file: {0}"
   }
 }

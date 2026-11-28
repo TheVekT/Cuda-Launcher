@@ -299,12 +299,18 @@ public partial class EditInstanceViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SelectIcon()
     {
-        _instancesStore.SelectIconFromFileDialog();
+        var imported = _instancesStore.SelectIconFromFileDialog();
+        if (!string.IsNullOrEmpty(imported))
+            SelectedIcon = imported;
     }
     
     [RelayCommand]
-    private void DropIcon(string[]? files) =>
-        _instancesStore.HandleIconDrop(files);
+    private void DropIcon(string[]? files)
+    {
+        var imported = _instancesStore.HandleIconDrop(files);
+        if (!string.IsNullOrEmpty(imported))
+            SelectedIcon = imported;
+    }
     
     #endregion
 }

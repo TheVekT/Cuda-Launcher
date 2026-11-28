@@ -263,5 +263,7 @@ public enum LocKey
     Errors_ImportIconPack_Title,
     Errors_ImportIconPack_Desc,
     Errors_ImportLanguage_Title,
-    Errors_ImportLanguage_Desc
+    Errors_ImportLanguage_Desc,
+    Errors_ImportInstanceIcon_Title,
+    Errors_ImportInstanceIcon_Desc
 }

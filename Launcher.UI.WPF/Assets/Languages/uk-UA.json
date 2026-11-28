@@ -267,6 +267,8 @@
     "Errors.ImportIconPack.Title": "Не вдалося імпортувати пак іконок",
     "Errors.ImportIconPack.Desc": "Некоректний файл паку іконок: {0}",
     "Errors.ImportLanguage.Title": "Не вдалося імпортувати локалізацію",
-    "Errors.ImportLanguage.Desc": "Некоректний файл локалізації: {0}"
+    "Errors.ImportLanguage.Desc": "Некоректний файл локалізації: {0}",
+    "Errors.ImportInstanceIcon.Title": "Не вдалося імпортувати іконку",
+    "Errors.ImportInstanceIcon.Desc": "Некоректний файл іконки: {0}"
   }
 }
