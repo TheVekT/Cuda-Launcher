@@ -86,7 +86,7 @@
     "SettingsMenu.Theme.UploadThemeFileButton": "Завантажити тему (.zip)",
     "SettingsMenu.Theme.SelectIconPackLabel": "Вибір паку іконок",
     "SettingsMenu.Theme.UploadIconPackLabel": "Власний пак іконок",
-    "SettingsMenu.Theme.UploadIconPackButton": "Завантажити пак (.zip, .xaml)",
+    "SettingsMenu.Theme.UploadIconPackButton": "Завантажити пак (.zip)",
     "SettingsMenu.About.LauncherNameLabel": "Cuda Launcher",
     "SettingsMenu.About.LauncherVersionLabel": "Версія: {0}",
     "SettingsMenu.About.CheckForUpdatesButton": "Перевірити оновлення",

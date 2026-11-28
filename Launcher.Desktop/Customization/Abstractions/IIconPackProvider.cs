@@ -9,5 +9,5 @@ public interface IIconPackProvider
 
     Task<IconPackPackage?> ResolveIconPackAsync(string fileNameOrId, CancellationToken ct = default);
 
-    Task<Result> ImportIconPackAsync(string sourceArchiveOrXamlPath, CancellationToken ct = default);
+    Task<Result> ImportIconPackAsync(string sourceArchivePath, CancellationToken ct = default);
 }

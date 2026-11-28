@@ -149,7 +149,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ImportIconPackAsync()
     {
-        var selectedFile = _fileDialogService.OpenFile("Icon pack files (*.zip;*.xaml)|*.zip;*.xaml", "Select an icon pack");
+        var selectedFile = _fileDialogService.OpenFile("Zip files (*.zip)|*.zip", "Select an icon pack zip file");
         if (string.IsNullOrEmpty(selectedFile)) return;
 
         var result = await _themeService.ImportIconPackAsync(selectedFile);

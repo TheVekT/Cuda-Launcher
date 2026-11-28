@@ -45,7 +45,6 @@ public sealed class IconPackProvider : IIconPackProvider
         Directory.CreateDirectory(_cacheRoot);
 
         var files = Directory.GetFiles(_iconPacksRoot, "*.zip")
-            .Concat(Directory.GetFiles(_iconPacksRoot, "*.xaml"))
             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -98,60 +97,44 @@ public sealed class IconPackProvider : IIconPackProvider
             p.Metadata.Id.Equals(fileNameOrId, StringComparison.OrdinalIgnoreCase));
     }
 
-    public async Task<Result> ImportIconPackAsync(string sourceArchiveOrXamlPath, CancellationToken ct = default)
+    public async Task<Result> ImportIconPackAsync(string sourceArchivePath, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(sourceArchiveOrXamlPath) || !File.Exists(sourceArchiveOrXamlPath))
+        if (string.IsNullOrWhiteSpace(sourceArchivePath) || !File.Exists(sourceArchivePath))
             return Result.Fail("Selected file does not exist.");
 
-        string ext = Path.GetExtension(sourceArchiveOrXamlPath);
+        if (!Path.GetExtension(sourceArchivePath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            return Result.Fail("Icon pack archive must be a .zip file.");
 
         return await Task.Run(() =>
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                if (ext.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+                using var archive = ZipFile.OpenRead(sourceArchivePath);
+
+                if (PackageArchiveStore.FindRootEntry(archive, "Theme.xaml") != null)
+                    return Result.Fail("Archive is a launcher theme (contains Theme.xaml), not an icon pack.");
+
+                var iconsEntry = PackageArchiveStore.FindRootEntry(archive, "Icons.xaml");
+                if (iconsEntry == null)
+                    return Result.Fail("Icons.xaml was not found at the root of the archive.");
+
+                string iconsContent;
+                using (var reader = new StreamReader(iconsEntry.Open(), Encoding.UTF8))
                 {
-                    using var archive = ZipFile.OpenRead(sourceArchiveOrXamlPath);
-
-                    if (PackageArchiveStore.FindRootEntry(archive, "Theme.xaml") != null)
-                        return Result.Fail("Archive is a launcher theme (contains Theme.xaml), not an icon pack.");
-
-                    var iconsEntry = PackageArchiveStore.FindRootEntry(archive, "Icons.xaml");
-                    if (iconsEntry == null)
-                        return Result.Fail("Icons.xaml was not found at the root of the archive.");
-
-                    string iconsContent;
-                    using (var reader = new StreamReader(iconsEntry.Open(), Encoding.UTF8))
-                    {
-                        iconsContent = reader.ReadToEnd();
-                    }
-
-                    var validation = _xamlValidator.ValidateIconPack(iconsContent);
-                    if (!validation.IsValid)
-                        return Result.Fail(validation.Error ?? "Icons.xaml failed security validation.");
-
-                    if (!ContainsAnyIconKey(iconsContent))
-                        return Result.Fail("Icons.xaml does not contain any 'Icon.*' resources.");
+                    iconsContent = reader.ReadToEnd();
                 }
-                else if (ext.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
-                {
-                    string xamlContent = File.ReadAllText(sourceArchiveOrXamlPath, Encoding.UTF8);
-                    var validation = _xamlValidator.ValidateIconPack(xamlContent);
-                    if (!validation.IsValid)
-                        return Result.Fail(validation.Error ?? "XAML failed icon pack validation.");
 
-                    if (!ContainsAnyIconKey(xamlContent))
-                        return Result.Fail("XAML file does not contain any valid 'Icon.*' resources.");
-                }
-                else
-                {
-                    return Result.Fail("Icon pack must be a .zip archive or .xaml file.");
-                }
+                var validation = _xamlValidator.ValidateIconPack(iconsContent);
+                if (!validation.IsValid)
+                    return Result.Fail(validation.Error ?? "Icons.xaml failed security validation.");
+
+                if (!ContainsAnyIconKey(iconsContent))
+                    return Result.Fail("Icons.xaml does not contain any 'Icon.*' resources.");
 
                 Directory.CreateDirectory(_iconPacksRoot);
-                var destPath = Path.Combine(_iconPacksRoot, Path.GetFileName(sourceArchiveOrXamlPath));
-                File.Copy(sourceArchiveOrXamlPath, destPath, overwrite: true);
+                var destPath = Path.Combine(_iconPacksRoot, Path.GetFileName(sourceArchivePath));
+                File.Copy(sourceArchivePath, destPath, overwrite: true);
 
                 return Result.Ok();
             }
@@ -168,55 +151,41 @@ public sealed class IconPackProvider : IIconPackProvider
 
     private async Task<IconPackPackage?> ProcessIconPackFileAsync(string filePath, CancellationToken ct)
     {
+        if (!Path.GetExtension(filePath).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            return null;
+
         string fileName = Path.GetFileName(filePath);
         string packId = Path.GetFileNameWithoutExtension(filePath);
-        string ext = Path.GetExtension(filePath);
 
         string fileHash = await PackageArchiveStore.ComputeFileSha256Async(filePath, ct).ConfigureAwait(false);
-        PackageMetadata metadata;
-        string iconsXamlPath;
+        string cacheDir = Path.Combine(_cacheRoot, packId, fileHash);
+        string iconsXamlPath = Path.Combine(cacheDir, "Icons.xaml");
 
-        if (ext.Equals(".zip", StringComparison.OrdinalIgnoreCase))
+        if (!Directory.Exists(cacheDir) || !File.Exists(iconsXamlPath))
         {
-            string cacheDir = Path.Combine(_cacheRoot, packId, fileHash);
-            iconsXamlPath = Path.Combine(cacheDir, "Icons.xaml");
-
-            if (!Directory.Exists(cacheDir) || !File.Exists(iconsXamlPath))
-            {
-                await PackageArchiveStore.ExtractZipSafelyAsync(filePath, cacheDir, LogPrefix, ct).ConfigureAwait(false);
-            }
-
-            PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, packId, fileHash, LogPrefix);
-
-            if (!File.Exists(iconsXamlPath))
-            {
-                return new IconPackPackage(
-                    new PackageMetadata(packId, packId, "Unknown", string.Empty, "1.0.0"),
-                    fileName,
-                    string.Empty,
-                    fileHash,
-                    XamlValidationResult.Fail("Icons.xaml not found at the root of the icon pack archive."),
-                    []);
-            }
-
-            await XamlAssetPathRewriter.EnsurePackagePatchedAsync(
-                cacheDir,
-                IconPackPatchTargetFiles,
-                LogPrefix,
-                ct).ConfigureAwait(false);
-
-            metadata = await PackageArchiveStore.ReadManifestAsync(cacheDir, packId, LogPrefix, ct).ConfigureAwait(false);
-        }
-        else if (ext.Equals(".xaml", StringComparison.OrdinalIgnoreCase))
-        {
-            iconsXamlPath = filePath;
-            metadata = new PackageMetadata(packId, packId, "Unknown", string.Empty, "1.0.0");
-        }
-        else
-        {
-            return null;
+            await PackageArchiveStore.ExtractZipSafelyAsync(filePath, cacheDir, LogPrefix, ct).ConfigureAwait(false);
         }
 
+        PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, packId, fileHash, LogPrefix);
+
+        if (!File.Exists(iconsXamlPath))
+        {
+            return new IconPackPackage(
+                new PackageMetadata(packId, packId, "Unknown", string.Empty, "1.0.0"),
+                fileName,
+                string.Empty,
+                fileHash,
+                XamlValidationResult.Fail("Icons.xaml not found at the root of the icon pack archive."),
+                []);
+        }
+
+        await XamlAssetPathRewriter.EnsurePackagePatchedAsync(
+            cacheDir,
+            IconPackPatchTargetFiles,
+            LogPrefix,
+            ct).ConfigureAwait(false);
+
+        var metadata = await PackageArchiveStore.ReadManifestAsync(cacheDir, packId, LogPrefix, ct).ConfigureAwait(false);
         var (validation, previews) = await ValidateAndExtractPreviewsAsync(iconsXamlPath, ct).ConfigureAwait(false);
         return new IconPackPackage(metadata, fileName, iconsXamlPath, fileHash, validation, previews);
     }

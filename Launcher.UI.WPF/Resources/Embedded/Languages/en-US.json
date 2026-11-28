@@ -86,7 +86,7 @@
     "SettingsMenu.Theme.UploadThemeFileButton": "Upload theme file (.zip)",
     "SettingsMenu.Theme.SelectIconPackLabel": "Select Icon Pack",
     "SettingsMenu.Theme.UploadIconPackLabel": "Custom Icon Pack",
-    "SettingsMenu.Theme.UploadIconPackButton": "Upload icon pack (.zip, .xaml)",
+    "SettingsMenu.Theme.UploadIconPackButton": "Upload icon pack (.zip)",
     "SettingsMenu.About.LauncherNameLabel": "Cuda Launcher",
     "SettingsMenu.About.LauncherVersionLabel": "Version: {0}",
     "SettingsMenu.About.CheckForUpdatesButton": "Check for Updates",

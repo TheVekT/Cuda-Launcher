@@ -19,8 +19,7 @@ my-pixel-icons.zip
 └── Fonts/                 # Optional icon font files (.ttf, .otf)
 ```
 
-- **`.zip` Icon Pack:** Must contain `Icons.xaml` at archive root (+ optional `manifest.json` and asset folders). Must **not** contain `Theme.xaml`.
-- **Standalone `.xaml` Icon Pack:** Must be a `<ResourceDictionary>` passing `XamlSecurityValidator.ValidateIconPack` with at least one `Icon.*` key (vector-only, since there are no bundled archive folders).
+- **`.zip` Icon Pack (Standard Format):** Must be a `.zip` archive containing `Icons.xaml` at archive root (+ optional `manifest.json` and asset folders). Must **not** contain `Theme.xaml`. Standalone `.xaml` files are not supported.
 - **Automatic Relative Path Patching:** During `.zip` extraction (for both standalone icon packs and theme-bundled `Icons.xaml`), all relative references starting with `Fonts/`, `Images/`, `Icons/`, `Textures/`, or `Assets/` (including nested subfolders like `Assets/UI/Icons/play.png` and paths with spaces or `\`) are rewritten in an XML-safe, URL-escaped pass into absolute `file:///` URIs pointing to the extracted cache directory.
 - **Resolution Order:** `_iconPackSlot` (standalone pack) → `_themeIconsSlot` (theme-bundled `Icons.xaml`) → built-in `Icons.xaml`.
 - **Partial Overrides:** Omitted `Icon.*` keys automatically fall back down the chain.

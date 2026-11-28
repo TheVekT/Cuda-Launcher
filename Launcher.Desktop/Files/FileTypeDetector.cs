@@ -1,10 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
-using System.Xml;
-using System.Xml.Linq;
 using Launcher.Desktop.Customization.Internal;
-using Launcher.Desktop.Customization.Security;
 using Launcher.Desktop.Files.Abstractions;
 using Launcher.Desktop.Files.Models;
 
@@ -25,16 +22,6 @@ public class FileTypeDetector : IFileTypeDetector
         "litemod.json"
     };
 
-    private static readonly HashSet<string> ThemeOnlyElements = new(StringComparer.Ordinal)
-    {
-        "Style",
-        "ControlTemplate",
-        "DataTemplate",
-        "FontFamily",
-        "CornerRadius",
-        "Thickness"
-    };
-
     /// <inheritdoc />
     public async Task<ParsedFileType> ParseFileAsync(string filePath)
     {
@@ -47,7 +34,6 @@ public class FileTypeDetector : IFileTypeDetector
         {
             ".jar" => ParseJarSignature(filePath),
             ".mrpack" => ParsedFileType.ModrinthPack,
-            ".xaml" => ParseXamlSignature(filePath),
             ".json" => await ParseJsonSignatureAsync(filePath),
             ".zip" => ParseZipSignature(filePath),
             _ => ParsedFileType.Unknown
@@ -144,48 +130,5 @@ public class FileTypeDetector : IFileTypeDetector
         }
 
         return ParsedFileType.Unknown;
-    }
-
-    private static ParsedFileType ParseXamlSignature(string filePath)
-    {
-        try
-        {
-            var settings = XamlSecurityValidator.CreateSecureXmlReaderSettings();
-
-            using var stream = File.OpenRead(filePath);
-            using var reader = XmlReader.Create(stream, settings);
-            var doc = XDocument.Load(reader);
-
-            if (doc.Root == null || !doc.Root.Name.LocalName.Equals("ResourceDictionary", StringComparison.Ordinal))
-                return ParsedFileType.Unknown;
-
-            XNamespace xNs = "http://schemas.microsoft.com/winfx/2006/xaml";
-            bool hasIconKey = false;
-            bool hasThemeElement = false;
-
-            foreach (var el in doc.Root.Elements())
-            {
-                if (ThemeOnlyElements.Contains(el.Name.LocalName))
-                {
-                    hasThemeElement = true;
-                    break;
-                }
-
-                var key = el.Attribute(xNs + "Key")?.Value;
-                if (!string.IsNullOrEmpty(key) && key.StartsWith("Icon.", StringComparison.OrdinalIgnoreCase))
-                {
-                    hasIconKey = true;
-                }
-            }
-
-            return hasIconKey && !hasThemeElement
-                ? ParsedFileType.LauncherIconPack
-                : ParsedFileType.Unknown;
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[FileTypeDetector] Error parsing XAML '{filePath}': {ex.Message}");
-            return ParsedFileType.Unknown;
-        }
     }
 }
