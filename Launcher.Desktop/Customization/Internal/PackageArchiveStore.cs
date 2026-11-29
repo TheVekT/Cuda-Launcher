@@ -3,17 +3,21 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FluentResults;
 using Launcher.Desktop.Customization.Models;
 
 namespace Launcher.Desktop.Customization.Internal;
 
-internal static class PackageArchiveStore
+internal static partial class PackageArchiveStore
 {
     private static readonly JsonSerializerOptions ManifestJsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
     };
+
+    [GeneratedRegex("^[a-z0-9][a-z0-9._-]{0,127}$", RegexOptions.Compiled)]
+    private static partial Regex ValidPackageIdRegex();
 
     public static ZipArchiveEntry? FindRootEntry(ZipArchive archive, string exactFileName)
     {
@@ -119,6 +123,15 @@ internal static class PackageArchiveStore
         if (string.IsNullOrWhiteSpace(manifest.Id))
             return Result.Fail<PackageMetadata>("manifest.json is missing required field 'id'.");
 
+        string normalizedId = manifest.Id.Trim().ToLowerInvariant();
+        if (!ValidPackageIdRegex().IsMatch(normalizedId) ||
+            normalizedId.Contains("..", StringComparison.Ordinal) ||
+            normalizedId.EndsWith('.'))
+        {
+            return Result.Fail<PackageMetadata>(
+                $"manifest.json contains an invalid 'id' ('{manifest.Id}'). Use lowercase letters, digits, '.', '_', or '-' without '..' or a trailing '.'.");
+        }
+
         if (string.IsNullOrWhiteSpace(manifest.Type))
             return Result.Fail<PackageMetadata>("manifest.json is missing required field 'type'.");
 
@@ -156,7 +169,7 @@ internal static class PackageArchiveStore
 
         var metadata = new PackageMetadata(
             SchemaVersion: manifest.SchemaVersion.Value,
-            Id: manifest.Id.Trim(),
+            Id: normalizedId,
             Type: declaredType.ToLowerInvariant(),
             Name: manifest.Name.Trim(),
             Version: manifest.Version.Trim(),
@@ -195,30 +208,39 @@ internal static class PackageArchiveStore
         return Result.Ok();
     }
 
-    public static async Task<Result<PackageMetadata>> ReadManifestAsync(
-        string directoryPath,
+    public static Task<Result<PackageMetadata>> ReadManifestFromZipAsync(
+        string zipPath,
         string expectedType,
         string logPrefix,
         CancellationToken ct = default)
     {
-        string manifestPath = Path.Combine(directoryPath, "manifest.json");
-        if (!File.Exists(manifestPath))
-            return Result.Fail<PackageMetadata>("manifest.json was not found at the root of the package.");
+        return Task.Run(() =>
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                using var archive = ZipFile.OpenRead(zipPath);
+                if (!TryReadManifest(archive, out var manifest, out var parseError))
+                    return Result.Fail<PackageMetadata>("manifest.json was not found at the root of the archive.");
 
-        try
-        {
-            string json = await File.ReadAllTextAsync(manifestPath, Encoding.UTF8, ct).ConfigureAwait(false);
-            var manifest = JsonSerializer.Deserialize<PackageManifestDto>(json, ManifestJsonOptions);
-            return ValidateManifestDto(manifest, expectedType);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[{logPrefix}] Error deserializing manifest in '{directoryPath}': {ex.Message}");
-            return Result.Fail<PackageMetadata>($"Failed to parse manifest.json: {ex.Message}");
-        }
+                if (parseError != null)
+                    return Result.Fail<PackageMetadata>(parseError);
+
+                return ValidateManifestDto(manifest, expectedType);
+            }
+            catch (InvalidDataException)
+            {
+                return Result.Fail<PackageMetadata>("File is not a valid ZIP archive.");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                Debug.WriteLine($"[{logPrefix}] Error reading manifest from archive '{zipPath}': {ex.Message}");
+                return Result.Fail<PackageMetadata>($"Failed to read manifest.json: {ex.Message}");
+            }
+        }, ct);
     }
 
-    public static void CleanupStaleHashDirs(string cacheRoot, string packageId, string currentHash, string logPrefix)
+    public static void CleanupStaleHashDirs(string cacheRoot, string packageId, IReadOnlySet<string> activeHashes, string logPrefix)
     {
         try
         {
@@ -229,7 +251,7 @@ internal static class PackageArchiveStore
             foreach (var subDir in Directory.GetDirectories(packageFolder))
             {
                 var subDirName = Path.GetFileName(subDir);
-                if (!string.Equals(subDirName, currentHash, StringComparison.OrdinalIgnoreCase))
+                if (!activeHashes.Contains(subDirName))
                 {
                     try
                     {

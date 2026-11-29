@@ -1,6 +1,6 @@
 # Cuda Launcher — Theming & Icon Packs Guide
 
-Create custom **Themes** (`.zip`) and **Icon Packs** (`.zip` or `.xaml`) for `Launcher.UI.WPF` without modifying application code.
+Create custom **Themes** (`.zip`) and **Icon Packs** (`.zip`) for `Launcher.UI.WPF` without modifying application code.
 
 > [!TIP]
 > **Start at Tier 1.** Over 90% of polished themes only override **Color, Font, and Structural Tokens** (~50 lines of XAML). Drop to Tier 2–4 only when you specifically need custom gradients, frosted glass, or bespoke control templates.

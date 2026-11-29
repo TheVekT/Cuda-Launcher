@@ -86,4 +86,4 @@ Before packaging your `.zip`, verify all 12 items:
 - [ ] **Correct Z-order in custom templates:** No sheen/gloss `Border` sits after `PART_ContentHost` or `ContentPresenter`.
 - [ ] **No scrolling shader passes:** Zero `BlurEffect` / `DropShadowEffect` on `VersionElement`, `SkinCard`, `AccountCard`, or `ComboBoxItem`.
 - [ ] **Uniform controls:** All inputs, buttons, and modals share the same visual finish (no half-themed screens).
-- [ ] **Root ZIP layout:** `Theme.xaml` (and optional `manifest.json` / `Icons.xaml`) are at archive root, UTF-8 without BOM.
+- [ ] **Root ZIP layout:** `manifest.json` (`schemaVersion: 1`, `type: "theme"`, `themeApi: 1`) and `Theme.xaml` (plus optional `Icons.xaml`) are at archive root, UTF-8 without BOM.

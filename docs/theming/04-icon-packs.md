@@ -6,11 +6,11 @@ Icon packs override any subset of the launcher's 28 `Icon.*` resources (vector, 
 
 ## 1. Formats, Layout & Precedence
 
-Icon packs are imported into `%AssetsDirectory%/IconPacks/` and extracted (for `.zip`) to `%CacheDirectory%/IconPacks/<packId>/<sha256>/`.
+Icon packs are imported into `%AssetsDirectory%/IconPacks/` and extracted to `%CacheDirectory%/IconPacks/<id>/<sha256>/` (keyed by `manifest.json` `id`; naming the `.zip` archive `<id>.zip` is recommended but not required).
 
 ```text
 my-pixel-icons.zip
-├── manifest.json          # Optional metadata (name, author, description, version)
+├── manifest.json          # Required at the archive root (schemaVersion: 1, type: "icon-pack")
 ├── Icons.xaml             # Required at the archive root
 ├── Images/                # Optional raster PNG/ICO/BMP assets (nested folders supported)
 ├── Icons/                 # Optional icon assets
@@ -19,7 +19,21 @@ my-pixel-icons.zip
 └── Fonts/                 # Optional icon font files (.ttf, .otf)
 ```
 
-- **`.zip` Icon Pack (Standard Format):** Must be a `.zip` archive containing `Icons.xaml` at archive root (+ optional `manifest.json` and asset folders). Must **not** contain `Theme.xaml`. Standalone `.xaml` files are not supported.
+- **`.zip` Icon Pack (Standard Format):** Must be a `.zip` archive containing both `manifest.json` (`schemaVersion: 1`, `type: "icon-pack"`) and `Icons.xaml` at archive root (plus optional asset folders). Must **not** contain `Theme.xaml`. Standalone `.xaml` files are not supported.
+- **Manifest Schema:** Same as themes (see [01 Quick Start](01-quick-start.md#2-manifestjson-schema)), except `"type": "icon-pack"` and `themeApi` is omitted:
+  ```json
+  {
+    "schemaVersion": 1,
+    "id": "yourname.pixel-icons",
+    "type": "icon-pack",
+    "name": "Pixel Icons",
+    "version": "1.0.0",
+    "author": "YourName",
+    "description": "Crisp pixel icon pack.",
+    "minLauncherVersion": "0.1.0",
+    "license": "MIT"
+  }
+  ```
 - **Automatic Relative Path Patching:** During `.zip` extraction (for both standalone icon packs and theme-bundled `Icons.xaml`), all relative references starting with `Fonts/`, `Images/`, `Icons/`, `Textures/`, or `Assets/` (including nested subfolders like `Assets/UI/Icons/play.png` and paths with spaces or `\`) are rewritten in an XML-safe, URL-escaped pass into absolute `file:///` URIs pointing to the extracted cache directory.
 - **Resolution Order:** `_iconPackSlot` (standalone pack) → `_themeIconsSlot` (theme-bundled `Icons.xaml`) → built-in `Icons.xaml`.
 - **Partial Overrides:** Omitted `Icon.*` keys automatically fall back down the chain.

@@ -49,7 +49,7 @@ public sealed class ThemeProvider : IThemeProvider
 
         var zipFiles = Directory.GetFiles(_themesRoot, "*.zip");
         var list = new List<ThemePackage>(zipFiles.Length);
-        var activeCacheKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var activeHashesById = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var zipPath in zipFiles)
         {
@@ -60,7 +60,15 @@ public sealed class ThemeProvider : IThemeProvider
                 if (package != null)
                 {
                     list.Add(package);
-                    activeCacheKeys.Add(Path.GetFileNameWithoutExtension(zipPath));
+                    if (!string.IsNullOrEmpty(package.XamlPath))
+                    {
+                        if (!activeHashesById.TryGetValue(package.Metadata.Id, out var hashes))
+                        {
+                            hashes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                            activeHashesById[package.Metadata.Id] = hashes;
+                        }
+                        hashes.Add(package.ContentHash);
+                    }
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -69,7 +77,13 @@ public sealed class ThemeProvider : IThemeProvider
             }
         }
 
-        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeCacheKeys, LogPrefix);
+        foreach (var (id, hashes) in activeHashesById)
+        {
+            PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, id, hashes, LogPrefix);
+        }
+
+        var activeIds = new HashSet<string>(activeHashesById.Keys, StringComparer.OrdinalIgnoreCase);
+        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeIds, LogPrefix);
 
         var sortedThemes = list.OrderBy(t =>
             {
@@ -170,10 +184,30 @@ public sealed class ThemeProvider : IThemeProvider
 
     private async Task<ThemePackage?> ProcessThemeArchiveAsync(string zipPath, CancellationToken ct)
     {
-        string themeId = Path.GetFileNameWithoutExtension(zipPath);
+        string fallbackName = Path.GetFileNameWithoutExtension(zipPath);
         string fileName = Path.GetFileName(zipPath);
         string themeHash = await PackageArchiveStore.ComputeFileSha256Async(zipPath, ct).ConfigureAwait(false);
-        string themeCacheDir = Path.Combine(_cacheRoot, themeId, themeHash);
+
+        var manifestResult = await PackageArchiveStore.ReadManifestFromZipAsync(
+            zipPath,
+            PackageManifestConstants.TypeTheme,
+            LogPrefix,
+            ct).ConfigureAwait(false);
+
+        if (manifestResult.IsFailed)
+        {
+            return new ThemePackage(
+                CreateInvalidMetadata(fallbackName),
+                fileName,
+                string.Empty,
+                null,
+                themeHash,
+                XamlValidationResult.Fail(manifestResult.Errors[0].Message),
+                ThemePreviewData.Empty);
+        }
+
+        var metadata = manifestResult.Value;
+        string themeCacheDir = Path.Combine(_cacheRoot, metadata.Id, themeHash);
         string themeXamlPath = Path.Combine(themeCacheDir, "Theme.xaml");
 
         if (!Directory.Exists(themeCacheDir) || !File.Exists(themeXamlPath))
@@ -192,7 +226,7 @@ public sealed class ThemeProvider : IThemeProvider
             {
                 Debug.WriteLine($"[{LogPrefix}] Theme.xaml not found at archive root '{zipPath}'.");
                 return new ThemePackage(
-                    CreateInvalidMetadata(themeId),
+                    metadata,
                     fileName,
                     string.Empty,
                     null,
@@ -208,27 +242,6 @@ public sealed class ThemeProvider : IThemeProvider
             LogPrefix,
             ct).ConfigureAwait(false);
 
-        PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, themeId, themeHash, LogPrefix);
-
-        var manifestResult = await PackageArchiveStore.ReadManifestAsync(
-            themeCacheDir,
-            PackageManifestConstants.TypeTheme,
-            LogPrefix,
-            ct).ConfigureAwait(false);
-
-        if (manifestResult.IsFailed)
-        {
-            return new ThemePackage(
-                CreateInvalidMetadata(themeId),
-                fileName,
-                string.Empty,
-                null,
-                themeHash,
-                XamlValidationResult.Fail(manifestResult.Errors[0].Message),
-                ThemePreviewData.Empty);
-        }
-
-        var metadata = manifestResult.Value;
         string? bannerPath = FindBannerPath(themeCacheDir);
         var (validation, preview) = await ValidateAndExtractPreviewAsync(themeXamlPath, ct).ConfigureAwait(false);
 

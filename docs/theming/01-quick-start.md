@@ -6,11 +6,11 @@ This guide walks you through creating, packaging, importing, and debugging a **T
 
 ## 1. Archive Layout
 
-A theme is a standard `.zip` archive imported into `%AssetsDirectory%/Themes/` and extracted to `%CacheDirectory%/Themes/<themeId>/<sha256>/`.
+A theme is a standard `.zip` archive imported into `%AssetsDirectory%/Themes/` and extracted to `%CacheDirectory%/Themes/<id>/<sha256>/` (keyed by `manifest.json` `id`, not the archive filename).
 
 ```text
 my-slate-theme.zip
-├── manifest.json          # Optional metadata (name, author, description, version)
+├── manifest.json          # Required at the archive root (schemaVersion: 1, type: "theme")
 ├── Theme.xaml             # Required at the archive root
 ├── Icons.xaml             # Optional theme-bundled icon overrides at the archive root
 ├── banner.png             # Optional background banner (.png, .jpg, or .jpeg in root or Banner/)
@@ -22,11 +22,11 @@ my-slate-theme.zip
 ```
 
 > [!WARNING]
-> **Zip the contents, NOT the parent folder.** `Theme.xaml` and `manifest.json` must sit at the **root** of the `.zip` archive (e.g. `Theme.xaml`, **not** `my-theme/Theme.xaml`). Nested top-level folders are rejected on import.
+> **Zip the contents, NOT the parent folder.** `manifest.json` and `Theme.xaml` must sit at the **root** of the `.zip` archive (e.g. `Theme.xaml`, **not** `my-theme/Theme.xaml`). Archives missing `manifest.json` or nesting files inside a top-level folder are rejected on import.
 
 ### Packaging & Naming Rules
 - **Encoding:** Save `.xaml` and `.json` files as **UTF-8 without BOM** with forward slashes (`/`) in ZIP paths.
-- **Theme ID:** `themeId` is derived strictly from the `.zip` filename without extension (`manifest.json` does **not** use an `id` field).
+- **Package ID & Archive Naming:** `id` is defined in `manifest.json` using a lowercase slug format (`[a-z0-9][a-z0-9._-]*`, no `..`, no trailing `.`, e.g. `"author.minimal-slate"`). Naming the `.zip` archive `<id>.zip` is **recommended** (and used by marketplace builds) to avoid filename collisions, though any `.zip` filename is accepted. Drag & drop package classification (`FileTypeDetector`) relies strictly on `manifest.json` (`type`).
 - **Relative Assets (Automatic Patching):** References to `Fonts/...`, `Images/...`, `Icons/...`, `Textures/...`, and `Assets/...` (including any nested subdirectories such as `Assets/UI/Icons/play.png`) in XML attributes or element text inside **both** `Theme.xaml` and bundled `Icons.xaml` are rewritten automatically to URL-escaped `file:///` URIs pointing into the extracted cache directory.
 - **Offline Security Policy:** External network URIs (`http://`, `https://`, `ftp://`) are strictly forbidden in `Theme.xaml` and `Icons.xaml`. Bundle all images and fonts inside the `.zip` archive.
 
@@ -34,21 +34,35 @@ my-slate-theme.zip
 
 ## 2. `manifest.json` Schema
 
+`manifest.json` is **required** at the root of every theme `.zip` archive.
+
 ```json
 {
+  "schemaVersion": 1,
+  "id": "yourname.minimal-slate",
+  "type": "theme",
   "name": "Minimal Slate",
+  "version": "1.0.0",
   "author": "YourName",
-  "description": "Clean dark slate palette with high WCAG AA contrast",
-  "version": "1.0.0"
+  "description": "Clean dark slate palette with high WCAG AA contrast.",
+  "minLauncherVersion": "0.1.0",
+  "themeApi": 1,
+  "license": "MIT"
 }
 ```
 
-| Field | Required | Default if Omitted |
-| :--- | :---: | :--- |
-| `name` | No | Archive filename without `.zip` |
-| `author` | No | `"Unknown"` |
-| `description` | No | `""` |
-| `version` | No | `"1.0.0"` |
+| Field | Type | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `schemaVersion` | `int` | **Yes** | Manifest schema version. Must be `1`. |
+| `id` | `string` | **Yes** | Unique package slug (e.g. `"author.packname"`). |
+| `type` | `string` | **Yes** | Must be `"theme"` for themes (archive must contain `Theme.xaml`). |
+| `name` | `string` | **Yes** | Display name shown in the launcher UI. |
+| `version` | `string` | **Yes** | Package version in SemVer format (e.g. `"1.0.0"`). |
+| `themeApi` | `int` | **Yes** (themes) | Design-system token contract version. Must be `1`. |
+| `author` | `string` | No | Author name (defaults to `"Unknown"`). |
+| `description` | `string` | No | Short theme description (defaults to `""`). |
+| `minLauncherVersion` | `string` | No | Minimum compatible Cuda Launcher version (e.g. `"0.1.0"`). |
+| `license` | `string` | No | SPDX license identifier (e.g. `"MIT"`, `"GPL-3.0-only"`, `"CC-BY-4.0"`). |
 
 ---
 

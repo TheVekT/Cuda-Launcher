@@ -49,7 +49,7 @@ public sealed class IconPackProvider : IIconPackProvider
             .ToArray();
 
         var list = new List<IconPackPackage>(files.Length);
-        var activeCacheKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var activeHashesById = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var filePath in files)
         {
@@ -60,7 +60,15 @@ public sealed class IconPackProvider : IIconPackProvider
                 if (package != null)
                 {
                     list.Add(package);
-                    activeCacheKeys.Add(Path.GetFileNameWithoutExtension(filePath));
+                    if (!string.IsNullOrEmpty(package.XamlPath))
+                    {
+                        if (!activeHashesById.TryGetValue(package.Metadata.Id, out var hashes))
+                        {
+                            hashes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                            activeHashesById[package.Metadata.Id] = hashes;
+                        }
+                        hashes.Add(package.ContentHash);
+                    }
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -69,7 +77,13 @@ public sealed class IconPackProvider : IIconPackProvider
             }
         }
 
-        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeCacheKeys, LogPrefix);
+        foreach (var (id, hashes) in activeHashesById)
+        {
+            PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, id, hashes, LogPrefix);
+        }
+
+        var activeIds = new HashSet<string>(activeHashesById.Keys, StringComparer.OrdinalIgnoreCase);
+        PackageArchiveStore.CleanupOrphanedCacheDirs(_cacheRoot, activeIds, LogPrefix);
 
         var sorted = list.OrderBy(p => p.Metadata.Name, StringComparer.OrdinalIgnoreCase).ToList();
         _cachedPacks = sorted;
@@ -159,10 +173,28 @@ public sealed class IconPackProvider : IIconPackProvider
             return null;
 
         string fileName = Path.GetFileName(filePath);
-        string packId = Path.GetFileNameWithoutExtension(filePath);
-
+        string fallbackName = Path.GetFileNameWithoutExtension(filePath);
         string fileHash = await PackageArchiveStore.ComputeFileSha256Async(filePath, ct).ConfigureAwait(false);
-        string cacheDir = Path.Combine(_cacheRoot, packId, fileHash);
+
+        var manifestResult = await PackageArchiveStore.ReadManifestFromZipAsync(
+            filePath,
+            PackageManifestConstants.TypeIconPack,
+            LogPrefix,
+            ct).ConfigureAwait(false);
+
+        if (manifestResult.IsFailed)
+        {
+            return new IconPackPackage(
+                CreateInvalidMetadata(fallbackName),
+                fileName,
+                string.Empty,
+                fileHash,
+                XamlValidationResult.Fail(manifestResult.Errors[0].Message),
+                []);
+        }
+
+        var metadata = manifestResult.Value;
+        string cacheDir = Path.Combine(_cacheRoot, metadata.Id, fileHash);
         string iconsXamlPath = Path.Combine(cacheDir, "Icons.xaml");
 
         if (!Directory.Exists(cacheDir) || !File.Exists(iconsXamlPath))
@@ -170,12 +202,10 @@ public sealed class IconPackProvider : IIconPackProvider
             await PackageArchiveStore.ExtractZipSafelyAsync(filePath, cacheDir, LogPrefix, ct).ConfigureAwait(false);
         }
 
-        PackageArchiveStore.CleanupStaleHashDirs(_cacheRoot, packId, fileHash, LogPrefix);
-
         if (!File.Exists(iconsXamlPath))
         {
             return new IconPackPackage(
-                CreateInvalidMetadata(packId),
+                metadata,
                 fileName,
                 string.Empty,
                 fileHash,
@@ -189,24 +219,6 @@ public sealed class IconPackProvider : IIconPackProvider
             LogPrefix,
             ct).ConfigureAwait(false);
 
-        var manifestResult = await PackageArchiveStore.ReadManifestAsync(
-            cacheDir,
-            PackageManifestConstants.TypeIconPack,
-            LogPrefix,
-            ct).ConfigureAwait(false);
-
-        if (manifestResult.IsFailed)
-        {
-            return new IconPackPackage(
-                CreateInvalidMetadata(packId),
-                fileName,
-                string.Empty,
-                fileHash,
-                XamlValidationResult.Fail(manifestResult.Errors[0].Message),
-                []);
-        }
-
-        var metadata = manifestResult.Value;
         var (validation, previews) = await ValidateAndExtractPreviewsAsync(iconsXamlPath, ct).ConfigureAwait(false);
         return new IconPackPackage(metadata, fileName, iconsXamlPath, fileHash, validation, previews);
     }
