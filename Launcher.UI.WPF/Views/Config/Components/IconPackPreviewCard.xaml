@@ -17,24 +17,36 @@
         <Border Style="{DynamicResource IconPackPreviewCard.Container.Style}">
             <StackPanel Orientation="Vertical">
                 <Border Style="{DynamicResource IconPackPreviewCard.PreviewGridBorder.Style}">
-                    <ItemsControl ItemsSource="{Binding PreviewVisuals}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="3" Rows="2" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <controls:IconPresenter
-                                    Foreground="{DynamicResource ForegroundPrimaryBrush}"
-                                    Height="16"
-                                    HorizontalAlignment="Center"
-                                    Source="{Binding}"
-                                    VerticalAlignment="Center"
-                                    Width="16" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <Grid>
+                        <ItemsControl
+                            ItemsSource="{Binding PreviewVisuals}"
+                            Visibility="{Binding IsValid, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3" Rows="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <controls:IconPresenter
+                                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                        Height="16"
+                                        HorizontalAlignment="Center"
+                                        Source="{Binding}"
+                                        VerticalAlignment="Center"
+                                        Width="16" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <controls:IconPresenter
+                            Foreground="{DynamicResource DangerForegroundBrush}"
+                            Height="20"
+                            HorizontalAlignment="Center"
+                            Source="{DynamicResource Icon.Alert}"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding IsValid, Converter={StaticResource InverseBoolToVis}}"
+                            Width="20" />
+                    </Grid>
                 </Border>
 
                 <TextBlock

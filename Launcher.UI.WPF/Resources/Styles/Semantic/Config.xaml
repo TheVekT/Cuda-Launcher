@@ -233,6 +233,10 @@
             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding IsValid}" Value="False">
+                <Setter Property="Background" Value="{DynamicResource OverlayBackgroundSurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 

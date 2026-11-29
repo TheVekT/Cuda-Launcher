@@ -2,6 +2,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Icons.xaml" />
         <ResourceDictionary Source="ContextMenu.xaml" />
+        <ResourceDictionary Source="ToolTips.xaml" />
         <ResourceDictionary Source="Buttons.xaml" />
         <ResourceDictionary Source="Inputs.xaml" />
         <ResourceDictionary Source="ComboBoxes.xaml" />

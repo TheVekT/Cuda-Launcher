@@ -35,6 +35,7 @@ This means you can directly override `*Brush` keys (e.g., `<LinearGradientBrush 
 | `StandardComboBoxItemTemplate` | `ComboBoxItem` | All `ComboBoxItem` dropdown items |
 | `DefaultToggleSwitchTemplate` | `CheckBox` | All settings & instance toggle switches |
 | `DefaultSliderTemplate` | `Slider` | `SettingsView.Slider.Style`, `InstanceSettings.Slider.Style` (also consumes `{DynamicResource SliderThumbStyle}` and `{DynamicResource SliderRepeatButtonStyle}`) |
+| `DefaultToolTipTemplate` | `ToolTip` | All implicit `ToolTip` popups (theme/icon-pack validation errors, hints) |
 
 ### 1.3. Engine Helpers & Dynamic Components Available in `Theme.xaml`
 - **`helpers:BorderHelper.ClipToCornerRadius` (`bool`):** Dynamically computes and freezes (`Freeze()`) a rounded `RectangleGeometry` (uniform radii) or `StreamGeometry` (asymmetric radii) clip matching `Border.CornerRadius`. Enabled by default on `OverlayCard.Container.Style`, `MainWindow.BannerContainer.Style`, `SkinCard.Container.Style`, `ThemePreviewCard.Container.Style`, and `IconPackPreviewCard.Container.Style`.
