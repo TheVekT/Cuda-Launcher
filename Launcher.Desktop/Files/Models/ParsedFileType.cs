@@ -7,6 +7,7 @@ public enum ParsedFileType
 {
     Unknown,
     LauncherTheme,
+    LauncherIconPack,
     LauncherLocalization,
     MinecraftWorldSave,
     MinecraftMod,

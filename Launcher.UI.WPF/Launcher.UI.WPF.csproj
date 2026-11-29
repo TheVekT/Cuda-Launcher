@@ -220,22 +220,7 @@
       <XamlRuntime>Wpf</XamlRuntime>
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="Views\Common\Notifications\ErrorNotify.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <XamlRuntime>Wpf</XamlRuntime>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Views\Common\Notifications\InfoNotify.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <XamlRuntime>Wpf</XamlRuntime>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Views\Common\Notifications\SuccessNotify.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <XamlRuntime>Wpf</XamlRuntime>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Views\Common\Notifications\WarnNotify.xaml">
+    <Page Update="Views\Common\Notifications\NotificationCard.xaml">
       <Generator>MSBuild:Compile</Generator>
       <XamlRuntime>Wpf</XamlRuntime>
       <SubType>Designer</SubType>
@@ -288,6 +273,8 @@
     <None Remove="Assets\Icons\0_Grass_Block_JE7_BE6.png" />
     <None Remove="Resources\Embedded\Icons\00_Grass_Block_JE7_BE6.png" />
     <EmbeddedResource Include="Resources\Embedded\Icons\00_Grass_Block_JE7_BE6.png" />
+    <None Remove="Resources\Embedded\Themes\minecraft-ore.zip" />
+    <EmbeddedResource Include="Resources\Embedded\Themes\minecraft-ore.zip" />
   </ItemGroup>
 
   <ItemGroup>

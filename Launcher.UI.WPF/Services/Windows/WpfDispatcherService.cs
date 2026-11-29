@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Threading;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 
 namespace Launcher.UI.WPF.Services.Windows;
@@ -42,5 +43,14 @@ public class WpfDispatcherService : IDispatcherService
         }
 
         return asyncAction();
+    }
+
+    public Task YieldToRenderAsync()
+    {
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher == null)
+            return Task.CompletedTask;
+
+        return dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background).Task;
     }
 }

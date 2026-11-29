@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
@@ -62,6 +63,18 @@ public partial class App
 
         RegisterGlobalExceptionHandlers();
 
+        try
+        {
+            var profileDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Cache", "Profiles");
+            Directory.CreateDirectory(profileDir);
+            ProfileOptimization.SetProfileRoot(profileDir);
+            ProfileOptimization.StartProfile("Startup.profile");
+        }
+        catch
+        {
+            // Non-fatal: continue startup without multicore JIT profile
+        }
+
         base.OnStartup(e);
 
         try
@@ -116,7 +129,18 @@ public partial class App
         
         // Infrastructure Services
         services.AddInfrastructureConfigServices();
-        services.AddCustomizationServices();
+        services.AddCustomizationServices(security =>
+        {
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Controls");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers.Localization");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers.Enums");
+
+            security.AllowedClrAssemblies.Add("Launcher.UI.WPF");
+            var actualAssemblyName = typeof(App).Assembly.GetName().Name;
+            if (!string.IsNullOrWhiteSpace(actualAssemblyName))
+                security.AllowedClrAssemblies.Add(actualAssemblyName);
+        });
         services.AddFilesServices();
         services.AddIntegrationsServices();
         services.AddLocalizationServices();
@@ -233,6 +257,7 @@ public partial class App
         var mainViewModel = Services.GetRequiredService<MainWindowViewModel>();
         var mainWindow = Services.GetRequiredService<MainWindow>();
 
+        await Services.GetRequiredService<SettingsStore>().InitializeAsync();
         await mainViewModel.InitializeAsync();
         await Services.GetRequiredService<SkinsStore>().InitializeAsync();
 

@@ -1,8 +1,10 @@
+using FluentResults;
+
 namespace Launcher.Desktop.Assets.Abstractions;
 
 public interface IIconsService
 {
     List<string> GetAvailableIcons();
-    string? ImportIcon(string sourceFilePath);
+    Result<string> ImportIcon(string sourceFilePath);
     string GetIconName(string fullPath);
 }

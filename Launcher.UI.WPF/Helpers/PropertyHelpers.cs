@@ -196,16 +196,16 @@ public class VersionElementHelper
     public static readonly DependencyProperty IconProperty =
         DependencyProperty.RegisterAttached(
             "Icon",
-            typeof(string),
+            typeof(object),
             typeof(VersionElementHelper),
             new PropertyMetadata(null));
 
-    public static string GetIcon(DependencyObject element)
+    public static object? GetIcon(DependencyObject element)
     {
-        return (string)element.GetValue(IconProperty);
+        return element.GetValue(IconProperty);
     }
 
-    public static void SetIcon(DependencyObject element, string value)
+    public static void SetIcon(DependencyObject element, object? value)
     {
         element.SetValue(IconProperty, value);
     }

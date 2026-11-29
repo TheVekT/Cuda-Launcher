@@ -1,0 +1,55 @@
+<UserControl
+    mc:Ignorable="d"
+    x:Class="Launcher.UI.WPF.Views.Instances.Components.InstanceIconPickerControl"
+    x:Name="IconPickerRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:behaviors="clr-namespace:Launcher.UI.WPF.Behaviors"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
+    xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Orientation="Vertical">
+        <TextBlock
+            Style="{DynamicResource InstanceIconPicker.Label.Style}"
+            Text="{Binding LabelText, ElementName=IconPickerRoot}" />
+
+        <Border Style="{DynamicResource InstanceIconPicker.GridContainer.Style}">
+
+            <ListBox
+                ItemContainerStyle="{DynamicResource InstanceIconPicker.GridListBoxItem.Style}"
+                ItemsSource="{Binding InstancesStore.IconList}"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                SelectedItem="{Binding SelectedIcon}"
+                Style="{DynamicResource InstanceIconPicker.GridListBox.Style}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="8" VerticalAlignment="Top" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border CornerRadius="{DynamicResource DefaultCorner}">
+                            <Image
+                                Height="40"
+                                HorizontalAlignment="Center"
+                                Stretch="Uniform"
+                                VerticalAlignment="Center"
+                                Width="40"
+                                helpers:CachedImageHelper.DecodePixelWidth="48"
+                                helpers:CachedImageHelper.SourcePath="{Binding}" />
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <Button
+            Command="{Binding SelectIconCommand}"
+            Content="{Binding UploadText, ElementName=IconPickerRoot}"
+            Style="{DynamicResource InstanceIconPicker.UploadDropZone.Style}"
+            behaviors:FileDragDropBehavior.DropCommand="{Binding DropIconCommand}" />
+    </StackPanel>
+</UserControl>

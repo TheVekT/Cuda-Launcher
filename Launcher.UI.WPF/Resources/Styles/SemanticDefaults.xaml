@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Semantic/Common.xaml" />
+        <ResourceDictionary Source="Semantic/MainWindow.xaml" />
+        <ResourceDictionary Source="Semantic/Instances.xaml" />
+        <ResourceDictionary Source="Semantic/Identity.xaml" />
+        <ResourceDictionary Source="Semantic/Config.xaml" />
+        <ResourceDictionary Source="Semantic/Game.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

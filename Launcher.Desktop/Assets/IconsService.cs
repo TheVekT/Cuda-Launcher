@@ -1,4 +1,6 @@
+using FluentResults;
 using Launcher.Desktop.Assets.Abstractions;
+using Launcher.Desktop.Assets.Validators;
 using Launcher.Engine.Config.Abstractions;
 
 namespace Launcher.Desktop.Assets;
@@ -29,15 +31,23 @@ public class IconsService : IIconsService
         return iconList;
     }
 
-    public string? ImportIcon(string sourceFilePath)
+    public Result<string> ImportIcon(string sourceFilePath)
     {
+        var validation = IconValidator.ValidateIconFile(sourceFilePath);
+        if (validation.IsFailed)
+            return Result.Fail<string>(validation.Errors);
+
         try
         {
+            Directory.CreateDirectory(_iconsDirectory);
             var destPath = Path.Combine(_iconsDirectory, Path.GetFileName(sourceFilePath));
             File.Copy(sourceFilePath, destPath, true);
-            return destPath;
+            return Result.Ok(destPath);
         }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            return Result.Fail<string>($"Failed to copy icon file: {ex.Message}");
+        }
     }
 
     public string GetIconName(string fullPath) => Path.GetFileName(fullPath);

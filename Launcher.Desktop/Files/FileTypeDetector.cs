@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
+using Launcher.Desktop.Customization.Internal;
+using Launcher.Desktop.Customization.Models;
 using Launcher.Desktop.Files.Abstractions;
 using Launcher.Desktop.Files.Models;
 
@@ -33,7 +35,6 @@ public class FileTypeDetector : IFileTypeDetector
         {
             ".jar" => ParseJarSignature(filePath),
             ".mrpack" => ParsedFileType.ModrinthPack,
-            ".xaml" => ParsedFileType.LauncherTheme,
             ".json" => await ParseJsonSignatureAsync(filePath),
             ".zip" => ParseZipSignature(filePath),
             _ => ParsedFileType.Unknown
@@ -74,7 +75,8 @@ public class FileTypeDetector : IFileTypeDetector
             var root = doc.RootElement;
 
             if (root.TryGetProperty("Meta", out var metaElement) &&
-                metaElement.TryGetProperty("Code", out _))
+                metaElement.ValueKind == JsonValueKind.Object &&
+                (metaElement.TryGetProperty("Code", out _) || root.TryGetProperty("Translations", out _)))
             {
                 return ParsedFileType.LauncherLocalization;
             }
@@ -93,18 +95,34 @@ public class FileTypeDetector : IFileTypeDetector
         {
             using var archive = ZipFile.OpenRead(filePath);
 
+            // Detect launcher customization packages strictly from root manifest.json.
+            if (PackageArchiveStore.TryReadManifest(archive, out var manifest, out var manifestError))
+            {
+                if (manifestError != null)
+                {
+                    Debug.WriteLine($"[FileTypeDetector] Invalid manifest.json in '{filePath}': {manifestError}");
+                }
+                else if (!string.IsNullOrWhiteSpace(manifest?.Type))
+                {
+                    var declaredType = manifest.Type.Trim();
+                    if (declaredType.Equals(PackageManifestConstants.TypeTheme, StringComparison.OrdinalIgnoreCase))
+                        return ParsedFileType.LauncherTheme;
+
+                    if (declaredType.Equals(PackageManifestConstants.TypeIconPack, StringComparison.OrdinalIgnoreCase))
+                        return ParsedFileType.LauncherIconPack;
+                }
+            }
+
+            var isWorldSave = false;
             var isResourcepack = false;
             var isShaderpack = false;
 
             foreach (var entry in archive.Entries)
             {
-                var entryName = entry.FullName.ToLowerInvariant();
-
-                if (entryName.EndsWith("theme.xaml", StringComparison.Ordinal))
-                    return ParsedFileType.LauncherTheme;
+                var entryName = entry.FullName.Replace('\\', '/').ToLowerInvariant();
 
                 if (entryName.EndsWith("level.dat", StringComparison.Ordinal))
-                    return ParsedFileType.MinecraftWorldSave;
+                    isWorldSave = true;
 
                 if (entryName.EndsWith("pack.mcmeta", StringComparison.Ordinal))
                     isResourcepack = true;
@@ -116,6 +134,7 @@ public class FileTypeDetector : IFileTypeDetector
                     isShaderpack = true;
             }
 
+            if (isWorldSave) return ParsedFileType.MinecraftWorldSave;
             if (isShaderpack) return ParsedFileType.MinecraftShaderpack;
             if (isResourcepack) return ParsedFileType.MinecraftResourcepack;
         }

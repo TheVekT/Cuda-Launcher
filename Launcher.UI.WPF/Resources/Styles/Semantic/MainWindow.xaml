@@ -1,0 +1,189 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
+    xmlns:enums="clr-namespace:Launcher.UI.WPF.Helpers.Enums"
+    xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
+    xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  ====================================================================  -->
+    <!--  MainWindow  -->
+    <!--  ====================================================================  -->
+
+    <Style
+        BasedOn="{StaticResource NavRadioButtonStyle}"
+        TargetType="RadioButton"
+        x:Key="MainWindow.NavButton.Style" />
+
+    <Style TargetType="Border" x:Key="MainWindow.NavIndicator.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundAccentBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource {x:Type controls:TransitioningContentControl}}"
+        TargetType="controls:TransitioningContentControl"
+        x:Key="MainWindow.TabsTransition.Style">
+        <Setter Property="TransitionDuration" Value="{DynamicResource PageTransitionDuration}" />
+        <Setter Property="TransitionMode" Value="{DynamicResource PageTransitionMode}" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.HeaderBackdrop.Style">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+        <Setter Property="Height" Value="45" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style TargetType="Grid" x:Key="MainWindow.Header.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundTransparentBrush}" />
+        <Setter Property="Height" Value="45" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.HeaderBorder.Style">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="20,6" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource AccentButtonStyle}"
+        TargetType="Button"
+        x:Key="MainWindow.LoginButton.Style" />
+
+    <Style TargetType="Border" x:Key="MainWindow.BannerContainer.Style">
+        <Setter Property="Effect" Value="{x:Null}" />
+        <Setter Property="helpers:BorderHelper.ClipToCornerRadius" Value="True" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.BannerScrim.Style">
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush EndPoint="0.5, 1" StartPoint="0.5, 0">
+                    <GradientStop Color="#3D000000" Offset="0.0" />
+                    <GradientStop Color="#93000000" Offset="1.0" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Grid" x:Key="MainWindow.Footer.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundTransparentBrush}" />
+        <Setter Property="Height" Value="47" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.FooterBorder.Style">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="20,5" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource InstanceComboBox}"
+        TargetType="ComboBox"
+        x:Key="MainWindow.InstanceComboBox.Style" />
+
+    <Style
+        BasedOn="{StaticResource InstanceItemContainerStyle}"
+        TargetType="ComboBoxItem"
+        x:Key="MainWindow.InstanceComboBoxItem.Style" />
+
+    <Style
+        BasedOn="{StaticResource AccentButtonStyle}"
+        TargetType="Button"
+        x:Key="MainWindow.PlayButtonCompact.Style" />
+
+    <Style
+        BasedOn="{StaticResource DefaultButtonStyle}"
+        TargetType="Button"
+        x:Key="MainWindow.OpenFolderButton.Style">
+        <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="35" />
+    </Style>
+
+    <Style
+        BasedOn="{StaticResource ContextMenuStyle}"
+        TargetType="ContextMenu"
+        x:Key="MainWindow.FolderContextMenu.Style" />
+
+    <Style
+        BasedOn="{StaticResource DefaultButtonStyle}"
+        TargetType="Button"
+        x:Key="MainWindow.SettingsButton.Style">
+        <Setter Property="BorderThickness" Value="{DynamicResource DefaultBorderThickness}" />
+        <Setter Property="Height" Value="35" />
+        <Setter Property="Margin" Value="6,0,0,0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="35" />
+    </Style>
+
+    <Style TargetType="UserControl" x:Key="MainWindow.InstallationsTab.Style" />
+
+    <Style TargetType="UserControl" x:Key="MainWindow.PlayTab.Style" />
+
+    <Style TargetType="UserControl" x:Key="MainWindow.SkinsTab.Style" />
+
+    <Style TargetType="Border" x:Key="MainWindow.OverlayBackdrop.Style">
+        <Setter Property="Background" Value="{DynamicResource ModalBackdropScrimBrush}" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.OverlaySurface.Style">
+        <Setter Property="Background" Value="{DynamicResource OverlayBackgroundPrimaryBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="Effect" Value="{DynamicResource OverlayShadowEffect}" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.FlashOverlay.Style">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DefaultCorner}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.DragDropBackdrop.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundTransparentBrush}" />
+        <Setter Property="Padding" Value="10" />
+    </Style>
+
+    <Style TargetType="Border" x:Key="MainWindow.DragDropCard.Style">
+        <Setter Property="Background" Value="{DynamicResource BackgroundSurfaceBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource SecondaryCorner}" />
+        <Setter Property="Effect" Value="{DynamicResource OverlayShadowEffect}" />
+    </Style>
+
+    <Style TargetType="controls:IconPresenter" x:Key="MainWindow.DragDropIcon.Style">
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="Source" Value="{DynamicResource Icon.Upload}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="MainWindow.DragDropTitle.Style">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadingFontFamily}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,10,0,8" />
+    </Style>
+
+    <Style TargetType="TextBlock" x:Key="MainWindow.DragDropSubtitle.Style">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <Style TargetType="Rectangle" x:Key="MainWindow.DragDropDashedBorder.Style">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="RadiusX" Value="6" />
+        <Setter Property="RadiusY" Value="6" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderSecondaryBrush}" />
+        <Setter Property="StrokeDashArray" Value="4 2" />
+        <Setter Property="StrokeThickness" Value="1" />
+    </Style>
+
+</ResourceDictionary>

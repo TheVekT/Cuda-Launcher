@@ -1,0 +1,83 @@
+<UserControl
+    Cursor="Hand"
+    Height="104"
+    Margin="0,0,15,0"
+    Opacity="{Binding CardOpacity}"
+    ToolTip="{Binding ValidationError}"
+    Width="226"
+    mc:Ignorable="d"
+    x:Class="Launcher.UI.WPF.Views.Config.Components.IconPackPreviewCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="clr-namespace:Launcher.UI.WPF.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Border Style="{DynamicResource IconPackPreviewCard.Container.Style}">
+            <StackPanel Orientation="Vertical">
+                <Border Style="{DynamicResource IconPackPreviewCard.PreviewGridBorder.Style}">
+                    <Grid>
+                        <ItemsControl
+                            ItemsSource="{Binding PreviewVisuals}"
+                            Visibility="{Binding IsValid, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3" Rows="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <controls:IconPresenter
+                                        Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                        Height="16"
+                                        HorizontalAlignment="Center"
+                                        Source="{Binding}"
+                                        VerticalAlignment="Center"
+                                        Width="16" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <controls:IconPresenter
+                            Foreground="{DynamicResource DangerForegroundBrush}"
+                            Height="20"
+                            HorizontalAlignment="Center"
+                            Source="{DynamicResource Icon.Alert}"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding IsValid, Converter={StaticResource InverseBoolToVis}}"
+                            Width="20" />
+                    </Grid>
+                </Border>
+
+                <TextBlock
+                    Style="{DynamicResource IconPackPreviewCard.Title.Style}"
+                    Text="{Binding DisplayName}"
+                    Visibility="{Binding IsAuto, Converter={StaticResource InverseBoolToVis}}" />
+                <TextBlock
+                    Style="{DynamicResource IconPackPreviewCard.Title.Style}"
+                    Text="{localization:Loc IconPackPreviewCard_AutoName}"
+                    Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}" />
+
+                <TextBlock Style="{DynamicResource IconPackPreviewCard.Author.Style}" Visibility="{Binding IsAuto, Converter={StaticResource InverseBoolToVis}}">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource StringFormatConverter}">
+                            <localization:Loc Key="IconPackPreviewCard_CreatedByLabel" />
+                            <Binding Path="Author" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+                <TextBlock
+                    Style="{DynamicResource IconPackPreviewCard.Author.Style}"
+                    Text="{localization:Loc IconPackPreviewCard_AutoAuthor}"
+                    Visibility="{Binding IsAuto, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+        </Border>
+
+        <Border
+            BorderBrush="{DynamicResource BackgroundAccentBrush}"
+            BorderThickness="2"
+            CornerRadius="{DynamicResource DefaultCorner}"
+            IsHitTestVisible="False"
+            Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}" />
+    </Grid>
+</UserControl>

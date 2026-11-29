@@ -212,6 +212,9 @@ public partial class MainWindow
     
     private void UIElement_OnDragEnter(object sender, DragEventArgs e)
     {
+        if (DataContext is MainWindowViewModel { AppStore.IsOverlayVisible: true })
+            return;
+
         if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
@@ -227,6 +230,9 @@ public partial class MainWindow
 
     private void UIElement_OnDragLeave(object sender, DragEventArgs e)
     {
+        if (DataContext is MainWindowViewModel { AppStore.IsOverlayVisible: true })
+            return;
+
         if (DataContext is MainWindowViewModel vm && vm.DragLeaveCommand.CanExecute(null))
             vm.DragLeaveCommand.Execute(null);
         e.Handled = true;
@@ -234,6 +240,9 @@ public partial class MainWindow
 
     private void UIElement_OnDrop(object sender, DragEventArgs e)
     {
+        if (DataContext is MainWindowViewModel { AppStore.IsOverlayVisible: true })
+            return;
+
         if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             var files = (string[]?)e.Data.GetData(DataFormats.FileDrop);

@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.IO;
-using System.Windows.Data;
 using System.Windows;
+using System.Windows.Data;
+using System.Windows.Media;
 using Launcher.UI.WPF.Helpers.Localization;
 
 namespace Launcher.UI.WPF.Helpers;
@@ -333,21 +334,46 @@ public class ImagePathConverter : IValueConverter
             ? customBaseDir
             : DefaultIconsDirectory;
 
-        var defaultIconPath = Path.Combine(iconsDir, "logo.png");
-
-        if (value is string fileName && !string.IsNullOrEmpty(fileName))
+        string? resolvedPath = null;
+        if (value is string fileName && !string.IsNullOrWhiteSpace(fileName))
         {
-            string fullPath = Path.IsPathRooted(fileName)
-                ? fileName
-                : Path.Combine(iconsDir, fileName);
-
-            if (File.Exists(fullPath))
+            try
             {
-                return fullPath;
+                string candidatePath = Path.IsPathRooted(fileName)
+                    ? fileName
+                    : Path.Combine(iconsDir, fileName);
+
+                if (File.Exists(candidatePath) && new FileInfo(candidatePath).Length > 0)
+                {
+                    resolvedPath = candidatePath;
+                }
+            }
+            catch
+            {
+                resolvedPath = null;
             }
         }
 
-        return File.Exists(defaultIconPath) ? defaultIconPath : null;
+        // Direct Image.Source bindings expect an ImageSource; decode safely with fallback to logo.png.
+        if (targetType == typeof(ImageSource))
+        {
+            return CachedImageHelper.DecodeFrozenThumbnail(resolvedPath);
+        }
+
+        if (resolvedPath != null)
+        {
+            return resolvedPath;
+        }
+
+        // Guarantee a valid fallback ImageSource (logo.png) instead of null.
+        var fallbackImage = CachedImageHelper.GetFallbackIcon();
+        if (fallbackImage != null && targetType != typeof(string))
+        {
+            return fallbackImage;
+        }
+
+        var defaultIconPath = Path.Combine(iconsDir, "logo.png");
+        return File.Exists(defaultIconPath) ? defaultIconPath : fallbackImage;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
