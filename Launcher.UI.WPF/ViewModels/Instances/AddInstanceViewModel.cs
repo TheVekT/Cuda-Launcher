@@ -56,7 +56,7 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
     private string? _installationName;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SuggestedName))]
-    [NotifyPropertyChangedFor(nameof(IsPartialIsolationVisible))]
+    [NotifyPropertyChangedFor(nameof(IsPartialIsolationAvailable))]
     [NotifyPropertyChangedFor(nameof(RecommendedIsolation))]
     [NotifyPropertyChangedFor(nameof(IsGlobalIsolationRecommended))]
     [NotifyPropertyChangedFor(nameof(IsFullIsolationRecommended))]
@@ -150,7 +150,7 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
         try
         {
             InstallationName = string.Empty;
-            SelectedIsolation = IsolationType.Global;
+            SelectedIsolation = IsolationType.Full;
             SelectedMaxRam = SettingsStore.SelectedMaxRam;
             IsGameFullscreen = SettingsStore.IsGameFullScreen;
             SelectedResolution = SettingsStore.SelectedResolution;
@@ -285,7 +285,7 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
             GameVersion = SelectedGameVersion,
             LoaderVersion = (SelectedModLoader?.Name == "Vanilla") ? null : SelectedLoaderVersion,
             LoaderType = GetLoaderType(SelectedModLoader?.Name),
-            IsolationType = (!IsPartialIsolationVisible && SelectedIsolation == IsolationType.Partial)
+            IsolationType = (!IsPartialIsolationAvailable && SelectedIsolation == IsolationType.Partial)
                 ? RecommendedIsolation
                 : SelectedIsolation,
             LastPlayedDate = null,
@@ -351,6 +351,8 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
     partial void OnSelectedIsolationChanged(IsolationType value)
     {
         RefreshPerfomanceModsVisibility();
+        if (value == IsolationType.Global)
+            UseGlobalBackupSettings = true;
     }
     
     public string SuggestedName
@@ -362,10 +364,9 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
         }
     }
 
-    public bool IsPartialIsolationVisible => SelectedModLoader?.Name != "Vanilla";
+    public bool IsPartialIsolationAvailable => SelectedModLoader?.Name != "Vanilla";
 
-    public IsolationType RecommendedIsolation => 
-        SelectedModLoader?.Name == "Vanilla" ? IsolationType.Global : IsolationType.Full;
+    public IsolationType RecommendedIsolation => IsolationType.Full;
 
     public bool IsGlobalIsolationRecommended => RecommendedIsolation == IsolationType.Global;
 
@@ -375,12 +376,8 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
     {
         // When switching to Vanilla or if currently selected isolation is hidden/unsupported,
         // reset back to the recommended isolation.
-        if (!IsPartialIsolationVisible && SelectedIsolation == IsolationType.Partial)
+        if (!IsPartialIsolationAvailable && SelectedIsolation == IsolationType.Partial)
             SelectedIsolation = RecommendedIsolation;
-        else if (value?.Name == "Vanilla")
-            SelectedIsolation = IsolationType.Global;
-        else if (SelectedIsolation == IsolationType.Global)
-            SelectedIsolation = IsolationType.Full;
         
         if (!_isInitializing)
         {
@@ -395,7 +392,7 @@ public partial class AddInstanceViewModel : ObservableObject, IDisposable
     private void ToggleCreatingPage()
     {
         // Ensure hidden partial isolation cannot remain selected when navigating between pages
-        if (!IsPartialIsolationVisible && SelectedIsolation == IsolationType.Partial)
+        if (!IsPartialIsolationAvailable && SelectedIsolation == IsolationType.Partial)
             SelectedIsolation = RecommendedIsolation;
 
         _dispatcherService.Invoke(() =>

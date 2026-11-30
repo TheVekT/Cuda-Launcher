@@ -127,11 +127,6 @@
         x:Key="AddInstanceView.NoIsolationRadio.Style">
         <Setter Property="Margin" Value="0,10,0,0" />
         <Setter Property="helpers:RadioButtonHelper.RecommendedBadgeText" Value="{x:Null}" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsGlobalIsolationRecommended}" Value="True">
-                <Setter Property="helpers:RadioButtonHelper.RecommendedBadgeText" Value="{localization:Loc AddInstallation_RecommendedBadge}" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <Style

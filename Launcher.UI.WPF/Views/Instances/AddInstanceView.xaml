@@ -153,7 +153,7 @@
                                     IsChecked="{Binding SelectedIsolation, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=Full}"
                                     Style="{DynamicResource AddInstanceView.FullIsolationRadio.Style}"
                                     Tag="{localization:Loc AddInstallation_OptionFullIsolationDesc}" />
-                                <Grid Style="{StaticResource AnimatedVisibilityStyle}" helpers:VisibilityHelper.IsVisible="{Binding IsPartialIsolationVisible}">
+                                <Grid Style="{StaticResource AnimatedVisibilityStyle}" helpers:VisibilityHelper.IsVisible="{Binding IsPartialIsolationAvailable}">
                                     <Grid Style="{DynamicResource AddInstanceView.PartialIsolationGrid.Style}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -236,13 +236,9 @@
             <skeletons:AddInstanceSkeleton />
         </controls:OverlayCard.SkeletonContent>
         <Grid>
-            <Border
-                Visibility="{Binding CreatingPage1Visible, Converter={StaticResource BoolToVis}}"
-                x:Name="Page1Host" />
+            <Border Visibility="{Binding CreatingPage1Visible, Converter={StaticResource BoolToVis}}" x:Name="Page1Host" />
 
-            <Border
-                Visibility="{Binding CreatingPage2Visible, Converter={StaticResource BoolToVis}}"
-                x:Name="Page2Host" />
+            <Border Visibility="{Binding CreatingPage2Visible, Converter={StaticResource BoolToVis}}" x:Name="Page2Host" />
         </Grid>
     </controls:OverlayCard>
 </UserControl>
