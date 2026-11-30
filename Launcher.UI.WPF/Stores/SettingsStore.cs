@@ -134,7 +134,7 @@ public partial class SettingsStore : ObservableObject,
         _isEnableSnapshots = false;
         _isGameFullScreen = false;
         _selectedResolution = AvailableResolutions.FirstOrDefault()!;
-        _isEnableAutoBackups = true;
+        _isEnableAutoBackups = false;
         _selectedBackupFrequency = BackupFrequency.Weekly;
         _maxBackupCount = 3;
         _jvmArguments = "";
