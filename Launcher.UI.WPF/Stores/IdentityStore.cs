@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Core.Identity.Abstractions;
-using Launcher.Core.Identity.Exceptions;
-using Launcher.Core.Identity.Models;
-using Launcher.Infrastructure.Config.Abstractions;
-using Launcher.Infrastructure.Config.Models;
+using Launcher.Engine.Identity.Abstractions;
+using Launcher.Engine.Identity.Exceptions;
+using Launcher.Engine.Identity.Models;
+using Launcher.Desktop.Config.Abstractions;
+using Launcher.Desktop.Config.Models;
 using Launcher.UI.WPF.Helpers.Collections;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
@@ -64,7 +64,8 @@ public partial class IdentityStore : ObservableObject
         }
         else
         {
-            existing.AccessToken = newAccount.AccessToken; 
+            existing.AccessToken = newAccount.AccessToken;
+            existing.RefreshToken = newAccount.RefreshToken;
             existing.Username = newAccount.Username;
             CurrentAccount = existing;
         }
@@ -102,7 +103,7 @@ public partial class IdentityStore : ObservableObject
                 var newAcc = _authService.LoginOffline(acc.Username);
                 acc.UUID = newAcc.UUID;
                 acc.AccessToken = newAcc.AccessToken;
-                return;
+                continue;
             }
             // Validate and refresh the microsoft account then
             try

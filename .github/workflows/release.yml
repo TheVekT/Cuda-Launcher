@@ -55,13 +55,12 @@ jobs:
           $artifactsDir = New-Item -ItemType Directory -Force -Path "Artifacts"
           
           Write-Host "Scanning build directory: $buildDir"
+
+          # Remove debug symbols and XML documentation files before manifest generation and archiving
+          Get-ChildItem -Path $buildDir -Include *.pdb, *.xml -Recurse | Remove-Item -Force
           
           # 1. Collect all published files for app-manifest.json
-          $excludedExtensions = @(".pdb", ".xml")
-          $allFiles = Get-ChildItem -Path $buildDir -Recurse -File | Where-Object {
-              $ext = $_.Extension.ToLowerInvariant()
-              $excludedExtensions -notcontains $ext
-          }
+          $allFiles = Get-ChildItem -Path $buildDir -Recurse -File
           
           $filesDict = [ordered]@{}
           foreach ($file in $allFiles) {
@@ -107,11 +106,14 @@ jobs:
               $baseExtractDir = New-Item -ItemType Directory -Force -Path "temp_base_extracted"
               $deltaStageDir = New-Item -ItemType Directory -Force -Path "temp_delta_stage"
           
-              try {
-                  gh release download "v$baseVersion" --pattern "*$baseVersion-Portable.zip" --dir $baseDownloadDir
-              } catch {
+              gh release download "v$baseVersion" --pattern "*$baseVersion-Portable.zip" --dir $baseDownloadDir
+              if ($LASTEXITCODE -ne 0) {
                   Write-Warning "Tag v$baseVersion not found, trying tag $baseVersion..."
                   gh release download "$baseVersion" --pattern "*$baseVersion-Portable.zip" --dir $baseDownloadDir
+                  if ($LASTEXITCODE -ne 0) {
+                      Write-Error "Failed to download base release archive for version $baseVersion (exit code: $LASTEXITCODE)."
+                      exit 1
+                  }
               }
           
               $downloadedZip = Get-ChildItem -Path $baseDownloadDir -Filter "*.zip" | Select-Object -First 1

@@ -4,13 +4,13 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Infrastructure.Assets.Abstractions;
-using Launcher.Infrastructure.Assets.Models;
-using Launcher.Infrastructure.Assets.Validators;
+using Launcher.Desktop.Assets.Abstractions;
+using Launcher.Desktop.Assets.Models;
+using Launcher.Desktop.Assets.Validators;
 using Launcher.UI.WPF.Helpers.Collections;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
-using Launcher.UI.WPF.Services.Customization;
+using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 using Launcher.UI.WPF.Stores;
 using Launcher.UI.WPF.ViewModels.Game.Items;
@@ -23,13 +23,15 @@ public enum SkinModelType
     Slim
 }
 
-public partial class SkinEditorViewModel : ObservableValidator
+public partial class SkinEditorViewModel : ObservableValidator, IRecipient<LanguageChangedMessage>
 {
     private readonly ICharacterManagerService _characterService;
     private readonly SkinsStore _skinsStore;
-    private readonly IFileDialogService _dialogService; 
-    
+    private readonly IFileDialogService _dialogService;
+    private readonly ILocalizationService _localizationService;
+
     private readonly CharacterItemViewModel? _editingSkin;
+    private readonly CapeItemViewModel _noCapeOption;
     
     [ObservableProperty]
     private bool _isEditMode;
@@ -57,46 +59,56 @@ public partial class SkinEditorViewModel : ObservableValidator
 
 
     public SkinEditorViewModel(
-        ICharacterManagerService characterService, 
+        ICharacterManagerService characterService,
         IFileDialogService dialogService,
         SkinsStore skinsStore,
-        CharacterItemViewModel? editingSkin = null) 
+        ILocalizationService localizationService,
+        CharacterItemViewModel? editingSkin = null)
     {
         _characterService = characterService;
         _dialogService = dialogService;
         _skinsStore = skinsStore;
-        
+        _localizationService = localizationService;
+
         _editingSkin = editingSkin;
         IsEditMode = _editingSkin != null;
 
+        MenuTitle = GetMenuTitle();
 
-        MenuTitle = IsEditMode ? LocalizationService.Instance[LocKey.SkinEditorMenu_Settings_Title] : LocalizationService.Instance[LocKey.SkinEditorMenu_Title];
-        
-        var noCapeOption = new CapeItemViewModel
-        (
-            id : null!,
-            alias : LocalizationService.Instance[LocKey.SkinEditorMenu_NoCapeOption], 
-            localImagePath : null!,
-            cape2DPreviewPath : null!,
-            isActive : false
-        );
-        
-        AvailableCapes.Add(noCapeOption);
+        _noCapeOption = new CapeItemViewModel(
+            id: null!,
+            alias: _localizationService[LocKey.SkinEditorMenu_NoCapeOption],
+            localImagePath: null!,
+            cape2DPreviewPath: null!,
+            isActive: false);
+
+        AvailableCapes.Add(_noCapeOption);
         AvailableCapes.AddRange(_skinsStore.AvailableCapes);
-        
+
+        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(this);
+
         if (IsEditMode)
         {
             CharacterName = _editingSkin!.CoreModel.Name;
             SuggestedName = _editingSkin.CoreModel.Name;
             SelectedModelType = _editingSkin.CoreModel.SkinVariant == "slim" ? SkinModelType.Slim : SkinModelType.Classic;
-            SelectedCape = AvailableCapes.FirstOrDefault(c => c.Id == _editingSkin.CoreModel.CapeId) ?? noCapeOption;
+            SelectedCape = AvailableCapes.FirstOrDefault(c => c.Id == _editingSkin.CoreModel.CapeId) ?? _noCapeOption;
             TempSkinFilePath = _editingSkin.FullSkinPath;
         }
         else
         {
-            SelectedCape = noCapeOption;
+            SelectedCape = _noCapeOption;
         }
     }
+
+    public void Receive(LanguageChangedMessage message)
+    {
+        MenuTitle = GetMenuTitle();
+        _noCapeOption.Alias = _localizationService[LocKey.SkinEditorMenu_NoCapeOption];
+    }
+
+    private string GetMenuTitle() =>
+        _localizationService[IsEditMode ? LocKey.SkinEditorMenu_Settings_Title : LocKey.SkinEditorMenu_Title];
 
     private bool ValidateSkin()
     {
@@ -104,8 +116,7 @@ public partial class SkinEditorViewModel : ObservableValidator
         if (validationResult != ValidationResult.Success)
         {
             LocKey errorKey = MapValidationErrorToKey(validationResult?.ErrorMessage);
-            var errorMessage = LocalizationService.Instance[errorKey];
-            SkinValidationResult = errorMessage;
+            SkinValidationResult = _localizationService[errorKey];
             return false;
         }
         return true;

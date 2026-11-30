@@ -1,24 +1,23 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Infrastructure.Localization.Abstractions;
-using Launcher.Infrastructure.Localization.Models;
+using FluentResults;
+using Launcher.Desktop.Localization.Abstractions;
+using Launcher.Desktop.Localization.Models;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
 
 namespace Launcher.UI.WPF.Services.Customization;
 
-public class LocalizationService : ILocalizationService, INotifyPropertyChanged
+public class LocalizationService : ILocalizationService
 {
-    public static LocalizationService Instance { get; internal set; } = null!;
-
     private const string DefaultLanguageCode = "en-US";
 
-    private Dictionary<string, string> _translations = new ();
+    private Dictionary<string, string> _translations = new();
     private readonly Dictionary<string, string> _fallbackTranslations;
     private readonly ILocalizationProvider _localizationProvider;
 
-    public LocalizationService Current => this;
+    public string CurrentLanguageCode { get; private set; } = DefaultLanguageCode;
 
     public LocalizationService(ILocalizationProvider localizationProvider)
     {
@@ -44,26 +43,22 @@ public class LocalizationService : ILocalizationService, INotifyPropertyChanged
 
     public string this[LocKey key] => this[key.ToKeyString()];
 
-    public async Task ImportLocalization(string filePath)
-    {
-        await _localizationProvider.ImportLanguageAsync(filePath);
-        WeakReferenceMessenger.Default.Send(new LanguageImportedMessage());
-    }
+    public Task<Result> ImportLocalizationAsync(string filePath) =>
+        _localizationProvider.ImportLanguageAsync(filePath);
 
-    public List<LanguageModel> GetAvailableLanguages()
-    {
-        return _localizationProvider.GetAvailableLanguages();
-    }
+    public List<LanguageModel> GetAvailableLanguages() =>
+        _localizationProvider.GetAvailableLanguages();
 
-    public string GetCodeByName(string name)
-    {
-        return _localizationProvider.GetCodeByName(name);
-    }
+    public string GetCodeByName(string name) =>
+        _localizationProvider.GetCodeByName(name);
 
     public void LoadLanguage(string langCode)
     {
         _translations = _localizationProvider.LoadTranslations(langCode);
+        CurrentLanguageCode = langCode;
         OnPropertyChanged("Item[]");
+        OnPropertyChanged(nameof(CurrentLanguageCode));
+        WeakReferenceMessenger.Default.Send(new LanguageChangedMessage(langCode));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

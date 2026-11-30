@@ -8,6 +8,11 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <AssemblyName>Cuda Launcher</AssemblyName>
+
+    <!-- Pin the target working directory for the distribution -->
+    <SolutionDir Condition="'$(SolutionDir)' == '' or '$(SolutionDir)' == '*Undefined*'">$(MSBuildThisFileDirectory)..\</SolutionDir>
+    <OutputPath>$(SolutionDir)Build\$(Configuration)\</OutputPath>
+    <PublishDir>$(SolutionDir)Build\$(Configuration)\</PublishDir>
   </PropertyGroup>
   <PropertyGroup>
     <SelfContained>true</SelfContained>
@@ -215,22 +220,7 @@
       <XamlRuntime>Wpf</XamlRuntime>
       <SubType>Designer</SubType>
     </Page>
-    <Page Update="Views\Common\Notifications\ErrorNotify.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <XamlRuntime>Wpf</XamlRuntime>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Views\Common\Notifications\InfoNotify.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <XamlRuntime>Wpf</XamlRuntime>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Views\Common\Notifications\SuccessNotify.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <XamlRuntime>Wpf</XamlRuntime>
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Views\Common\Notifications\WarnNotify.xaml">
+    <Page Update="Views\Common\Notifications\NotificationCard.xaml">
       <Generator>MSBuild:Compile</Generator>
       <XamlRuntime>Wpf</XamlRuntime>
       <SubType>Designer</SubType>
@@ -283,6 +273,8 @@
     <None Remove="Assets\Icons\0_Grass_Block_JE7_BE6.png" />
     <None Remove="Resources\Embedded\Icons\00_Grass_Block_JE7_BE6.png" />
     <EmbeddedResource Include="Resources\Embedded\Icons\00_Grass_Block_JE7_BE6.png" />
+    <None Remove="Resources\Embedded\Themes\minecraft-ore.zip" />
+    <EmbeddedResource Include="Resources\Embedded\Themes\minecraft-ore.zip" />
   </ItemGroup>
 
   <ItemGroup>
@@ -321,8 +313,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Launcher.Core\Launcher.Core.csproj" />
-    <ProjectReference Include="..\Launcher.Infrastructure\Launcher.Infrastructure.csproj" />
+    <ProjectReference Include="..\Launcher.Engine\Launcher.Engine.csproj" />
+    <ProjectReference Include="..\Launcher.Desktop\Launcher.Desktop.csproj" />
+
+    <!-- Project dependencies without linking type graph -->
+    <ProjectReference Include="..\Launcher.Updater\Launcher.Updater.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\Launcher.UAC\Launcher.UAC.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
@@ -356,5 +356,31 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3908-prerelease" />
     <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
   </ItemGroup>
+
+  <!-- Publish Launcher.Updater as a self-contained single-file binary and copy satellite tools -->
+  <Target Name="CopySatelliteToolsOnBuild" AfterTargets="Build">
+    <PropertyGroup>
+      <_UpdaterPublishDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(IntermediateOutputPath)satellites\updater\'))</_UpdaterPublishDir>
+    </PropertyGroup>
+
+    <MSBuild Projects="..\Launcher.Updater\Launcher.Updater.csproj"
+             Targets="Publish"
+             Properties="Configuration=$(Configuration);PublishDir=$(_UpdaterPublishDir);SolutionDir=$(SolutionDir)" />
+
+    <ItemGroup>
+      <_UpdaterFiles Include="$(_UpdaterPublishDir)Launcher Updater.exe" />
+      <_UacFiles Include="..\Launcher.UAC\bin\$(Configuration)\$(TargetFramework)\Launcher Helper.*" />
+      <_UacFiles Condition="'@(_UacFiles)' == ''"
+                 Include="..\Launcher.UAC\bin\$(Configuration)\Launcher Helper.*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_UpdaterFiles)"
+          DestinationFolder="$(TargetDir)"
+          SkipUnchangedFiles="true" />
+
+    <Copy SourceFiles="@(_UacFiles)"
+          DestinationFiles="@(_UacFiles->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

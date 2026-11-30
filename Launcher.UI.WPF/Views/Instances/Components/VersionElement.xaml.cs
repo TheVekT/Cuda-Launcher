@@ -55,7 +55,7 @@ public partial class VersionElement
 
     private void UpdateLastPlayedBinding()
     {
-        BindingExpression? binding = GetBindingExpression(VersionElementHelper.LastPlayedProperty);
+        BindingExpressionBase? binding = BindingOperations.GetBindingExpressionBase(this, VersionElementHelper.LastPlayedProperty);
         binding?.UpdateTarget();
     }
 }

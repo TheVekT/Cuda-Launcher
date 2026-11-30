@@ -2,11 +2,12 @@ using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Core.Common.Enums;
-using Launcher.Core.Game.Abstractions;
-using Launcher.Core.Instances.Models;
-using Launcher.Infrastructure.Assets.Abstractions;
+using Launcher.Engine.Common.Enums;
+using Launcher.Engine.Game.Abstractions;
+using Launcher.Engine.Instances.Models;
+using Launcher.Desktop.Assets.Abstractions;
 using Launcher.UI.WPF.Helpers.Collections;
+using Launcher.UI.WPF.Helpers.Validation;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Models.Instances;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
@@ -14,12 +15,13 @@ using Launcher.UI.WPF.Stores;
 
 namespace Launcher.UI.WPF.ViewModels.Instances;
 
-public partial class EditInstanceViewModel : ObservableObject
+public partial class EditInstanceViewModel : ObservableObject, IDisposable
 {
     //Services
     private readonly IGameVersionService _versionService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IIconsService _iconsService;
+    private readonly JvmValidationController _jvmValidation;
     
     //Stores
     private readonly InstancesStore _instancesStore;
@@ -70,6 +72,10 @@ public partial class EditInstanceViewModel : ObservableObject
     private int _maxBackupCount;
     [ObservableProperty]
     private string? _jvmArguments;
+    [ObservableProperty]
+    private bool? _isJvmArgumentsValid;
+    [ObservableProperty]
+    private string? _jvmArgumentsValidationError;
     
     [ObservableProperty]
     private bool _isViewReady;
@@ -85,6 +91,7 @@ public partial class EditInstanceViewModel : ObservableObject
         IGameVersionService versionService,
         IDispatcherService dispatcherService,
         IIconsService iconsService,
+        IJvmValidationService jvmValidationService,
         InstancesStore instancesStore, 
         SettingsStore settingsStore)
     {
@@ -96,16 +103,40 @@ public partial class EditInstanceViewModel : ObservableObject
         
         _instancesStore = instancesStore;
         _settingsStore = settingsStore;
+
+        _jvmValidation = new JvmValidationController(
+            jvmValidationService,
+            (isValid, error) =>
+            {
+                IsJvmArgumentsValid = isValid;
+                JvmArgumentsValidationError = error;
+            });
+    }
+
+    partial void OnJvmArgumentsChanged(string? value) =>
+        _jvmValidation.ScheduleValidation(value);
+
+    [RelayCommand]
+    private Task ValidateJvmArgumentsAsync() =>
+        _jvmValidation.ValidateNowAsync(JvmArguments);
+
+    public void Dispose()
+    {
+        _jvmValidation.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     public async Task InitializeAsync()
     {
         IsViewReady = false;
-        
+
+        // Let WPF paint the skeleton frame immediately before populating bindings and fetching loader versions.
+        await _dispatcherService.YieldToRenderAsync();
+
         InstallationName = _instance.Name;
         SelectedGameVersion = _instance.GameVersion;
         SelectedLoaderVersion = _instance.LoaderType == GameLoaderType.Vanilla ? null : _instance.LoaderVersion;
-        SelectedIcon = _instancesStore.IconList.FirstOrDefault(fullPath => 
+        SelectedIcon = _instancesStore.IconList.FirstOrDefault(fullPath =>
             _iconsService.GetIconName(fullPath) == _instance.IconPath);
         UseGlobalGameSettings = _instance.GameSettings.AllocatedMemory == null;
         if (UseGlobalGameSettings)
@@ -130,16 +161,14 @@ public partial class EditInstanceViewModel : ObservableObject
             SelectedBackupFrequency = _instance.BackupSettings.SavesBackupFrequency!.Value;
             MaxBackupCount = _instance.BackupSettings.SavesMaxBackups!.Value;
         }
-        
+
         string targetLoaderName = _instance.LoaderType.ToString();
-        SelectedModLoader = AvailableLoaders.FirstOrDefault(l => l.Name == targetLoaderName) 
-                            ?? AvailableLoaders.FirstOrDefault(); 
+        SelectedModLoader = AvailableLoaders.FirstOrDefault(l => l.Name == targetLoaderName)
+                            ?? AvailableLoaders.FirstOrDefault();
         SelectedIsolation = _instance.IsolationType;
-        
-        await Task.Delay(10);
-        
+
         await RefreshLoaderVersions();
-        
+
         IsViewReady = true;
     }
     
@@ -270,12 +299,18 @@ public partial class EditInstanceViewModel : ObservableObject
     [RelayCommand]
     private void SelectIcon()
     {
-        _instancesStore.SelectIconFromFileDialog();
+        var imported = _instancesStore.SelectIconFromFileDialog();
+        if (!string.IsNullOrEmpty(imported))
+            SelectedIcon = imported;
     }
     
     [RelayCommand]
-    private void DropIcon(string[]? files) =>
-        _instancesStore.HandleIconDrop(files);
+    private void DropIcon(string[]? files)
+    {
+        var imported = _instancesStore.HandleIconDrop(files);
+        if (!string.IsNullOrEmpty(imported))
+            SelectedIcon = imported;
+    }
     
     #endregion
 }

@@ -1,16 +1,25 @@
-using Launcher.Infrastructure.Customization.Models;
+using FluentResults;
+using Launcher.Desktop.Customization.Models;
 
 namespace Launcher.UI.WPF.Services.Customization.Abstractions;
 
 public interface IThemeService
 {
-    ThemeModel? CurrentTheme { get; }
+    ThemePackage? CurrentTheme { get; }
 
-    ThemeModel? GetThemeByFileName(string fileName);
+    Task<IReadOnlyList<ThemePackage>> GetAllThemesAsync(CancellationToken ct = default);
 
-    Task ImportTheme(string themeFilePath);
+    Task<IReadOnlyList<IconPackPackage>> GetAllIconPacksAsync(CancellationToken ct = default);
 
-    List<ThemeModel> ReloadThemes();
+    Task<ThemePackage?> ResolveThemeAsync(string fileName, CancellationToken ct = default);
 
-    void ChangeTheme(string themeFileName);
+    Task<Result> ImportThemeAsync(string themeFilePath, CancellationToken ct = default);
+
+    Task<Result> ImportIconPackAsync(string iconPackFilePath, CancellationToken ct = default);
+
+    Task<Result<ThemePackage>> ApplyThemeAsync(string themeFileName, CancellationToken ct = default);
+
+    Task<Result> ApplyIconPackAsync(string iconPackFileNameOrId, CancellationToken ct = default);
+
+    void ResetIconPack();
 }

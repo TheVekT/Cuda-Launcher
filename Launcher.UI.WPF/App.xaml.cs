@@ -1,25 +1,29 @@
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
-using Launcher.Core.Config;
-using Launcher.Core.Game;
-using Launcher.Core.Identity;
-using Launcher.Core.Instances;
-using Launcher.Core.Mods;
-using Launcher.Core.System;
-using Launcher.Core.System.Abstractions;
-using Launcher.Infrastructure.Assets;
-using Launcher.Infrastructure.Assets.Abstractions;
-using Launcher.Infrastructure.Config;
-using Launcher.Infrastructure.Config.Abstractions;
-using Launcher.Infrastructure.Customization;
-using Launcher.Infrastructure.Integrations;
-using Launcher.Infrastructure.Localization;
-using Launcher.Infrastructure.Updates;
-using Launcher.Infrastructure.Updates.Abstractions;
+using Launcher.Engine.Config;
+using Launcher.Engine.Game;
+using Launcher.Engine.Identity;
+using Launcher.Engine.Instances;
+using Launcher.Engine.Mods;
+using Launcher.Engine.System;
+using Launcher.Engine.System.Abstractions;
+using Launcher.Desktop.Assets;
+using Launcher.Desktop.Assets.Abstractions;
+using Launcher.Desktop.Config;
+using Launcher.Desktop.Config.Abstractions;
+using Launcher.Desktop.Customization;
+using Launcher.Desktop.Files;
+using Launcher.Desktop.Integrations;
+using Launcher.Desktop.Integrations.Abstractions;
+using Launcher.Desktop.Localization;
+using Launcher.Desktop.Updates;
+using Launcher.Desktop.Updates.Abstractions;
+using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Services;
 using Launcher.UI.WPF.Services.Customization;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
@@ -58,6 +62,18 @@ public partial class App
         }
 
         RegisterGlobalExceptionHandlers();
+
+        try
+        {
+            var profileDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Cache", "Profiles");
+            Directory.CreateDirectory(profileDir);
+            ProfileOptimization.SetProfileRoot(profileDir);
+            ProfileOptimization.StartProfile("Startup.profile");
+        }
+        catch
+        {
+            // Non-fatal: continue startup without multicore JIT profile
+        }
 
         base.OnStartup(e);
 
@@ -113,7 +129,19 @@ public partial class App
         
         // Infrastructure Services
         services.AddInfrastructureConfigServices();
-        services.AddCustomizationServices();
+        services.AddCustomizationServices(security =>
+        {
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Controls");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers.Localization");
+            security.AllowedClrNamespaces.Add("Launcher.UI.WPF.Helpers.Enums");
+
+            security.AllowedClrAssemblies.Add("Launcher.UI.WPF");
+            var actualAssemblyName = typeof(App).Assembly.GetName().Name;
+            if (!string.IsNullOrWhiteSpace(actualAssemblyName))
+                security.AllowedClrAssemblies.Add(actualAssemblyName);
+        });
+        services.AddFilesServices();
         services.AddIntegrationsServices();
         services.AddLocalizationServices();
         services.AddAssetsServices();
@@ -171,7 +199,7 @@ public partial class App
         }
 
         var updateLauncherService = Services.GetRequiredService<IUpdateLauncherService>();
-        updateLauncherService.CleanupTempDirectory();
+        _ = Task.Run(() => updateLauncherService.CleanupTempDirectory());
 
         var isEnableAutoUpdates = Services.GetRequiredService<ISettingsService>()
             .GetPropertyValue<SettingsStore, bool>(nameof(SettingsStore.IsEnableAutoUpdates), defaultValue: true);
@@ -218,12 +246,18 @@ public partial class App
         }
 
         Services.GetRequiredService<IAssetsExtractionService>().EnsureAllBaseAssetsExist();
+        Services.GetRequiredService<IDiscordService>().Initialize(Desktop.Common.Constants.DiscordAppId);
 
-        LocalizationService.Instance = (LocalizationService)Services.GetRequiredService<ILocalizationService>();
+        var localizationService = Services.GetRequiredService<ILocalizationService>();
+        if (TryFindResource("LocalizationProxy") is LocalizationProxy localizationProxy)
+        {
+            localizationProxy.Attach(localizationService);
+        }
 
         var mainViewModel = Services.GetRequiredService<MainWindowViewModel>();
         var mainWindow = Services.GetRequiredService<MainWindow>();
 
+        await Services.GetRequiredService<SettingsStore>().InitializeAsync();
         await mainViewModel.InitializeAsync();
         await Services.GetRequiredService<SkinsStore>().InitializeAsync();
 
@@ -233,6 +267,15 @@ public partial class App
 
     protected override void OnExit(ExitEventArgs e)
     {
+        try
+        {
+            Services?.GetService<ISettingsService>()?.Flush();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to flush settings on exit: {ex.Message}");
+        }
+
         if (_instanceMutex != null)
         {
             try

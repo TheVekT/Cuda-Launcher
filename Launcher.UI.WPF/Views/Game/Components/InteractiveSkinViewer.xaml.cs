@@ -124,7 +124,7 @@ public partial class InteractiveSkinViewer
                 capeBase64 = $"'data:image/png;base64,{base64String}'";
             }
 
-            bool isSlim = SkinVariant.Equals("slim", StringComparison.CurrentCultureIgnoreCase);
+            bool isSlim = string.Equals(SkinVariant, "slim", StringComparison.OrdinalIgnoreCase);
             
             string jsCommand = $"loadModel({skinBase64}, {capeBase64}, {(isSlim ? "true" : "false")});";
             await SkinWebView.ExecuteScriptAsync(jsCommand);

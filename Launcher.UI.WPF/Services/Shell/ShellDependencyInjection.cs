@@ -11,6 +11,8 @@ public static class ShellDependencyInjection
         services.AddSingleton<IOverlayService, OverlayService>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<INotificationService, NotificationService>();
+        services.AddSingleton<IViewModelFactory, ViewModelFactory>();
+        services.AddSingleton<IGameLaunchCoordinator, GameLaunchCoordinator>();
         
         return services;
     }

@@ -4,25 +4,27 @@ using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Core.Common.Enums;
-using Launcher.Core.Game.Abstractions;
-using Launcher.Core.Instances.Abstractions;
-using Launcher.Core.Instances.Models;
-using Launcher.Infrastructure.Assets.Abstractions;
+using Launcher.Engine.Common.Enums;
+using Launcher.Engine.Game.Abstractions;
+using Launcher.Engine.Instances.Abstractions;
+using Launcher.Engine.Instances.Models;
+using Launcher.Desktop.Assets.Abstractions;
 using Launcher.UI.WPF.Helpers.Enums;
 using Launcher.UI.WPF.Helpers.Localization;
 using Launcher.UI.WPF.Messages;
-using Launcher.UI.WPF.Services.Customization;
+using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Shell.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
 using Launcher.UI.WPF.Stores;
 using Launcher.UI.WPF.ViewModels.Common;
+using Launcher.UI.WPF.ViewModels.Instances.Items;
 
 namespace Launcher.UI.WPF.ViewModels.Instances;
 
 public partial class InstallationsViewModel : ObservableObject,
     IRecipient<InstanceCreatedMessage>,
-    IRecipient<InstanceUpdatedMessage>
+    IRecipient<InstanceUpdatedMessage>,
+    IDisposable
 {
     //Services
     private readonly IGameVersionService _versionService;
@@ -31,12 +33,12 @@ public partial class InstallationsViewModel : ObservableObject,
     private readonly IOverlayService _overlayService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IInputService _inputService;
-    private readonly IIconsService _iconsService;
     private readonly IBrowserService _browserService;
+    private readonly ILocalizationService _localizationService;
+    private readonly IViewModelFactory _viewModelFactory;
 
     //Stores
     private readonly InstancesStore _instancesStore;
-    private readonly SettingsStore _settingsStore;
     private readonly AppStore _appStore;
     
     //public properties
@@ -55,10 +57,10 @@ public partial class InstallationsViewModel : ObservableObject,
         IOverlayService overlayService,
         IDispatcherService dispatcherService,
         IInputService inputService,
-        IIconsService iconsService,
         IBrowserService browserService,
+        ILocalizationService localizationService,
+        IViewModelFactory viewModelFactory,
         InstancesStore instancesStore,
-        SettingsStore settingsStore,
         AppStore appStore)
     {
         _versionService = versionService;
@@ -67,19 +69,32 @@ public partial class InstallationsViewModel : ObservableObject,
         _overlayService = overlayService;
         _dispatcherService = dispatcherService;
         _inputService = inputService;
-        _iconsService = iconsService;
         _browserService = browserService;
-        
+        _localizationService = localizationService;
+        _viewModelFactory = viewModelFactory;
+
         _instancesStore = instancesStore;
-        _settingsStore = settingsStore;
         _appStore = appStore;
         
         FilteredInstallationsView = new ListCollectionView(_instancesStore.Instances){
             Filter = FilterInstallations
         };
         
-        _appStore.PropertyChanged += OnAppStorePropertyChanged;
+        PropertyChangedEventManager.AddHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
         WeakReferenceMessenger.Default.RegisterAll(this);
+    }
+
+    public void Dispose()
+    {
+        PropertyChangedEventManager.RemoveHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
+        WeakReferenceMessenger.Default.UnregisterAll(this);
+        GC.SuppressFinalize(this);
     }
     
     public async Task InitializeAsync()
@@ -131,75 +146,77 @@ public partial class InstallationsViewModel : ObservableObject,
                 LastBackupDate = null
             }
         };
-        _instancesStore.Instances.Add(latestInstance);
-        _instancesStore.SelectedInstance = latestInstance;
-        _instanceService.SaveInstances(_instancesStore.Instances);
+        var itemVm = new InstanceItemViewModel(latestInstance);
+        _instancesStore.Instances.Add(itemVm);
+        _instancesStore.SelectedInstance = itemVm;
+        _instanceService.SaveInstances(_instancesStore.GetCoreModels());
     }
 
     private void UpdateLatestRelease(string latestVersion)
     {
-        var latestInstance = _instancesStore.Instances.FirstOrDefault(i => i.Id == "LatestRelease");
-        
+        var latestInstance = _instancesStore.FindById("LatestRelease");
+
         if (latestInstance != null && latestInstance.GameVersion != latestVersion)
         {
-            latestInstance.GameVersion = latestVersion;
-            _instanceService.SaveInstances(_instancesStore.Instances);
+            latestInstance.CoreModel.GameVersion = latestVersion;
+            latestInstance.UpdateFrom(latestInstance.CoreModel);
+            _instanceService.SaveInstances(_instancesStore.GetCoreModels());
         }
     }
     
     private void ExecuteOpenInstanceFolder()
     {
         if (_instancesStore.SelectedInstance == null) return;
-    
-        if (_inputService.IsShiftPressed)
-            _instanceFileSystemService.OpenInstanceModsFolder(_instancesStore.SelectedInstance);
-        else
-            _instanceFileSystemService.OpenInstanceFolder(_instancesStore.SelectedInstance);
+
+        var targetPath = _inputService.IsShiftPressed
+            ? _instanceFileSystemService.GetInstanceModsFolderPath(_instancesStore.SelectedInstance.CoreModel)
+            : _instanceFileSystemService.GetInstanceFolderPath(_instancesStore.SelectedInstance.CoreModel);
+
+        _browserService.OpenFolder(targetPath);
     }
-    
+
     private bool FilterInstallations(object obj)
     {
-        if (obj is not MinecraftInstance instance)
+        if (obj is not InstanceItemViewModel instance)
             return false;
 
         if (string.IsNullOrWhiteSpace(SearchText))
             return true;
-        
+
         return instance.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
                instance.GameVersion.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
                instance.LoaderType.ToString().Contains(SearchText, StringComparison.OrdinalIgnoreCase);
     }
-    
 
-    private async Task DeleteInstance(MinecraftInstance instance)
+    private async Task DeleteInstance(InstanceItemViewModel instance)
     {
         if (instance == _instancesStore.SelectedInstance && _appStore.IsCurrentInstanceProcessing) return;
-        var confirmVm = new ConfirmViewModel(
-            string.Format(LocalizationService.Instance[LocKey.Confirmation_DeleteInstanceTitle], instance.Name), 
-            string.Format(LocalizationService.Instance[LocKey.Confirmation_DeleteInstanceMessage], instance.Name),
+        var confirmVm = _viewModelFactory.CreateConfirm(
+            string.Format(_localizationService[LocKey.Confirmation_DeleteInstanceTitle], instance.Name),
+            string.Format(_localizationService[LocKey.Confirmation_DeleteInstanceMessage], instance.Name),
             ConfirmButtons.Delete);
 
         _overlayService.Show(confirmVm);
         bool isConfirmed = await confirmVm.WaitAsync();
         _overlayService.Close();
-        
+
         if (!isConfirmed)
         {
             return;
         }
         _instancesStore.DeleteInstance(instance);
     }
-    
 
     private void OnAppStorePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(AppStore.IsGameRunning) && _appStore.IsGameRunning)
         {
+            _instancesStore.SelectedInstance?.UpdateFrom(_instancesStore.SelectedInstance.CoreModel);
             _instancesStore.ApplySort(InstancesStore.SelectedSortIndex);
-            _instanceService.SaveInstances(_instancesStore.Instances);
+            _instanceService.SaveInstances(_instancesStore.GetCoreModels());
         }
     }
-    
+
     partial void OnSearchTextChanged(string value) =>
         FilteredInstallationsView.Refresh();
 
@@ -212,15 +229,16 @@ public partial class InstallationsViewModel : ObservableObject,
 
             void UpdateUiState()
             {
-                _instancesStore.Instances.Add(message.Instance);
+                var itemVm = new InstanceItemViewModel(message.Instance);
+                _instancesStore.Instances.Add(itemVm);
                 _instancesStore.ApplySort(InstancesStore.SelectedSortIndex);
 
                 if (!_appStore.IsCurrentInstanceProcessing)
-                    _instancesStore.SelectedInstance = message.Instance;
+                    _instancesStore.SelectedInstance = itemVm;
             }
             await _dispatcherService.InvokeAsync(UpdateUiState);
-        
-            _instanceService.SaveInstances(_instancesStore.Instances);
+
+            _instanceService.SaveInstances(_instancesStore.GetCoreModels());
             _overlayService.SetClosable(true);
             WeakReferenceMessenger.Default.Send(new CloseOverlayMessage());
             Debug.WriteLine($"Created instance: {message.Instance.Name}");
@@ -235,7 +253,10 @@ public partial class InstallationsViewModel : ObservableObject,
     {
         try
         {
-            _instanceService.SaveInstances(_instancesStore.Instances);
+            var itemVm = _instancesStore.FindById(message.Instance.Id);
+            itemVm?.UpdateFrom(message.Instance);
+
+            _instanceService.SaveInstances(_instancesStore.GetCoreModels());
             _instancesStore.ApplySort(InstancesStore.SelectedSortIndex);
             Debug.WriteLine($"Modified Instance: {message.Instance.Name}");
         }
@@ -244,19 +265,19 @@ public partial class InstallationsViewModel : ObservableObject,
             Console.WriteLine($"[InstallationsVM] Error updating instance: {e.Message}");
         }
     }
-    
+
     //Commands
     [RelayCommand]
     private async Task DeleteInstance(object parameter) =>
-        await DeleteInstance((parameter as MinecraftInstance)!);
-    
+        await DeleteInstance((parameter as InstanceItemViewModel)!);
+
     [RelayCommand]
     private async Task OpenSettings(object parameter)
     {
-        var instance = parameter as MinecraftInstance;
+        var instance = parameter as InstanceItemViewModel;
         if (instance == _instancesStore.SelectedInstance && _appStore.IsCurrentInstanceProcessing) return;
         if (instance == null) return;
-        var instanceSettingsVm = new EditInstanceViewModel(instance, _versionService, _dispatcherService, _iconsService, _instancesStore, _settingsStore);
+        var instanceSettingsVm = _viewModelFactory.CreateEditInstance(instance.CoreModel);
         _overlayService.Show(instanceSettingsVm);
         await instanceSettingsVm.InitializeAsync();
     }
@@ -264,7 +285,7 @@ public partial class InstallationsViewModel : ObservableObject,
     [RelayCommand]
     private async Task OpenAddVersion()
     {
-        var instanceVm = new AddInstanceViewModel(_versionService, _dispatcherService, _browserService, _iconsService, _instancesStore, _settingsStore);
+        var instanceVm = _viewModelFactory.CreateAddInstance();
         _overlayService.Show(instanceVm);
         await instanceVm.InitializeAsync();
     }
@@ -276,11 +297,16 @@ public partial class InstallationsViewModel : ObservableObject,
     [RelayCommand]
     private void OpenModsFolder()
     {
-        if (_instancesStore.SelectedInstance != null)
-            _instanceFileSystemService.OpenInstanceModsFolder(_instancesStore.SelectedInstance);
+        if (_instancesStore.SelectedInstance == null) return;
+
+        var modsPath = _instanceFileSystemService.GetInstanceModsFolderPath(_instancesStore.SelectedInstance.CoreModel);
+        _browserService.OpenFolder(modsPath);
     }
 
     [RelayCommand]
-    private void OpenRootFolder() =>
-        _instanceFileSystemService.OpenRootMinecraftFolder();
+    private void OpenRootFolder()
+    {
+        var rootPath = _instanceFileSystemService.GetRootMinecraftFolderPath();
+        _browserService.OpenFolder(rootPath);
+    }
 }

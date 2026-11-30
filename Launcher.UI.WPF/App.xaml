@@ -1,28 +1,33 @@
 <Application
     x:Class="Launcher.UI.WPF.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:customization="clr-namespace:Launcher.UI.WPF.Services.Customization"
     xmlns:helpers="clr-namespace:Launcher.UI.WPF.Helpers"
+    xmlns:localization="clr-namespace:Launcher.UI.WPF.Helpers.Localization"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary>
+                    <localization:LocalizationProxy x:Key="LocalizationProxy" />
+                    <helpers:EdgeAdornerConverter x:Key="EdgeConverter" />
+                    <helpers:ImagePathConverter x:Key="ImagePathConverter" />
+                    <helpers:TypeMatchConverter x:Key="TypeMatchConverter" />
+                    <helpers:StringFormatConverter x:Key="StringFormatConverter" />
+                </ResourceDictionary>
 
                 <ResourceDictionary Source="Resources/Styles/Theme.Default.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Global.xaml" />
+                <ResourceDictionary Source="Resources/Styles/SemanticDefaults.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Brushes.xaml" />
-
-
+                <ResourceDictionary Source="Resources/Styles/Effects.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <helpers:ImagePathConverter x:Key="ImagePathConverter" />
+
             <helpers:EqualConverter x:Key="EqualConverter" />
-            <helpers:EqualConverter x:Key="NotEqualConverter" Invert="True" />
-            <x:Static Member="customization:LocalizationService.Instance" x:Key="Loc" />
+            <helpers:EqualConverter Invert="True" x:Key="NotEqualConverter" />
             <helpers:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
             <helpers:PercentToScaleConverter x:Key="PercentToScaleConverter" />
-
         </ResourceDictionary>
     </Application.Resources>
 </Application>

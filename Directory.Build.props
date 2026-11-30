@@ -21,9 +21,6 @@
         <Company>Cuda Launcher</Company>
         <Copyright>Copyright © 2026</Copyright>
 
-        <OutputPath>$(SolutionDir)Build\$(Configuration)\</OutputPath>
-        <PublishDir>$(SolutionDir)Build\$(Configuration)\</PublishDir>
-
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
 

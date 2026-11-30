@@ -1,11 +1,17 @@
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Launcher.Core.Instances.Abstractions;
-using Launcher.Core.Instances.Models;
-using Launcher.Infrastructure.Assets.Abstractions;
-using Launcher.Infrastructure.Config.Abstractions;
-using Launcher.Infrastructure.Config.Models;
+using Launcher.Engine.Instances.Abstractions;
+using Launcher.Engine.Instances.Models;
+using Launcher.Desktop.Assets.Abstractions;
+using Launcher.Desktop.Config.Abstractions;
+using Launcher.Desktop.Config.Models;
+using Launcher.UI.WPF.Helpers;
 using Launcher.UI.WPF.Helpers.Collections;
+using Launcher.UI.WPF.Helpers.Localization;
+using Launcher.UI.WPF.Models.Shell;
+using Launcher.UI.WPF.Services.Shell.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
+using Launcher.UI.WPF.ViewModels.Instances.Items;
 
 namespace Launcher.UI.WPF.Stores;
 
@@ -16,10 +22,11 @@ public partial class InstancesStore: ObservableObject
     private readonly IInstanceService _instanceService;
     private readonly IIconsService _iconsService;
     private readonly IFileDialogService _fileDialogService;
+    private readonly INotificationService _notificationService;
 
     //Attributes
     [ObservableProperty]
-    private MinecraftInstance? _selectedInstance;
+    private InstanceItemViewModel? _selectedInstance;
     [ObservableProperty]
     [property: SettingProperty]
     private string? _lastSelectedInstanceId;
@@ -28,7 +35,7 @@ public partial class InstancesStore: ObservableObject
     private int _selectedSortIndex;
     
     //Collections
-    public ObservableRangeCollection<MinecraftInstance> Instances { get; } = new();
+    public ObservableRangeCollection<InstanceItemViewModel> Instances { get; } = new();
     
     public ObservableRangeCollection<string> IconList { get; } = new();
     
@@ -37,12 +44,14 @@ public partial class InstancesStore: ObservableObject
         IInstanceService instanceService,
         ISettingsService settingsService,
         IIconsService iconsService,
-        IFileDialogService fileDialogService)
+        IFileDialogService fileDialogService,
+        INotificationService notificationService)
     {
         _instanceFileSystemService = instanceFileSystemService;
         _instanceService = instanceService;
         _iconsService = iconsService;
         _fileDialogService = fileDialogService;
+        _notificationService = notificationService;
 
         LoadIcons();
         LoadSavedInstances();
@@ -57,63 +66,93 @@ public partial class InstancesStore: ObservableObject
         ApplySort(SelectedSortIndex);
     }
     
-    public void SelectIconFromFileDialog()
+    public string? SelectIconFromFileDialog()
     {
         var filePaths = _fileDialogService.OpenMultipleFiles(
             filter: "Image Files|*.png;*.jpg;*.jpeg;*.ico;*.gif", 
-            title: "Select icon");
+            title: "Select icons");
 
-        if (filePaths is { Length: > 0 })
-        {
-            ProcessIconFile(filePaths);
-        }
+        return filePaths is { Length: > 0 } ? ProcessIconFiles(filePaths) : null;
     }
 
-    public void HandleIconDrop(string[]? files)
+    public string? HandleIconDrop(string[]? files)
     {
-        if (files is { Length: > 0 })
-        {
-            ProcessIconFile(files);
-        }
+        return files is { Length: > 0 } ? ProcessIconFiles(files) : null;
     }
 
-    private void ProcessIconFile(string[]? files)
+    private string? ProcessIconFiles(string[] files)
     {
-        foreach (var filePath in files ?? [])
-            _iconsService.ImportIcon(filePath);
-    
-        if (files?.Length > 0)
+        string? lastImportedPath = null;
+        int importedCount = 0;
+        var failedMessages = new List<string>();
+
+        foreach (var filePath in files)
+        {
+            var result = _iconsService.ImportIcon(filePath);
+            if (result.IsSuccess)
+            {
+                importedCount++;
+                lastImportedPath = result.Value;
+                CachedImageHelper.Invalidate(result.Value);
+            }
+            else
+            {
+                string fileName = Path.GetFileName(filePath);
+                string error = result.Errors.FirstOrDefault()?.Message ?? "Unknown error";
+                failedMessages.Add($"{fileName} ({error})");
+            }
+        }
+
+        if (importedCount > 0)
         {
             LoadIcons();
         }
-        else
+
+        if (failedMessages.Count > 0)
         {
-            Console.WriteLine("[Error] Cannot import icon.");
+            string details = failedMessages.Count == 1
+                ? failedMessages[0]
+                : $"{failedMessages.Count} file(s): {string.Join("; ", failedMessages.Take(3))}" +
+                  (failedMessages.Count > 3 ? $" (+{failedMessages.Count - 3} more)" : string.Empty);
+
+            _notificationService.ShowError(
+                LocalizableText.Key(LocKey.Errors_ImportInstanceIcon_Title),
+                LocalizableText.Key(LocKey.Errors_ImportInstanceIcon_Desc, details));
         }
+
+        return lastImportedPath;
     }
     
     
+    public InstanceItemViewModel? FindById(string? id) =>
+        string.IsNullOrEmpty(id) ? null : Instances.FirstOrDefault(i => i.Id == id);
+
+    public IEnumerable<MinecraftInstance> GetCoreModels() =>
+        Instances.Select(i => i.CoreModel);
+
     private void LoadSavedInstances()
     {
-        var loaded = _instanceService.LoadInstances();
+        var loaded = _instanceService.LoadInstances()
+            .Select(i => new InstanceItemViewModel(i))
+            .ToList();
         Instances.ReplaceRange(loaded);
-        
+
         if (Instances.Count > 0) SelectedInstance = Instances[0];
     }
-    
-    public void DeleteInstance(MinecraftInstance instance)
+
+    public void DeleteInstance(InstanceItemViewModel instance)
     {
         bool wasSelected = (SelectedInstance == instance);
-        
+
         _instanceService.DeleteInstance(instance.Id);
-        
+
         Instances.Remove(instance);
-        
-        _instanceFileSystemService.DeleteInstance(instance);
-        
+
+        _instanceFileSystemService.DeleteInstance(instance.CoreModel);
+
         if (wasSelected)
         {
-            SelectedInstance = Instances.FirstOrDefault() ;
+            SelectedInstance = Instances.FirstOrDefault();
         }
     }
     
@@ -128,9 +167,8 @@ public partial class InstancesStore: ObservableObject
     public void ApplySort(int sortIndex)
     {
         var lastSelectedInstance = SelectedInstance;
-        // Берем текущие элементы
         var items = Instances.ToList();
-        IEnumerable<MinecraftInstance> sortedItems;
+        IEnumerable<InstanceItemViewModel> sortedItems;
 
         switch (sortIndex)
         {
@@ -167,7 +205,7 @@ public partial class InstancesStore: ObservableObject
     
     //Getters and Setters
     
-    partial void OnSelectedInstanceChanged(MinecraftInstance? value)
+    partial void OnSelectedInstanceChanged(InstanceItemViewModel? value)
     {
         if (value != null) LastSelectedInstanceId = value.Id;
         else LastSelectedInstanceId = null;

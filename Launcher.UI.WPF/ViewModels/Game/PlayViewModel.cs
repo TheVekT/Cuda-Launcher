@@ -2,13 +2,13 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Infrastructure.Integrations.Abstractions;
+using Launcher.Desktop.Integrations.Abstractions;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Stores;
 
 namespace Launcher.UI.WPF.ViewModels.Game;
 
-public partial class PlayViewModel: ObservableObject
+public partial class PlayViewModel : ObservableObject, IDisposable
 {
     //Services
     private readonly IDiscordService _discordService;
@@ -28,8 +28,27 @@ public partial class PlayViewModel: ObservableObject
         _instancesStore = instancesStore;
         _appStore = appStore;
         
-        _settingsStore.PropertyChanged += OnSettingsStorePropertyChanged;
-        _appStore.PropertyChanged += OnAppStorePropertyChanged;
+        PropertyChangedEventManager.AddHandler(
+            _settingsStore,
+            OnSettingsStorePropertyChanged,
+            nameof(SettingsStore.IsEnableDiscordRichPresence));
+        PropertyChangedEventManager.AddHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
+    }
+
+    public void Dispose()
+    {
+        PropertyChangedEventManager.RemoveHandler(
+            _settingsStore,
+            OnSettingsStorePropertyChanged,
+            nameof(SettingsStore.IsEnableDiscordRichPresence));
+        PropertyChangedEventManager.RemoveHandler(
+            _appStore,
+            OnAppStorePropertyChanged,
+            nameof(AppStore.IsGameRunning));
+        GC.SuppressFinalize(this);
     }
     
     private void OnSettingsStorePropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -52,7 +71,7 @@ public partial class PlayViewModel: ObservableObject
     {
         if (_settingsStore.IsEnableDiscordRichPresence)
         {
-            if(_appStore.IsGameRunning) _discordService.SetPlayingPresence(_instancesStore.SelectedInstance);
+            if(_appStore.IsGameRunning) _discordService.SetPlayingPresence(_instancesStore.SelectedInstance?.CoreModel);
             else _discordService.SetMenuPresence();
         }
         else

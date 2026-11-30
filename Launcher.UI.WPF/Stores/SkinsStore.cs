@@ -2,10 +2,10 @@ using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using Launcher.Core.Config.Abstractions;
-using Launcher.Infrastructure.Assets.Abstractions;
-using Launcher.Infrastructure.Config.Abstractions;
-using Launcher.Infrastructure.Config.Models;
+using Launcher.Engine.Config.Abstractions;
+using Launcher.Desktop.Assets.Abstractions;
+using Launcher.Desktop.Config.Abstractions;
+using Launcher.Desktop.Config.Models;
 using Launcher.UI.WPF.Helpers.Collections;
 using Launcher.UI.WPF.Services.Rendering.Abstractions;
 using Launcher.UI.WPF.ViewModels.Game.Items;
@@ -84,27 +84,34 @@ public partial class SkinsStore : ObservableObject
     
     private async Task Generate3DPreviewsBackgroundAsync()
     {
-        foreach (var skinVm in Skins)
+        try
         {
-            if (!string.IsNullOrEmpty(skinVm.Skin3DPreviewPath)) continue;
-
-            try
+            foreach (var skinVm in Skins.ToList())
             {
-                if (skinVm.FullSkinPath != null)
+                if (!string.IsNullOrEmpty(skinVm.Skin3DPreviewPath)) continue;
+
+                try
                 {
-                    string? previewPath = await _previewGeneratorService.Generate3DSkinSnapshotAsync(
-                        skinVm.FullSkinPath, 
-                        skinVm.FullCapePath, 
-                        skinVm.CoreModel.Id, 
-                        skinVm.CoreModel.SkinVariant == "slim");
-                
-                    skinVm.Skin3DPreviewPath = previewPath;
+                    if (skinVm.FullSkinPath != null)
+                    {
+                        string? previewPath = await _previewGeneratorService.Generate3DSkinSnapshotAsync(
+                            skinVm.FullSkinPath,
+                            skinVm.FullCapePath,
+                            skinVm.CoreModel.Id,
+                            string.Equals(skinVm.CoreModel.SkinVariant, "slim", StringComparison.OrdinalIgnoreCase));
+
+                        skinVm.Skin3DPreviewPath = previewPath;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[SkinsStore] Preview generation failed for {skinVm.CoreModel.Name}: {ex.Message}");
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[SkinsStore] Ошибка генерации превью для {skinVm.CoreModel.Name}: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SkinsStore] Background preview generation failed: {ex.Message}");
         }
     }
     

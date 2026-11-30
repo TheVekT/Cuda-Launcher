@@ -333,21 +333,24 @@ public class UpdateExecutionService : IUpdateExecutionService
                         continue;
                     }
 
-                    // Never overwrite the running temp folder or updater inside temp, or user Data directory
-                    if (relativePath.StartsWith("temp/", StringComparison.OrdinalIgnoreCase) ||
-                        relativePath.StartsWith("temp\\", StringComparison.OrdinalIgnoreCase) ||
-                        relativePath.StartsWith("data/", StringComparison.OrdinalIgnoreCase) ||
-                        relativePath.StartsWith("data\\", StringComparison.OrdinalIgnoreCase))
+                    string destinationPath = Path.GetFullPath(Path.Combine(fullTargetDirectory, relativePath));
+
+                    // 1. Prevent Path Traversal (Zip Slip)
+                    if (!destinationPath.StartsWith(targetDirectoryWithSeparator, StringComparison.OrdinalIgnoreCase))
                     {
                         currentEntry++;
                         continue;
                     }
 
-                    string destinationPath = Path.GetFullPath(Path.Combine(fullTargetDirectory, relativePath));
+                    // 2. Compute canonical relative path after full path resolution
+                    string canonicalRelativePath = Path.GetRelativePath(targetDirectoryWithSeparator, destinationPath).Replace('\\', '/');
 
-                    // Prevent Path Traversal (Zip Slip)
-                    if (!destinationPath.StartsWith(targetDirectoryWithSeparator, StringComparison.OrdinalIgnoreCase))
+                    // 3. Never overwrite user Data, Temp, or Cache directories
+                    if (canonicalRelativePath == "." || IsGuardedDirectoryPath(canonicalRelativePath))
+                    {
+                        currentEntry++;
                         continue;
+                    }
 
                     if (string.IsNullOrEmpty(entry.Name))
                     {
@@ -406,12 +409,15 @@ public class UpdateExecutionService : IUpdateExecutionService
         {
             try
             {
-                if (IsGuardedPath(relPath))
+                string fullPath = Path.GetFullPath(Path.Combine(fullTargetDirectory, relPath.Replace('/', Path.DirectorySeparatorChar)));
+
+                // 1. Prevent Path Traversal (Zip Slip)
+                if (!fullPath.StartsWith(targetDirectoryWithSeparator, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                string fullPath = Path.GetFullPath(Path.Combine(fullTargetDirectory, relPath.Replace('/', Path.DirectorySeparatorChar)));
-                // Prevent Path Traversal
-                if (!fullPath.StartsWith(targetDirectoryWithSeparator, StringComparison.OrdinalIgnoreCase))
+                // 2. Check guard list against canonical relative path
+                string canonicalRelativePath = Path.GetRelativePath(targetDirectoryWithSeparator, fullPath).Replace('\\', '/');
+                if (canonicalRelativePath == "." || IsGuardedPath(canonicalRelativePath))
                     continue;
 
                 if (File.Exists(fullPath))
@@ -453,24 +459,27 @@ public class UpdateExecutionService : IUpdateExecutionService
         // Critical executable and manifest files in the root that must never be deleted
         if (normalized.Equals("app-manifest.json", StringComparison.OrdinalIgnoreCase) ||
             normalized.Equals("Cuda Launcher.exe", StringComparison.OrdinalIgnoreCase) ||
-            normalized.Equals("Launcher Updater.exe", StringComparison.OrdinalIgnoreCase))
+            normalized.Equals("Launcher Updater.exe", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Equals("Launcher Helper.exe", StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
+
+        return IsGuardedDirectoryPath(normalized);
+    }
+
+    private static bool IsGuardedDirectoryPath(string relativePath)
+    {
+        string normalized = NormalizeRelativePath(relativePath);
 
         // Protected directories and everything inside them
         // Crucial: "Data" contains all user configs, accounts, Minecraft instances, and saves
-        if (normalized.Equals("data", StringComparison.OrdinalIgnoreCase) ||
-            normalized.StartsWith("data/", StringComparison.OrdinalIgnoreCase) ||
-            normalized.Equals("temp", StringComparison.OrdinalIgnoreCase) ||
-            normalized.StartsWith("temp/", StringComparison.OrdinalIgnoreCase) ||
-            normalized.Equals("cache", StringComparison.OrdinalIgnoreCase) ||
-            normalized.StartsWith("cache/", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return false;
+        return normalized.Equals("data", StringComparison.OrdinalIgnoreCase) ||
+               normalized.StartsWith("data/", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Equals("temp", StringComparison.OrdinalIgnoreCase) ||
+               normalized.StartsWith("temp/", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Equals("cache", StringComparison.OrdinalIgnoreCase) ||
+               normalized.StartsWith("cache/", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string NormalizeRelativePath(string path)

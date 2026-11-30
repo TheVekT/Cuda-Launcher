@@ -1,5 +1,5 @@
 using Launcher.UI.WPF.Helpers.Localization;
-using Launcher.UI.WPF.Services.Customization;
+using Launcher.UI.WPF.Services.Customization.Abstractions;
 
 namespace Launcher.UI.WPF.Models.Shell;
 
@@ -27,11 +27,13 @@ public readonly struct LocalizableText
 
     public static LocalizableText Key(LocKey key, params object[] args) => new(key, args);
 
-    public string Resolve()
+    public string Resolve(ILocalizationService localizationService)
     {
+        ArgumentNullException.ThrowIfNull(localizationService);
+
         if (_translationKey != LocKey.None)
         {
-            string format = LocalizationService.Instance[_translationKey];
+            string format = localizationService[_translationKey];
             return _formatArgs is { Length: > 0 } ? string.Format(format, _formatArgs) : format;
         }
 

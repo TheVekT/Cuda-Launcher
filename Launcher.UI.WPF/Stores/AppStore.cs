@@ -3,9 +3,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using FluentResults;
-using Launcher.Core.Config.Abstractions;
-using Launcher.Infrastructure.Updates.Abstractions;
-using Launcher.Infrastructure.Updates.Models;
+using Launcher.Engine.Config.Abstractions;
+using Launcher.Desktop.Updates.Abstractions;
+using Launcher.Desktop.Updates.Models;
 using Launcher.UI.WPF.Messages;
 using Launcher.UI.WPF.Services.Customization.Abstractions;
 using Launcher.UI.WPF.Services.Windows.Abstractions;
@@ -86,8 +86,7 @@ public partial class AppStore: ObservableObject, IRecipient<ThemeChangedMessage>
 
     public void Receive(ThemeChangedMessage message)
     {
-        var theme = _themeService.GetThemeByFileName(message.ThemeFileName);
-        ThemeBannerPath = theme?.BannerPath ?? string.Empty;
+        ThemeBannerPath = _themeService.CurrentTheme?.BannerPath ?? string.Empty;
     }
 
     //Getters and Setters

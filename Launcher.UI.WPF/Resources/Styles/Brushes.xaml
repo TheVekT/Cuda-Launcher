@@ -7,19 +7,22 @@
     <SolidColorBrush Color="{DynamicResource BackgroundTransparent}" x:Key="BackgroundTransparentBrush" />
     <SolidColorBrush Color="{DynamicResource BackgroundAccent}" x:Key="BackgroundAccentBrush" />
 
-    <!--  Overlays  -->
+    <!--  Overlays & Popups  -->
     <SolidColorBrush Color="{DynamicResource OverlayBackgroundPrimary}" x:Key="OverlayBackgroundPrimaryBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayBackgroundSurface}" x:Key="OverlayBackgroundSurfaceBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayBorderPrimary}" x:Key="OverlayBorderPrimaryBrush" />
     <SolidColorBrush Color="{DynamicResource OverlaySelection}" x:Key="OverlaySelectionBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayButtonBackground}" x:Key="OverlayButtonBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource OverlayHoverButtonBackground}" x:Key="OverlayHoverButtonBackgroundBrush" />
+    <SolidColorBrush Color="{DynamicResource SurfacePopup}" x:Key="SurfacePopupBrush" />
+    <SolidColorBrush Color="{DynamicResource ModalBackdropScrim}" x:Key="ModalBackdropScrimBrush" />
 
     <!--  Text & Content  -->
     <SolidColorBrush Color="{DynamicResource ForegroundPrimary}" x:Key="ForegroundPrimaryBrush" />
     <SolidColorBrush Color="{DynamicResource ForegroundSecondary}" x:Key="ForegroundSecondaryBrush" />
     <SolidColorBrush Color="{DynamicResource ForegroundPlaceholder}" x:Key="ForegroundPlaceholderBrush" />
     <SolidColorBrush Color="{DynamicResource ForegroundOnAccent}" x:Key="ForegroundOnAccentBrush" />
+    <SolidColorBrush Color="{DynamicResource BadgeIconForeground}" x:Key="BadgeIconForegroundBrush" />
 
     <!--  Borders  -->
     <SolidColorBrush Color="{DynamicResource BorderPrimary}" x:Key="BorderPrimaryBrush" />
@@ -31,10 +34,13 @@
     <SolidColorBrush Color="{DynamicResource HoverBackgroundNav}" x:Key="HoverBackgroundNavBrush" />
     <SolidColorBrush Color="{DynamicResource HoverBackgroundDefaultBtn}" x:Key="HoverBackgroundDefaultBtnBrush" />
 
-    <!--  Main CTA (Play Button)  -->
+    <!--  Main CTA (Play Button & Play Container)  -->
     <SolidColorBrush Color="{DynamicResource PlayButtonBackground}" x:Key="PlayButtonBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource PlayButtonBorder}" x:Key="PlayButtonBorderBrush" />
     <SolidColorBrush Color="{DynamicResource PlayButtonForeground}" x:Key="PlayButtonForegroundBrush" />
+    <SolidColorBrush Color="{DynamicResource PlayContainerBackground}" x:Key="PlayContainerBackgroundBrush" />
+    <SolidColorBrush Color="{DynamicResource PlayContainerBorder}" x:Key="PlayContainerBorderBrush" />
+    <SolidColorBrush Color="{DynamicResource PlayContainerForeground}" x:Key="PlayContainerForegroundBrush" />
 
     <!--  Feedback & Status  -->
     <SolidColorBrush Color="{DynamicResource AlertBackground}" x:Key="AlertBackgroundBrush" />
@@ -43,6 +49,8 @@
     <SolidColorBrush Color="{DynamicResource DangerBackground}" x:Key="DangerBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource DangerBorder}" x:Key="DangerBorderBrush" />
     <SolidColorBrush Color="{DynamicResource DangerForeground}" x:Key="DangerForegroundBrush" />
+    <SolidColorBrush Color="{DynamicResource DangerButtonBackground}" x:Key="DangerButtonBackgroundBrush" />
+    <SolidColorBrush Color="{DynamicResource ForegroundOnDanger}" x:Key="ForegroundOnDangerBrush" />
     <SolidColorBrush Color="{DynamicResource SuccessBackground}" x:Key="SuccessBackgroundBrush" />
     <SolidColorBrush Color="{DynamicResource SuccessBorder}" x:Key="SuccessBorderBrush" />
     <SolidColorBrush Color="{DynamicResource SuccessForeground}" x:Key="SuccessForegroundBrush" />

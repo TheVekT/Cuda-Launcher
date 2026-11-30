@@ -1,11 +1,9 @@
 using System.Globalization;
 using System.IO;
-using System.Windows.Data;
 using System.Windows;
-using Launcher.Core.Config.Abstractions;
+using System.Windows.Data;
+using System.Windows.Media;
 using Launcher.UI.WPF.Helpers.Localization;
-using Launcher.UI.WPF.Services.Customization;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Launcher.UI.WPF.Helpers;
 
@@ -233,59 +231,58 @@ public class EnumToBooleanConverter : IValueConverter
     }
 }
 
-public class TimeAgoConverter : IValueConverter
+public class TimeAgoConverter : IMultiValueConverter
 {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value == null || value is not DateTime date || date == DateTime.MinValue)
-            return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_Never];
+        var loc = values.OfType<LocalizationProxy>().FirstOrDefault()
+                  ?? LocalizationProxy.DesignTimeFallback;
+
+        if (values.Length == 0 || values[0] is not DateTime date || date == DateTime.MinValue)
+            return loc[LocKey.VersionElement_LastPlayed_Never];
 
         var timeSpan = DateTime.Now - date;
         
         // less than a minute
         if (timeSpan.TotalSeconds < 60)
-            return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_JustNow];
+            return loc[LocKey.VersionElement_LastPlayed_JustNow];
 
         // less than an hour (minutes)
         if (timeSpan.TotalMinutes < 60)
-            return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XMinsAgo], timeSpan.Minutes);
+            return string.Format(loc[LocKey.VersionElement_LastPlayed_XMinsAgo], timeSpan.Minutes);
 
         // less than a day (hours)
         if (timeSpan.TotalHours < 24)
-        {
-            return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XHoursAgo], timeSpan.Hours);
-        }
+            return string.Format(loc[LocKey.VersionElement_LastPlayed_XHoursAgo], timeSpan.Hours);
 
         switch (timeSpan.TotalDays)
         {
-            // less than 48 hours (yesterday / 1 day ago)
             case < 2:
-                return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_1DayAgo];
-            // less than a month (days)
+                return loc[LocKey.VersionElement_LastPlayed_1DayAgo];
             case < 30:
-                return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XDaysAgo], timeSpan.Days);
-            // less than a year (months)
+                return string.Format(loc[LocKey.VersionElement_LastPlayed_XDaysAgo], timeSpan.Days);
             case < 365:
             {
                 var months = (int)(timeSpan.TotalDays / 30);
-                return months <= 1 ? LocalizationService.Instance[LocKey.VersionElement_LastPlayed_1MonthAgo] 
-                    : string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XMonthsAgo], months);
+                return months <= 1
+                    ? loc[LocKey.VersionElement_LastPlayed_1MonthAgo]
+                    : string.Format(loc[LocKey.VersionElement_LastPlayed_XMonthsAgo], months);
             }
             // More than a year
             // If just over a year
             // less than 2 years
             case < 730:
-                return LocalizationService.Instance[LocKey.VersionElement_LastPlayed_OverYearAgo];
+                return loc[LocKey.VersionElement_LastPlayed_OverYearAgo];
             default:
             {
                 // if more than 2 years, show the number of years
                 var years = (int)(timeSpan.TotalDays / 365);
-                return string.Format(LocalizationService.Instance[LocKey.VersionElement_LastPlayed_XYearsAgo], years);
+                return string.Format(loc[LocKey.VersionElement_LastPlayed_XYearsAgo], years);
             }
         }
     }
 
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {
         throw new NotImplementedException();
     }
@@ -328,29 +325,58 @@ public class EqualConverter : IValueConverter
 
 public class ImagePathConverter : IValueConverter
 {
-    private readonly ILauncherPathsService _pathsService = App.Services!.GetRequiredService<ILauncherPathsService>();
+    private static readonly string DefaultIconsDirectory =
+        Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "Icons");
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var iconsDir = Path.Combine(_pathsService.AssetsDirectory, "Icons");
-        var defaultIconPath = Path.Combine(iconsDir, "logo.png");
+        var iconsDir = parameter is string customBaseDir && !string.IsNullOrWhiteSpace(customBaseDir)
+            ? customBaseDir
+            : DefaultIconsDirectory;
 
-        if (value is string fileName && !string.IsNullOrEmpty(fileName))
+        string? resolvedPath = null;
+        if (value is string fileName && !string.IsNullOrWhiteSpace(fileName))
         {
-            string fullPath = Path.IsPathRooted(fileName) 
-                ? fileName 
-                : Path.Combine(iconsDir, fileName);
-
-            if (File.Exists(fullPath))
+            try
             {
-                return fullPath;
+                string candidatePath = Path.IsPathRooted(fileName)
+                    ? fileName
+                    : Path.Combine(iconsDir, fileName);
+
+                if (File.Exists(candidatePath) && new FileInfo(candidatePath).Length > 0)
+                {
+                    resolvedPath = candidatePath;
+                }
+            }
+            catch
+            {
+                resolvedPath = null;
             }
         }
-        
-        return File.Exists(defaultIconPath) ? defaultIconPath : null;
+
+        // Direct Image.Source bindings expect an ImageSource; decode safely with fallback to logo.png.
+        if (targetType == typeof(ImageSource))
+        {
+            return CachedImageHelper.DecodeFrozenThumbnail(resolvedPath);
+        }
+
+        if (resolvedPath != null)
+        {
+            return resolvedPath;
+        }
+
+        // Guarantee a valid fallback ImageSource (logo.png) instead of null.
+        var fallbackImage = CachedImageHelper.GetFallbackIcon();
+        if (fallbackImage != null && targetType != typeof(string))
+        {
+            return fallbackImage;
+        }
+
+        var defaultIconPath = Path.Combine(iconsDir, "logo.png");
+        return File.Exists(defaultIconPath) ? defaultIconPath : fallbackImage;
     }
 
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => 
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotImplementedException();
 }
 

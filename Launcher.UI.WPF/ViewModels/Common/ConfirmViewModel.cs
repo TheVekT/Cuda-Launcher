@@ -6,7 +6,7 @@ using Launcher.UI.WPF.Messages;
 
 namespace Launcher.UI.WPF.ViewModels.Common;
 
-public partial class ConfirmViewModel : ObservableObject, IRecipient<CloseOverlayMessage>
+public partial class ConfirmViewModel : ObservableObject, IRecipient<CloseOverlayMessage>, IDisposable
 {
     private readonly TaskCompletionSource<bool> _tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
     [ObservableProperty]
@@ -45,4 +45,10 @@ public partial class ConfirmViewModel : ObservableObject, IRecipient<CloseOverla
     [RelayCommand]
     private void Cancel() => 
         Complete(false);
+
+    public void Dispose()
+    {
+        Complete(false);
+        GC.SuppressFinalize(this);
+    }
 }

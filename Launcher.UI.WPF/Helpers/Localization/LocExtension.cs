@@ -1,6 +1,6 @@
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Markup;
-using Launcher.UI.WPF.Services.Customization;
 
 namespace Launcher.UI.WPF.Helpers.Localization;
 
@@ -31,9 +31,12 @@ public class LocExtension : MarkupExtension
             return string.Empty;
         }
 
+        var proxy = Application.Current?.TryFindResource("LocalizationProxy") as LocalizationProxy
+                    ?? LocalizationProxy.DesignTimeFallback;
+
         var binding = new Binding($"[{keyString}]")
         {
-            Source = LocalizationService.Instance,
+            Source = proxy,
             Mode = BindingMode.OneWay,
             StringFormat = StringFormat
         };

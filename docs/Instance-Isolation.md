@@ -41,3 +41,13 @@ All other files and directories created by the game or mods during runtime (for 
 As a result, the installation gets its own isolated set of mods while preserving access to shared worlds, textures, keybinds, and client mod settings that rarely change across versions. This option is ideal for client-side modpacks and lightweight mod configurations.
 
 > **Important:** This mode is designed for experienced users. Creating symbolic links on Windows requires elevated privileges; therefore, during instance creation, the launcher will automatically request Administrator confirmation (UAC) via a helper process.
+
+### Known Limitations
+
+Because Partial Isolation relies on Windows symbolic links to connect the instance to `%AppData%\.minecraft`, you may occasionally run into a few quirks depending on the mods and game version you use:
+
+- **Settings can stop syncing:** Some game versions and mods save `options.txt` or config files by writing a temporary file and replacing the original. When this happens, Windows replaces the symbolic link with a regular local copy, and changes in that instance will silently stop syncing with the shared `.minecraft` folder.
+- **Some mods may miss linked packs:** Java's built-in folder scanning does not follow symbolic links by default unless a mod explicitly enables it. As a result, certain mods or loaders might not detect files inside linked folders like `resourcepacks` or `shaderpacks`.
+- **No simultaneous access to the same world:** Because the `saves` folder is shared, you cannot open the same world in two running instances at the same time — the game will block it due to a world lock (`session.lock`).
+- **Strict path checks in some mods:** Mods that verify files are located strictly inside the instance folder may reject linked files, because the link resolves back to `%AppData%\.minecraft` rather than the instance directory.
+- **NTFS drive required:** Symbolic links are only supported on NTFS drives, so Partial Isolation cannot be used if the instance is stored on an `exFAT` or `FAT32` drive (such as many USB flash drives or SD cards).
